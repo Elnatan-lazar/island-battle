@@ -1,0 +1,26 @@
+// Flags, win/lose, game start
+/* ================= FLAG ================= */
+let hintT=0;
+function updateFlag(dt){hintT-=dt;redFlag.userData.f.rotation.y=Math.sin(time*3)*.3;blueFlag.userData.f.rotation.y=Math.sin(time*3+1)*.3;
+ if(blueState==='taken'){const c=evs.find(e=>e.alive&&e.flag);if(c)blueFlag.position.set(c.x,G+.8,c.z);else blueState='base'}
+ else if(blueState==='dropped'){blueFlag.position.set(blueDrop.x,G,blueDrop.z);blueDrop.t-=dt;
+  if(blueDrop.t<=0||(active()&&!VEH[player.type].air&&Math.hypot(player.x-blueDrop.x,player.z-blueDrop.z)<3)){blueState='base';toast('הדגל הכחול חזר לבסיס');sfx.pick()}}
+ if(blueState==='base')blueFlag.position.set(MD.blueFlag.x,G,MD.blueFlag.z);
+ if(!revealed)return;
+ if(!carrying){redFlag.position.set(flagPos.x,G,flagPos.z);redFlag.rotation.set(0,0,0);
+  if(active()&&Math.hypot(player.x-flagPos.x,player.z-flagPos.z)<3&&!VEH[player.type].air){if(player.type==='jeep'){carrying=true;toast('הדגל אצלך! חזור לבונקר הכחול');sfx.pick()}else if(hintT<=0){hintT=3;toast("רק הג'יפ יכול לקחת את הדגל")}}}
+ else{redFlag.position.set(player.x,player.y+.6,player.z);redFlag.rotation.y=player.h;if(active()&&Math.hypot(player.x-LIFT.x,player.z-LIFT.z)<6){if(objFlag())endGame(true);else if(hintT<=0){hintT=4;toast('הדגל לא הוא המטרה במשימה הזו')}}}}
+const fmtT=()=>{const s=Math.round((performance.now()-startTime)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const LOSE={jeep:["הג'יפ הושמד","בלי ג'יפ אי אפשר להביא את הדגל. המשחק נגמר."],flag:['הדגל שלך נגנב','האויב הביא את הדגל הכחול לבסיס שלו.'],time:['נגמר הזמן','המשימה לא הושלמה בזמן.']};
+function endGame(won,why='jeep'){carrying=false;started=false;if(!won){$('loseH').textContent=LOSE[why][0];$('loseSub').textContent=LOSE[why][1]}if(GAME.mission&&!won)$('loseSub').textContent+=' · '+GAME.mission.n;const st=`${MAPS[mapIdx].name} · ${D.n} · זמן: ${fmtT()} · מגדלים ומשגרים: ${kills}/${totalTargets} · חיילים: ${skills} · כלי אויב: ${vkills}`;
+ if(won&&GAME.mission){const mi=MISSIONS.indexOf(GAME.mission);storyDone=Math.max(storyDone,mi+1);try{localStorage.setItem('ib-story',storyDone)}catch(e){}
+  $('winH').textContent='משימה הושלמה!';$('winSub').textContent=GAME.mission.n+(mi===MISSIONS.length-1?' · סיימת את כל המסע! כל הכבוד, מפקד.':'');$('bNext').style.display=mi<MISSIONS.length-1?'block':'none'}
+ else if(won){$('winH').textContent='ניצחון!';$('winSub').textContent='הדגל האדום הגיע לבונקר הכחול.';$('bNext').style.display='none'}
+ if(won){$('winStats').textContent=st;$('win').style.display='flex';sfx.win()}else{$('loseStats').textContent=st;$('lose').style.display='flex'}}
+function resetGame(){GAME.mission=GAME.mode==='story'?MISSIONS[selMission]:null;if(GAME.mission){selMap=GAME.mission.map;D=DIFF[GAME.mission.d]}
+ loadMap(selMap);applyWeather();guardT=50;tKills=sKills=0;totalSams=structs.filter(s=>s.type==='sam'&&s.team==='red').length;for(const p of projs)scene.remove(p.m);projs.length=0;
+ for(const t of ORDER)fleet[t]={alive:true,note:''};kills=skills=vkills=0;carrying=false;revealed=false;blueState='base';blueDrop=null;raidT=40;gTime=0;dangerT=0;sub.state='idle';sub.g.visible=false;
+ flagHut=huts[(rnd()*huts.length)|0];spawnInitialSoldiers();if(isCTF())spawnGuards(6);D.ev.forEach(t=>spawnEV(t));if(!TH.space)spawnBoats((DIFF.indexOf(D)+1)+(W>96?1:0));reinT=60;evT=45;crateT=0;for(let i=0;i<6;i++)makeCrate();makeCrate('revive');revives=0;
+ startTime=performance.now();started=true;lastNightMsg=-1;NIGHT=nightTarget();paused=false;openGarage()}
+function toMenu(){WX=null;wxLines.visible=wxPts.visible=false;if(MD){loadMap(selMap)}started=false;paused=false;for(const id of['settings','win','lose','garage'])$(id).style.display='none';GR.anim=null;$('start').style.display='flex';player.state='off';if(player.g){world.remove(player.g);player.g=null}buildCockpit()}
+

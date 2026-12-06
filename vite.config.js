@@ -1,0 +1,37 @@
+import { defineConfig } from 'vite';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import MagicString, { Bundle } from 'magic-string';
+
+// The game code lives in src/game/*, one file per area (maps, vehicles, bunker, night...).
+// The files share one scope, so this plugin joins them, in the order listed in
+// src/game/order.json, into a single module: `virtual:game`. Source maps point back
+// to the original files, so errors show the real file and line.
+const GAME_DIR = resolve('src/game');
+const ID = 'virtual:game', RID = '\0' + ID;
+
+function gameParts() {
+  return {
+    name: 'game-parts',
+    resolveId(id) { if (id === ID) return RID; },
+    load(id) {
+      if (id !== RID) return;
+      const order = JSON.parse(readFileSync(resolve(GAME_DIR, 'order.json'), 'utf8'));
+      this.addWatchFile(resolve(GAME_DIR, 'order.json'));
+      const bundle = new Bundle();
+      bundle.prepend(readFileSync(resolve(GAME_DIR, '_prelude.js'), 'utf8') + '\n');
+      for (const f of order) {
+        const file = resolve(GAME_DIR, f);
+        this.addWatchFile(file);
+        bundle.addSource({ filename: file, content: new MagicString(readFileSync(file, 'utf8')) });
+      }
+      return { code: bundle.toString(), map: bundle.generateMap({ hires: true, includeContent: true }) };
+    },
+  };
+}
+
+export default defineConfig({
+  base: './',
+  plugins: [gameParts()],
+  build: { target: 'es2020', sourcemap: true, chunkSizeWarningLimit: 1200 },
+});

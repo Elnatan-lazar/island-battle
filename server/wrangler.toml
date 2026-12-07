@@ -16,5 +16,6 @@ class_name = "Room"
 tag = "v1"
 new_sqlite_classes = ["Lobby", "Room"]
 
+# no request logs: the server keeps nothing about players (see privacy.html)
 [observability]
-enabled = true
+enabled = false

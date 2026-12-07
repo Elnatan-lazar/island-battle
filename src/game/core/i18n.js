@@ -347,6 +347,8 @@ const TEXT=[
 ["איפוס זווית (O)", "Reset angle (O)", "Сброс угла (O)"],
 ["הגדרות ועצירה (Esc)", "Settings and pause (Esc)", "Настройки и пауза (Esc)"],
 ["קוד הזמנה", "Invite code", "Код приглашения"],
+["המכשיר או הדפדפן לא תומכים בגרפיקה תלת-ממדית (WebGL), ולכן המשחק לא יכול לרוץ כאן. נסו לעדכן את הדפדפן או את מערכת ההפעלה.","This device or browser doesn't support 3D graphics (WebGL), so the game can't run here. Try updating the browser or the operating system.","Это устройство или браузер не поддерживает 3D-графику (WebGL), поэтому игра здесь не запустится. Попробуй обновить браузер или систему."],
+["מדיניות פרטיות","Privacy policy","Политика конфиденциальности"],
 ];
 const TRM=new Map(TEXT.map(([h,e,r])=>[h,LANG==='en'?e:r]));
 function TT(s,...a){const r=LANG==='he'?s:(TRM.get(s)??s);return a.length?r.replace(/\{(\d)\}/g,(_,i)=>a[i]):r}

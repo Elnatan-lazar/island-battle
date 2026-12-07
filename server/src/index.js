@@ -80,11 +80,18 @@ export class Room extends DurableObject {
   others(ws) { return this.ctx.getWebSockets().filter((o) => o !== ws && this.ctx.getTags(o)[0] !== 'x'); }
   async webSocketMessage(ws, msg) {
     if (typeof msg !== 'string' || msg.length > 4096) return;
+    // a player sends about 20 messages a second; more than 80 in a second is dropped, so one
+    // client can't flood the other or run up the server's usage
+    const now = Date.now(), b = (this.rate ||= new Map()), r = b.get(ws) || { t: now, n: 0 };
+    if (now - r.t >= 1000) { r.t = now; r.n = 0; }
+    if (++r.n > 80) return;
+    b.set(ws, r);
     for (const o of this.others(ws)) { try { o.send(msg); } catch { /* gone */ } }
   }
   async webSocketClose(ws) { await this.gone(ws); }
   async webSocketError(ws) { await this.gone(ws); }
   async gone(ws) {
+    this.rate?.delete(ws);
     if (this.ctx.getTags(ws)[0] === 'x') return;
     const rest = this.others(ws);
     for (const o of rest) { try { o.send(JSON.stringify({ t: 'left' })); o.close(1000, 'left'); } catch { /* gone */ } }

@@ -1,4 +1,4 @@
-package io.github.elnatanlazar.islandbattle;
+package io.github.elnatanlazar.captureflag;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

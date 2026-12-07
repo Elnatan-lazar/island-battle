@@ -8,13 +8,14 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "io.github.elnatanlazar.islandbattle"
+    namespace = "io.github.elnatanlazar.captureflag"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "io.github.elnatanlazar.islandbattle"
+        applicationId "io.github.elnatanlazar.captureflag"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // the CI passes VERSION_CODE (the run number, so every upload is higher) and VERSION_NAME (from package.json)
+        versionCode((System.getenv("VERSION_CODE") ?: "1") as Integer)
+        versionName(System.getenv("VERSION_NAME") ?: "1.0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,10 +23,29 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Upload key for Google Play: the CI writes the keystore from a GitHub secret and passes these.
+    // Without them the release build is left unsigned (and is not uploaded anywhere).
+    def ks = System.getenv("ANDROID_KEYSTORE_FILE")
+    signingConfigs {
+        if (ks) {
+            upload {
+                storeFile file(ks)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD") ?: System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            }
+        }
+    }
     buildTypes {
+        debug {
+            // the test APK installs beside the Play version (a different signature can't replace it)
+            applicationIdSuffix ".test"
+        }
         release {
-            minifyEnabled true
+            // the game itself is web code; shrinking the small Java part saves little and risks stripping Capacitor classes
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (ks) signingConfig signingConfigs.upload
         }
     }
 }

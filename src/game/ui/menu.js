@@ -31,3 +31,6 @@ $('bSet').onclick=openSettings;$('bSet2').onclick=openSettings;$('bResume').oncl
 $('bStart').addEventListener('click',()=>{sfx.init();sfx.vol(SET.music,SET.fx);$('start').style.display='none';try{if(isTouch&&platform.canFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}resetGame()});
 $('bAgain').addEventListener('click',()=>{$('win').style.display='none';resetGame()});$('bAgain2').addEventListener('click',()=>{$('lose').style.display='none';resetGame()});
 
+
+// privacy policy: in the apps, open the website's copy in the phone's browser
+if(platform.native&&platform.siteUrl)$('bPriv').href=platform.siteUrl.split('?')[0].replace(/[^/]*$/,'')+'privacy.html';

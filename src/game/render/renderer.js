@@ -1,7 +1,10 @@
 // Three.js renderer, scene, camera and base lights
 /* ================= RENDERER ================= */
 const canvas=$('c');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:!isTouch||devicePixelRatio<2});
+// without WebGL (very old phone, or graphics turned off) say so instead of a blank screen
+const renderer=(()=>{try{return new THREE.WebGLRenderer({canvas,antialias:!isTouch||devicePixelRatio<2})}catch(e){
+ const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:20px Rubik,sans-serif;background:#2463c9;color:#fff;z-index:99';
+ d.textContent=TT('המכשיר או הדפדפן לא תומכים בגרפיקה תלת-ממדית (WebGL), ולכן המשחק לא יכול לרוץ כאן. נסו לעדכן את הדפדפן או את מערכת ההפעלה.');document.body.appendChild(d);throw e}})();
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#2463c9');scene.fog=new THREE.Fog('#2463c9',110,240);
 const camera=new THREE.PerspectiveCamera(50,1,0.05,500);scene.add(camera);

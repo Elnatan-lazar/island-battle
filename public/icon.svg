@@ -1,20 +1,70 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="sea" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#3f86e8"/><stop offset="1" stop-color="#1a4fa8"/></radialGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4c9e"/><stop offset=".55" stop-color="#4f8bd6"/><stop offset="1" stop-color="#f3c27c"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a7fd4"/><stop offset="1" stop-color="#1a4fa8"/></linearGradient>
   </defs>
-  <rect width="512" height="512" fill="url(#sea)"/>
-  <ellipse cx="256" cy="300" rx="196" ry="128" fill="#7fb7f0" opacity=".45"/>
-  <path d="M86 300c0-70 70-126 170-126s178 50 178 120-82 118-178 118S86 370 86 300z" fill="#f2d48a"/>
-  <path d="M110 296c0-58 62-104 146-104s150 42 150 100-70 98-150 98S110 352 110 296z" fill="#5fa040"/>
-  <path d="M150 300c20-36 70-60 120-56" stroke="#8a6a3e" stroke-width="16" fill="none" stroke-linecap="round"/>
-  <rect x="300" y="120" width="12" height="176" rx="5" fill="#e9e9e9"/>
-  <path d="M312 126h96l-24 30 24 30h-96z" fill="#e8402e"/>
-  <g transform="translate(176 270)">
-    <rect x="-70" y="10" width="148" height="34" rx="14" fill="#2b2c27"/>
-    <path d="M-66 -10h140l10 22h-160z" fill="#8d896c"/>
-    <path d="M-34 -42h64l26 30h-104z" fill="#a39f80"/>
-    <rect x="22" y="-34" width="110" height="10" rx="4" fill="#6e6b55"/>
-    <circle cx="-48" cy="27" r="9" fill="#555"/><circle cx="-16" cy="27" r="9" fill="#555"/><circle cx="16" cy="27" r="9" fill="#555"/><circle cx="48" cy="27" r="9" fill="#555"/>
-    <rect x="-20" y="-40" width="34" height="8" rx="2" fill="#2f6be0"/>
+  <g id="bg">
+    <rect width="512" height="262" fill="url(#sky)"/>
+    <circle cx="420" cy="258" r="40" fill="#fff0c2" opacity=".75"/>
+    <path d="M150 74l26-16 34 4 20 14-30 8h-42z" fill="#fff" opacity=".5"/>
+    <path d="M252 40l30-18 40 6 24 16-36 8h-50z" fill="#fff" opacity=".4"/>
+    <rect y="262" width="512" height="250" fill="url(#sea)"/>
+    <path d="M40 300h60M170 290h48M300 314h50M420 470h50M30 490h40" stroke="#8cc0f2" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+  </g>
+  <g id="fg">
+    <!-- red island, far away on the horizon -->
+    <path d="M352 286l20-16 44-8 46 6 22 14-26 12h-86z" fill="#f0d08a"/>
+    <path d="M366 280l14-10 38-6 40 6 14 9-56 3z" fill="#6aa947"/>
+    <path d="M366 280l106 -1-12 6-80 2z" fill="#4f8a35"/>
+    <rect x="452" y="196" width="5" height="86" rx="2" fill="#f1f1f1"/>
+    <path d="M452 199c-14 4-28-3-44 1l8 14-8 14c16-4 30 3 44-1z" fill="#ef4a36"/>
+    <!-- helicopter (red), far, firing a missile at the tank -->
+    <g transform="translate(376 142) scale(.52) rotate(-8) translate(-240 -228)">
+      <ellipse cx="240" cy="184" rx="112" ry="7" fill="#2b2c27" opacity=".25"/>
+      <path d="M128 184h224" stroke="#2b2c27" stroke-width="8" stroke-linecap="round"/>
+      <rect x="234" y="186" width="12" height="20" fill="#2b2c27"/>
+      <path d="M296 216l50-6 2 10-50 16z" fill="#8a2620"/>
+      <path d="M336 190h11l5 30h-12z" fill="#8a2620"/>
+      <circle cx="348" cy="214" r="12" fill="none" stroke="#2b2c27" stroke-width="5"/>
+      <path d="M172 240l18-26 50-10 50 6 14 22-14 22-90 4z" fill="#c23a2c"/>
+      <path d="M172 240l18-26 50-10 50 6 14 22z" fill="#d9503c"/>
+      <path d="M186 224l20-14 26-2v26l-42 4z" fill="#bfe3ff"/>
+      <rect x="216" y="244" width="56" height="12" rx="5" fill="#7a241b"/>
+      <path d="M196 272h92M210 258v14M270 258v14" stroke="#2b2c27" stroke-width="7" stroke-linecap="round"/>
+    </g>
+    <!-- the helicopter's missile diving at the tank, with its smoke trail -->
+    <circle cx="276" cy="212" r="6" fill="#fff" opacity=".35"/><circle cx="254" cy="225" r="8" fill="#fff" opacity=".42"/>
+    <circle cx="231" cy="239" r="9" fill="#fff" opacity=".5"/><circle cx="207" cy="253" r="10" fill="#fff" opacity=".58"/>
+    <g transform="translate(186 266) rotate(149)">
+      <rect x="-15" y="-4" width="30" height="8" rx="3" fill="#e8e8e8"/>
+      <path d="M15 -4l9 4-9 4z" fill="#d83a2e"/>
+      <path d="M-15 -4l-6-5v18l6-5z" fill="#9a9a9a"/>
+      <path d="M-17 -3l-12 3 12 3z" fill="#ffb03a"/>
+    </g>
+    <!-- blue island (front) -->
+    <path d="M18 430l40-74 100-36 110 8 74 40 18 56-46 40-150 10-110-14z" fill="#f0d08a"/>
+    <path d="M40 420l32-58 90-30 100 8 62 34 12 40-120 14z" fill="#6aa947"/>
+    <path d="M72 362l90-30 100 8-70 30z" fill="#7cbf55"/>
+    <path d="M40 420l176-10 120-2-12 30-130 10z" fill="#4f8a35"/>
+    <!-- blue flag -->
+    <rect x="66" y="92" width="9" height="280" rx="4" fill="#f1f1f1"/>
+    <path d="M75 98c26 8 50-6 80 2l-14 28 14 28c-30-8-54 6-80-2z" fill="#2f6be0"/>
+    <path d="M75 98c12 4 24 2 36 0v58c-12 2-24 4-36 0z" fill="#5a8cf0" opacity=".6"/>
+    <!-- tank (blue), gun raised at the helicopter -->
+    <rect x="112" y="384" width="170" height="40" rx="19" fill="#2b2c27"/>
+    <circle cx="138" cy="404" r="10" fill="#5a5a55"/><circle cx="172" cy="404" r="10" fill="#5a5a55"/><circle cx="206" cy="404" r="10" fill="#5a5a55"/><circle cx="240" cy="404" r="10" fill="#5a5a55"/>
+    <path d="M106 386l14-24h154l16 24z" fill="#9a9677"/>
+    <path d="M106 386h184l-6 10h-172z" fill="#6e6b55"/>
+    <path d="M118 375h160" stroke="#2f6be0" stroke-width="7"/>
+    <path d="M222 340l52-66 10 7-52 66z" fill="#5e5b47"/>
+    <path d="M154 362l16-30h60l20 30z" fill="#b0ab8a"/>
+    <path d="M230 332l20 30h-28z" fill="#8d896c"/>
+    <rect x="172" y="336" width="34" height="9" rx="3" fill="#2f6be0"/>
+    <path d="M282 262l6-16 4 14 14-6-8 14 14 6-16 2 2 14-10-10-10 8 2-14z" fill="#ffd25a" opacity=".9"/>
+    <circle cx="284" cy="272" r="5" fill="#fff6c8"/>
+    <!-- the tank's shell, about to reach the helicopter -->
+    <path d="M322 206l26-34" stroke="#ffb03a" stroke-width="7" stroke-linecap="round" opacity=".5"/>
+    <path d="M332 194l16-22" stroke="#fff3b0" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="350" cy="170" r="6" fill="#fff6c8"/>
   </g>
 </svg>

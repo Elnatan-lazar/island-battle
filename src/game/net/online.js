@@ -18,7 +18,7 @@ function netConnect(mode,code){
  netClose();NET.mode=mode;NET.code=code||'';let ws;
  try{ws=new WebSocket(platform.mpUrl.replace(/\/$/,'')+'/play?mode='+mode+(code?'&code='+code:''))}catch(e){netStatus(TT('אין חיבור לשרת. נסה שוב.'));return}
  NET.ws=ws;netStatus(mode==='random'?TT('מתחבר…'):mode==='create'?TT('יוצר משחק…'):TT('מצטרף למשחק ')+code+'…');
- ws.onmessage=e=>{if(NET.ws!==ws)return;let m;try{m=JSON.parse(e.data)}catch(er){return}netMsg(m)};
+ ws.onmessage=e=>{if(NET.ws!==ws)return;let m;try{m=JSON.parse(e.data)}catch(er){return}if(!m||typeof m!=='object'||typeof m.t!=='string')return;try{netMsg(m)}catch(er){console.warn('net message',er)}};
  ws.onclose=()=>{if(NET.ws!==ws)return;NET.ws=null;if(NET.on&&started&&!NET.over){NET.rx=true;endGame(true,'gone');NET.rx=false}else if(!NET.on)netStatus(TT('החיבור לשרת נסגר. נסה שוב.'))};
  ws.onerror=()=>{if(NET.ws===ws&&!NET.on)netStatus(TT('אין חיבור לשרת. בדוק את האינטרנט ונסה שוב.'))}}
 const NET_ERR={nogame:TT('אין משחק פתוח עם הקוד הזה. בקש מהחבר קוד חדש.'),full:TT('המשחק הזה כבר מלא.'),busy:TT('השרת עסוק, נסה שוב.')};
@@ -93,5 +93,5 @@ $('olIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('olJoin').click()}
 $('olCancel').onclick=()=>{netClose();netStatus('')};
 $('olCopy').onclick=()=>{const l=inviteLink(NET.code);if(navigator.share&&isTouch)navigator.share({title:TT('תפוס את הדגל'),text:TT('בוא לשחק נגדי ב"תפוס את הדגל"! קוד: ')+NET.code,url:platform.siteUrl?l:undefined}).catch(()=>{});
  else navigator.clipboard?.writeText(l).then(()=>toast(TT('הקישור הועתק')),()=>{})};
-{const j=new URLSearchParams(location.search).get('join');if(j){setTimeout(()=>{setMode('online');$('olIn').value=j.toUpperCase().slice(0,5);netConnect('join',$('olIn').value)},50);
+{const j=new URLSearchParams(location.search).get('join');if(j){setTimeout(()=>{setMode('online');$('olIn').value=j.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);netConnect('join',$('olIn').value)},50);
  try{const u=new URL(location.href);u.searchParams.delete('join');history.replaceState(null,'',u.pathname+u.search)}catch(e){}}}

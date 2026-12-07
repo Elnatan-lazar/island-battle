@@ -24,7 +24,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      # the runner already has the Android SDK (ANDROID_HOME); Gradle fetches any missing platform
       - run: npm ci
       - run: npm run lint
       - run: npm run build

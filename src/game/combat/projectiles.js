@@ -16,7 +16,7 @@ function mortarHit(p){const sp=p.splash;
  if(active()&&player.y<G+2.5){const d=Math.hypot(player.x-p.pos.x,player.z-p.pos.z);if(d<sp+VEH[player.type].r*.5)hurt(p.dmg*(1-Math.min(1,d/sp)*.6))}
  for(const a of allies)if(a.alive&&Math.hypot(a.x-p.pos.x,a.z-p.pos.z)<sp)hurtAlly(a,p.dmg*.7);
  for(const s of blueS)if(s.alive&&Math.hypot(s.x-p.pos.x,s.z-p.pos.z)<s.r+sp*.6)hitStruct(s,p.dmg*.5);scorch(p.pos.x,p.pos.z,1.6)}
-function hitStruct(s,dmg){if(!s.alive||s.hp===Infinity)return;s.hp-=dmg;if(s.hp>0)return;s.alive=false;s.g.visible=false;if(s.type==='power'){s.g.visible=true;s.body.scale.y=.08;s.lamp.material=LAMP_OFF;s.rep=0;s.rub=rubble(s.x,s.z,9);explode(new V3(s.x,G+1.4,s.z),2.4);for(const m of structs)if(m.pw===s&&m.lamp)m.lamp.material=LAMP_OFF;
+function hitStruct(s,dmg){if(!s.alive||s.hp===Infinity)return;s.hp-=dmg;if(s.hp>0)return;s.alive=false;s.g.visible=false;if(s.type==='target'){explode(new V3(s.x,G+1.6,s.z),.9);scorch(s.x,s.z,1);return}if(s.type==='power'){s.g.visible=true;s.body.scale.y=.08;s.lamp.material=LAMP_OFF;s.rep=0;s.rub=rubble(s.x,s.z,9);explode(new V3(s.x,G+1.4,s.z),2.4);for(const m of structs)if(m.pw===s&&m.lamp)m.lamp.material=LAMP_OFF;
   if(s.team==='blue'){toast(TT('תחנת הכוח שלנו הושמדה! המשגרים שלנו כבויים'));return}netStruct(s,'sd');toast(TT('תחנת כוח הושמדה! המשגרים שמחוברים אליה כבויים – עד שהעובדים יתקנו'));return}
  if(s.team==='blue'){s.rub=rubble(s.x,s.z);explode(new V3(s.x,G+s.h*.4,s.z),2);toast(s.type==='sam'?TT('משגר טילים שלנו הושמד!'):s.type==='mortar'?TT('המרגמה שלנו הושמדה!'):TT('מגדל שמירה שלנו הושמד!'));return}netStruct(s,'sd');
  if(s.type==='tower'||s.type==='sam')kills++;if(s.type==='tower')tKills++;if(s.type==='sam')sKills++;

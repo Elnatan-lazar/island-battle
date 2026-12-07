@@ -7,7 +7,7 @@ function makeCrate(forced){const t=MD.freeTile(forced?500:110);if(!t)return;cons
  else if(type==='repair'){bx(g,.75,.06,.22,'#fff',0,.56,0);bx(g,.22,.06,.75,'#fff',0,.56,0)}else if(type==='ammo'){bx(g,1.13,.22,1.13,'#e8c020',0,0,0)}
  else{const r=new THREE.Mesh(new THREE.TorusGeometry(.3,.06,6,16),M('#fff'));r.rotation.x=Math.PI/2;r.position.y=.56;g.add(r)}
  world.add(g);crates.push({g,x,z,type,ph:rnd()*6})}
-function updateCrates(dt){crateT-=dt;if(crateT<=0){crateT=20;if(crates.filter(c=>c.type!=='revive').length<8)makeCrate()}
+function updateCrates(dt){crateT-=dt;if(crateT<=0&&!TUT.on){crateT=20;if(crates.filter(c=>c.type!=='revive').length<8)makeCrate()}
  for(let n=crates.length-1;n>=0;n--){const c=crates[n];c.g.rotation.y+=dt;c.g.position.y=G+.6+Math.sin(time*2+c.ph)*.12;
   if(!active())continue;const S=VEH[player.type];if(Math.hypot(player.x-c.x,player.z-c.z)>(S.air?3:S.r+1.1))continue;
   if(c.type==='revive'){revives++;toast(TT('ארגז החייאה! בבונקר תבחר איזה כלי הרוס להחזיר לחיים'));sfx.pick();for(let i=0;i<10;i++)emit(PM.heal,new V3(c.x,G+1,c.z),rv(2).add(new V3(0,3,0)),.6,.25,4);world.remove(c.g);crates.splice(n,1);continue}

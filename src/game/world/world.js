@@ -126,6 +126,9 @@ function buildStruct(sp){const g=new THREE.Group(),x=sp.wx??wx(sp.i),z=sp.wz??wx
     bx(g,.6,.08,.08,TEAM[sp.team],0,.45,1.1);s.piv=piv;s.cool=3+rnd()*4;Object.assign(s,{r:1.3,h:1.6,hp:70})}
   else if(sp.type==='hut'){bx(g,2.6,1.6,2.6,'#9a8a6a',0,.8,0);const r1=bx(g,2.9,.15,1.75,'#7a4a32',0,1.92,.64);r1.rotation.x=.55;const r2=bx(g,2.9,.15,1.75,'#7a4a32',0,1.92,-.64);r2.rotation.x=-.55;
     bx(g,.8,1.1,.08,'#3a2a1e',0,.55,1.32);bx(g,2.62,.18,2.62,TEAM.red,0,1.3,0);Object.assign(s,{r:1.5,h:2.5,hp:70})}
+  else if(sp.type==='target'){cy(g,.09,.09,1.6,'#6b4a2a',0,.8,-.7,6);cy(g,.09,.09,1.6,'#6b4a2a',0,.8,.7,6);bx(g,.12,.12,1.7,'#6b4a2a',0,1.2,0);
+    for(const[r,c,y]of[[.95,'#f2f2f2',.01],[.72,'#d83a2e',.03],[.48,'#f2f2f2',.05],[.24,'#d83a2e',.07]]){const d=cy(g,r,r,.06,c,-.12-y,1.75,0,20);d.rotation.z=Math.PI/2}
+    Object.assign(s,{r:1.1,h:2.8,hp:40,grp:sp.grp})}
   else if(sp.type==='ruin'){const h=1.8+rnd()*3.2,c=rnd()<.5?'#8d877b':'#7a7468',wn='#2a2824';bx(g,2.6,h,2.6,c,0,h/2,0);bx(g,1.2,.8,1,c,-.6,h+.4,-.7);if(rnd()<.6)bx(g,.8,1.3,.6,c,.8,h+.65,.9);
     for(let y=1;y<h-.4;y+=1.3)for(const x of[-.6,.6]){bx(g,.45,.55,.06,wn,x,y,1.31);bx(g,.06,.55,.45,wn,1.31,y,x)}
     bx(g,.7,.35,.6,'#6a655c',1.7,.17,.5).rotation.y=.4;bx(g,.5,.25,.5,'#77716a',-1.6,.12,-1).rotation.y=.9;Object.assign(s,{r:1.6,h:h+.8,hp:140})}

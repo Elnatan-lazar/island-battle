@@ -22,6 +22,7 @@
  "env/weather.js",
  "enemies/reinforcements.js",
  "modes/story.js",
+ "modes/train.js",
  "ui/menu.js",
  "audio/audio.js",
  "ui/hud.js",

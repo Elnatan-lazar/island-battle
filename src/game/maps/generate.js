@@ -5,8 +5,8 @@ function genMap(def){W=H=def.size||96;
  const fill=(a,b,c,d)=>{for(let j=b;j<=d;j++)for(let i=a;i<=c;i++)if(inG(i,j)&&!bridge[idx(i,j)])land[idx(i,j)]=1};
  def.rects.forEach(rc=>fill(...rc));
  for(let p=0;p<3;p++){const c=land.slice();for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const n=c[idx(i+1,j)]+c[idx(i-1,j)]+c[idx(i,j+1)]+c[idx(i,j-1)],k=idx(i,j);if(c[k]&&n<4&&r()<.14)land[k]=0;else if(!c[k]&&n>0&&r()<.2)land[k]=1}}
- const[bi,bj]=def.blue,[ri,rj]=def.red;
- fill(bi-6,bj-9,bi+16,bj+14);fill(ri-12,rj-12,ri+12,rj+12);
+ const[bi,bj]=def.blue,[ri,rj]=def.red,tr=def.mode==='train';
+ fill(bi-6,bj-9,bi+16,bj+14);if(!tr)fill(ri-12,rj-12,ri+12,rj+12);
  for(const[a,b,c,d]of def.bridges||[]){if(c-a>d-b){fill(a-2,b-1,a-1,d+1);fill(c+1,b-1,c+2,d+1)}else{fill(a-1,b-2,c+1,b-1);fill(a-1,d+1,c+1,d+2)}
   for(let j=b;j<=d;j++)for(let i=a;i<=c;i++){land[idx(i,j)]=1;bridge[idx(i,j)]=1}}
  const RP=[];for(let j=bj;j<=bj+2;j++){RP.push([bi+2,j]);RP.push([bi+3,j])}
@@ -16,12 +16,15 @@ function genMap(def){W=H=def.size||96;
  const specs=[];
  const S_=(type,i,j,team='red',rot=0)=>{specs.push({type,i,j,team,rot});fill(i-1,j-1,i+1,j+1);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++)if(inG(a,b))occ[idx(a,b)]=1};
  const wall=(i,j,rot)=>{if(!nearRoad(i,j))S_('wall',i,j,'red',rot)};
- for(let i=ri-9;i<=ri+9;i++){wall(i,rj-9,0);wall(i,rj+9,0)}
+ if(!tr){for(let i=ri-9;i<=ri+9;i++){wall(i,rj-9,0);wall(i,rj+9,0)}
  for(let j=rj-8;j<=rj+8;j++){wall(ri-10,j,1);wall(ri+10,j,1)}
  for(const[a,b]of[[-8,-7],[8,-7],[-8,7],[8,7]])S_('tower',ri+a,rj+b);
  for(const[a,b]of[[-5,-4],[6,4],[4,-6]])S_('sam',ri+a,rj+b);
- S_('bunker',ri+2,rj-3);
- let nh=0;for(const[a,b]of[[-4,4],[3,5],[-5,-1],[6,-1],[0,6],[-2,-6],[5,2]]){if(nh>=4)break;const i=ri+a,j=rj+b;if(occ[idx(i,j)]||nearRoad(i,j))continue;S_('hut',i,j);nh++}
+ S_('bunker',ri+2,rj-3)}
+ // training island: practice targets, one depot and a few single enemy posts, all placed by hand
+ for(const[i,j,g]of def.targets||[]){S_('target',i,j);specs[specs.length-1].grp=g}
+ for(const[i,j]of def.huts||[])S_('hut',i,j);for(const[i,j]of def.mortars||[])S_('mortar',i,j);
+ let nh=tr?9:0;for(const[a,b]of[[-4,4],[3,5],[-5,-1],[6,-1],[0,6],[-2,-6],[5,2]]){if(nh>=4)break;const i=ri+a,j=rj+b;if(occ[idx(i,j)]||nearRoad(i,j))continue;S_('hut',i,j);nh++}
  for(const[x0,y0,x1,y1]of def.walls||[]){const v=x0===x1;for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++)wall(i,j,v?1:0)}
  def.towers.forEach(([i,j])=>S_('tower',i,j));
  if(def.mode==='ctf')for(const[a,b]of[[-4,-7],[13,-7],[-4,12],[13,12]]){const i=bi+a,j=bj+b;if(inG(i,j)&&!occ[idx(i,j)]&&!nearRoad(i,j))S_('tower',i,j,'blue')}def.sams.forEach(([i,j])=>S_('sam',i,j));
@@ -35,7 +38,7 @@ function genMap(def){W=H=def.size||96;
     if(ok){S_('power',i,j);done=true}}}}
  // mortars: two in the camp and one beside some of the field towers; in two-flag games the blue base gets launchers, a power station and a mortar
  const tryS=(type,i,j,team='red')=>{if(i<4||j<4||i>W-5||j>H-5)return false;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(occ[idx(i+a,j+b)]||nearRoad(i+a,j+b))return false;S_(type,i,j,team);return true};
- {let n=0;for(const[a,b]of[[-6,2],[3,-6],[6,6],[-2,4],[1,7],[-6,-4]]){if(n>=2)break;if(tryS('mortar',ri+a,rj+b))n++}
+ if(!tr){let n=0;for(const[a,b]of[[-6,2],[3,-6],[6,6],[-2,4],[1,7],[-6,-4]]){if(n>=2)break;if(tryS('mortar',ri+a,rj+b))n++}
   n=0;def.towers.forEach(([i,j],k)=>{if(k%2||n>=3)return;for(const[a,b]of[[3,0],[-3,0],[0,3],[0,-3]])if(tryS('mortar',i+a,j+b)){n++;break}})}
  if(def.mode==='ctf'){const one=(type,L)=>{for(const[a,b]of L)if(tryS(type,bi+a,bj+b,'blue'))return};
   one('sam',[[4,-6],[13,3]]);one('sam',[[4,11],[-7,8],[13,8]]);one('power',[[-7,0],[10,-6],[-7,-4],[10,12]]);one('mortar',[[13,-2],[1,-6],[-1,11]])}

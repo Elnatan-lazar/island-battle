@@ -26,6 +26,8 @@
   <button class="pnl" id="bReset" title="איפוס זווית (O)">⟲</button>
   <button class="pnl" id="bSet" title="הגדרות ועצירה (Esc)"><b style="font:700 14px Rubik;letter-spacing:-1px">II</b></button>
 </div>
+<div class="hud pnl" id="tut" style="display:none"><div class="th"><small id="tutN"></small><b id="tutT"></b></div><div id="tutB"></div><div id="tutK"></div><div id="tutX"></div><div class="tb"><span id="tutOpt"></span><button id="tutSkip"></button><button id="tutQuit"></button></div></div>
+<div class="hud" id="tutArr" style="display:none"><span>➤</span></div><div class="hud" id="tutHand" style="display:none">👆</div>
 <div class="hud" id="warn"></div>
 <div class="hud" id="msg"></div>
 <div class="hud" id="dockHint"></div>
@@ -48,11 +50,11 @@
 
 <div class="ov" id="start"><div class="card wide">
   <h1>תפוס את הדגל</h1>
-  <div class="sub">גרסה 0.9 · נגד המחשב או אונליין</div>
+  <div class="sub">גרסה 0.10 · נגד המחשב או אונליין</div>
   <div class="seg" id="lang" translate="no"><button data-l="he">עברית</button><button data-l="en">English</button><button data-l="ru">Русский</button></div>
   <p>הדגל האדום מוחבא באחד המחסנים בבסיס האויב. פוצץ מחסנים עד שתמצא אותו, והבא אותו עם הג'יפ לבונקר הכחול. לכל כלי חיים אחד, ואם הג'יפ מושמד – המשחק נגמר. ארגזים על האי נותנים תיקון, תחמושת או מגן – ויש ארגז זהב אחד שמחזיר לחיים כלי שהושמד.</p>
   <h2>מצב משחק</h2>
-  <div class="seg" id="mode"><button data-m="raid" class="on">פשיטה</button><button data-m="ctf">שני דגלים · מפות ענק</button><button data-m="story">מסע סיפור</button><button data-m="online">אונליין · מול שחקן</button></div>
+  <div class="seg" id="mode"><button data-m="train">🎓 אימון</button><button data-m="raid" class="on">פשיטה</button><button data-m="ctf">שני דגלים · מפות ענק</button><button data-m="story">מסע סיפור</button><button data-m="online">אונליין · מול שחקן</button></div>
   <p id="modeDesc" style="font-size:14px"></p>
   <h2 id="mapsH">בחר אי</h2>
   <div class="maps" id="maps"></div>
@@ -96,6 +98,7 @@
   <h1 style="font-size:34px">הגדרות</h1>
   <label class="row">מוזיקה <input type="range" id="sMusic" min="0" max="100"></label>
   <label class="row">אפקטים <input type="range" id="sFx" min="0" max="100"></label>
+  <div class="row">כיוון מסך <div class="seg" id="sOr"><button data-o="auto">אוטומטי</button><button data-o="landscape">לרוחב</button><button data-o="portrait">לאורך</button></div></div>
   <div class="row">איכות גרפיקה <div class="seg" id="sQ"><button data-q="0">נמוכה</button><button data-q="1">בינונית</button><button data-q="2">גבוהה</button></div></div>
   <p style="font-size:13px">איכות נמוכה מבטלת צללים ומורידה רזולוציה – מומלץ לטלפונים חלשים.</p>
   <div class="row">כיוון ירי <div class="seg" id="sAim"><button data-a="manual">ידני</button><button data-a="auto">אוטומטי</button></div></div>

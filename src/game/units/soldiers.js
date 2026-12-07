@@ -30,14 +30,14 @@ function updateSoldiers(dt){const air=VEH[player.type].air,S=VEH[player.type];
  spawnT-=dt;if(spawnT<=0){spawnT=8;if(soldiers.filter(s=>s.alive&&!s.worker).length<D.sold){const p=patrolPts[(rnd()*patrolPts.length)|0];makeSoldier(REDDOOR.x+(rnd()-.5)*2,REDDOOR.z+rnd(),p)}}
  for(let n=soldiers.length-1;n>=0;n--){const s=soldiers[n];
   if(!s.alive){s.dieT+=dt;if(s.dieT>2.5)s.g.position.y-=dt*.4;if(s.dieT>4){world.remove(s.g);soldiers.splice(n,1)}continue}
-  const d=Math.hypot(player.x-s.x,player.z-s.z);let mx=0,mz=0;const tg=s.worker?null:foeTarget(s.x,s.z,16*VIS(),true);
+  const d=Math.hypot(player.x-s.x,player.z-s.z);let mx=0,mz=0;const tg=s.worker||s.dummy?null:foeTarget(s.x,s.z,16*VIS(),true);
   if(s.worker){const p=s.worker,down=!p.alive;if(down){const a=Math.atan2(s.x-p.x,s.z-p.z),gx=p.x+Math.sin(a)*2.6,gz=p.z+Math.cos(a)*2.6,el=Math.hypot(gx-s.x,gz-s.z);
     if(el>.4){mx=(gx-s.x)/el*1.5;mz=(gz-s.z)/el*1.5;s.h=Math.atan2(mx,mz)}else{s.h=Math.atan2(p.x-s.x,p.z-s.z);s.g.rotation.z=0;s.L[0].rotation.x=Math.sin(time*14+n)*.25;if(rnd()<dt*3)for(let i=0;i<3;i++)emit(PM.spark,new V3(s.x+Math.sin(s.h)*.7,G+1,s.z+Math.cos(s.h)*.7),rv(2).add(new V3(0,2,0)),.3,.08,9)}}
    else{s.wt-=dt;const ex=s.tx-s.x,ez=s.tz-s.z,el=Math.hypot(ex,ez);if(el<.6||s.wt<=0){const a=rnd()*6.28;s.tx=p.x+Math.cos(a)*(2.8+rnd()*2.5);s.tz=p.z+Math.sin(a)*(2.8+rnd()*2.5);s.wt=5+rnd()*4}else{mx=ex/el*.6;mz=ez/el*.6;s.h=Math.atan2(mx,mz)}}}
   if(tg){const dx=tg.x-s.x,dz=tg.z-s.z,dd=Math.hypot(dx,dz);s.h=Math.atan2(dx,dz);if(dd>9){mx=dx/dd;mz=dz/dd}s.cool-=dt*D.rate;
    if(s.cool<=0){s.cool=1.3+rnd()*.8;const o=new V3(s.x,G+1.1,s.z),dir=new V3(tg.x,tg.y,tg.z).sub(o).normalize().add(rv(.1*D.acc)).normalize();o.addScaledVector(dir,.6);
     shoot({geo:'tracer',mat:PJM.etr,pos:o,vel:dir.multiplyScalar(26),life:.8,dmg:1.5*D.dmg,from:'e'});sfx.rifle(d)}}
-  else if(!s.worker){s.wt-=dt;const ex=s.tx-s.x,ez=s.tz-s.z,el=Math.hypot(ex,ez);if(el<.6||s.wt<=0){s.tx=s.home.x+(rnd()-.5)*12;s.tz=s.home.z+(rnd()-.5)*12;s.wt=6+rnd()*4}else{mx=ex/el;mz=ez/el;s.h=Math.atan2(mx,mz)}}
+  else if(!s.worker&&!s.dummy){s.wt-=dt;const ex=s.tx-s.x,ez=s.tz-s.z,el=Math.hypot(ex,ez);if(el<.6||s.wt<=0){s.tx=s.home.x+(rnd()-.5)*12;s.tz=s.home.z+(rnd()-.5)*12;s.wt=6+rnd()*4}else{mx=ex/el;mz=ez/el;s.h=Math.atan2(mx,mz)}}
   if(mx||mz){const nx=s.x+mx*2.2*dt,nz=s.z+mz*2.2*dt;if(walkable(nx,nz)&&!structs.some(t=>t.alive&&(t.x-nx)**2+(t.z-nz)**2<(t.r+.3)**2)){s.x=nx;s.z=nz}else s.wt=0;
    s.walk+=dt*10;s.L[0].rotation.x=Math.sin(s.walk)*.6;s.L[1].rotation.x=-Math.sin(s.walk)*.6}else{s.L[0].rotation.x=s.L[1].rotation.x=0}
   s.g.position.set(s.x,G,s.z);s.g.rotation.y=s.h;

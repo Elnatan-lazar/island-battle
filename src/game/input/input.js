@@ -44,6 +44,6 @@ tap('bSpec',special);tap('bFlare',dropFlares);tap('bRkt',heliRockets);tap('bDock
 for(const ev of['pointerup','pointercancel','pointerleave'])$('bSec').addEventListener(ev,()=>{tsec=false;$('bSec').classList.remove('on')});
 $('bCam').addEventListener('click',()=>cycleCam());if(isTouch)$('vpanel').classList.add('min');$('vpanel').addEventListener('click',()=>$('vpanel').classList.toggle('min'));$('bLock').addEventListener('click',toggleLock);$('bZoom').addEventListener('click',zoomStep);$('bReset').addEventListener('click',resetCam);
 let camMode=0;const CAMS=[TT('מלמעלה'),TT('גוף שלישי'),TT('גוף ראשון')],CAMS_S=[TT('מעל'),TT('גב'),TT('ראשון')];
-function cycleCam(){camMode=(camMode+1)%3;$('bCam').innerHTML='🎥<small>'+CAMS_S[camMode]+'</small>';toast(TT('מצלמה: ')+CAMS[camMode]);if(player.g&&player.state!=='dead')player.g.visible=camMode!==2;camera.fov=[50,62,72][camMode];camera.updateProjectionMatrix();camSnap=true;zoomLbl();
+function cycleCam(){camMode=(camMode+1)%3;tutEv('cam');$('bCam').innerHTML='🎥<small>'+CAMS_S[camMode]+'</small>';toast(TT('מצלמה: ')+CAMS[camMode]);if(player.g&&player.state!=='dead')player.g.visible=camMode!==2;camera.fov=[50,62,72][camMode];camera.updateProjectionMatrix();camSnap=true;zoomLbl();
  if(camMode===2)Object.assign(camCfg[2],camDef[2]);buildCockpit()}
 

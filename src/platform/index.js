@@ -43,6 +43,23 @@ export function exitApp() {
   if (native) import('@capacitor/app').then(({ App }) => App.exitApp());
 }
 
+// screen orientation: 'auto' follows the device, 'landscape' or 'portrait' locks it.
+// The apps lock it natively; a browser can lock only in full screen or as an installed app, so a refusal there is ignored.
+export async function setOrientation(mode) {
+  try {
+    if (native) {
+      const { ScreenOrientation } = await import('@capacitor/screen-orientation');
+      if (mode === 'auto') await ScreenOrientation.unlock(); else await ScreenOrientation.lock({ orientation: mode });
+      return true;
+    }
+    const so = screen.orientation;
+    if (!so) return false;
+    if (mode === 'auto') { so.unlock && so.unlock(); return true; }
+    await so.lock(mode);
+    return true;
+  } catch (e) { return false; }
+}
+
 // the web can go full screen on a tap; the apps already are
 export const canFullscreen = !native && !!document.documentElement.requestFullscreen;
 

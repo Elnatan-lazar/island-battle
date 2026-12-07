@@ -7,7 +7,7 @@ function updateEnemies(dt){const pc=new V3(player.x,player.y+1,player.z),air=VEH
   for(const o of soldiers)if(o.alive){const d=Math.hypot(o.x-s.x,o.z-s.z);if(d<bd){bd=d;tg={x:o.x,y:G+.9,z:o.z}}}
   if(!tg){s.piv.rotation.y+=dt*.3;continue}s.piv.rotation.y=wrap(Math.atan2(tg.x-s.x,tg.z-s.z)-s.g.rotation.y);s.cool-=dt;if(s.cool>0)continue;
   if(s.burst>0){s.burst--;s.cool=.15;const o=new V3(s.x,G+5.95,s.z),dir=new V3(tg.x,tg.y,tg.z).sub(o).normalize().add(rv(.04)).normalize();o.addScaledVector(dir,1.8);shoot({geo:'tracer',mat:PJM.ptr,pos:o,vel:dir.multiplyScalar(36),life:.9,dmg:3,from:'a'});sfx.emg(Math.hypot(player.x-s.x,player.z-s.z))}else{s.burst=5;s.cool=1.6+rnd()*.6}}
- for(const s of structs){if(!s.alive||s.team!=='red'||!s.piv)continue;const dx=player.x-s.x,dz=player.z-s.z,d=Math.hypot(dx,dz);
+ for(const s of structs){if(!s.alive||s.team!=='red'||!s.piv||s.dorm)continue;const dx=player.x-s.x,dz=player.z-s.z,d=Math.hypot(dx,dz);
   if(s.type==='tower'){const tg=foeTarget(s.x,s.z,19*VIS(),true);if(!tg){s.piv.rotation.y+=dt*.3;continue}s.piv.rotation.y=wrap(Math.atan2(tg.x-s.x,tg.z-s.z)-s.g.rotation.y);s.cool-=dt*D.rate;if(s.cool>0)continue;
    if(s.burst>0){s.burst--;s.cool=.14;const o=new V3(s.x,G+5.95,s.z),aim=new V3(tg.x,tg.y,tg.z);if(tg.pl)aim.addScaledVector(new V3(Math.sin(player.h),0,Math.cos(player.h)),player.v*.25);const dir=aim.sub(o).normalize().add(rv(.05*D.acc)).normalize();
      o.addScaledVector(dir,1.8);shoot({geo:'tracer',mat:PJM.etr,pos:o,vel:dir.multiplyScalar(34),life:.9,dmg:3*D.dmg,from:'e'});sfx.emg(d)}else{s.burst=5;s.cool=1.5+rnd()*.7}}

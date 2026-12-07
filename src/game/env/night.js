@@ -8,7 +8,7 @@ function updateClock(){const on=started&&cycleOn();$('clock').style.display=on?'
  const k=hh+':'+mm+':'+Math.ceil(left);if(k===clkKey)return;clkKey=k;$('clock').className='hud'+(day?'':' night');
  $('clkI').textContent=day?'☀️':'🌙';$('clkT').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
  $('clkL').textContent=(day?TT('לילה בעוד '):TT('בוקר בעוד '))+Math.floor(left/60)+':'+String(Math.floor(left)%60).padStart(2,'0');$('clkB').style.width=(day?c/300:(c-300)/120)*100+'%'}
-function nightTarget(){if(GAME.mode==='online')return 0;if(TH&&TH.night)return 1;const m=GAME.mission?GAME.mission.tod||'day':GAME.tod;if(m==='night')return 1;if(m==='cycle'&&started)return gTime%420<300?0:1;return 0}
+function nightTarget(){if(GAME.mode==='online'||GAME.mode==='train')return 0;if(TH&&TH.night)return 1;const m=GAME.mission?GAME.mission.tod||'day':GAME.tod;if(m==='night')return 1;if(m==='cycle'&&started)return gTime%420<300?0:1;return 0}
 function cycleLeft(){const t=gTime%420;return t<300?300-t:420-t}
 function updateLighting(dt){if(!LB)return;const tg=nightTarget();NIGHT+=clamp(tg-NIGHT,-dt/7,dt/7);const n=NIGHT;
  if(started&&tg!==lastNightMsg){if(lastNightMsg>=0)toast(tg?TT('יורד הלילה – רואים רק באור הפנסים'):TT('עלה השחר'));lastNightMsg=tg}

@@ -1,6 +1,13 @@
 // Day/night lighting, night vision, searchlights
 /* ================= NIGHT ================= */
 let NIGHT=0,LB=null,nvOn=false,flashL=0,revealT=0,playerLit=false,lastNightMsg=-1;const NIGHTC=new THREE.Color('#03060f'),NVC=new THREE.Color('#0a0f0a'),_c=new THREE.Color();
+// day/night cycle (420 s): day 300 s shown as 06:00–18:00, night 120 s as 18:00–06:00
+const cycleOn=()=>GAME.mode!=='online'&&!(TH&&TH.night)&&(GAME.mission?GAME.mission.tod:GAME.tod)==='cycle';let clkKey='';
+function updateClock(){const on=started&&cycleOn();$('clock').style.display=on?'':'none';if(!on)return;const c=gTime%420,day=c<300;
+ const h=day?6+c/300*12:(18+(c-300)/120*12)%24,left=day?300-c:420-c,hh=Math.floor(h),mm=Math.floor((h-hh)*60/10)*10;
+ const k=hh+':'+mm+':'+Math.ceil(left);if(k===clkKey)return;clkKey=k;$('clock').className='hud'+(day?'':' night');
+ $('clkI').textContent=day?'☀️':'🌙';$('clkT').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+ $('clkL').textContent=(day?'לילה בעוד ':'בוקר בעוד ')+Math.floor(left/60)+':'+String(Math.floor(left)%60).padStart(2,'0');$('clkB').style.width=(day?c/300:(c-300)/120)*100+'%'}
 function nightTarget(){if(GAME.mode==='online')return 0;if(TH&&TH.night)return 1;const m=GAME.mission?GAME.mission.tod||'day':GAME.tod;if(m==='night')return 1;if(m==='cycle'&&started)return gTime%420<300?0:1;return 0}
 function cycleLeft(){const t=gTime%420;return t<300?300-t:420-t}
 function updateLighting(dt){if(!LB)return;const tg=nightTarget();NIGHT+=clamp(tg-NIGHT,-dt/7,dt/7);const n=NIGHT;

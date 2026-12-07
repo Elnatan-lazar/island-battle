@@ -4,17 +4,20 @@ function findTarget(range,cone,fromYaw){let best=null,bd=1e9;const list=structs.
  for(const s of list){const dx=s.x-player.x,dz=s.z-player.z,d=Math.hypot(dx,dz);if(d>range)continue;
  if(Math.abs(wrap(Math.atan2(dx,dz)-fromYaw))>cone)continue;const sc=d+(s.type==='wall'?7:0)-(s.hd!==undefined?4:0);if(sc<bd){bd=sc;best=s}}return best}
 function nearSoldier(range,cone,yaw){let best=null,bd=range;for(const s of soldiers){if(!s.alive)continue;const dx=s.x-player.x,dz=s.z-player.z,d=Math.hypot(dx,dz);if(d<bd&&Math.abs(wrap(Math.atan2(dx,dz)-yaw))<cone){bd=d;best=s}}return best}
+// the enemy helicopter nearest the aim line, so guns aim up at it
+function nearAir(range,cone,yaw){let best=null,bd=range;for(const e of evs){if(!e.alive||!e.air)continue;const dx=e.x-player.x,dz=e.z-player.z,d=Math.hypot(dx,dz);if(d<bd&&Math.abs(wrap(Math.atan2(dx,dz)-yaw))<cone){bd=d;best=e}}return best}
+const aimUp=(d,o,yaw,range)=>{const e=nearAir(range,.2,yaw);if(e)d.y=(e.y+1-o.y)/Math.max(1,Math.hypot(e.x-o.x,e.z-o.z))};
 function playerFire(){const t=player.type,S=VEH[t],fp=camMode===2;revealT=1.2;player.flashT=.06;player.flashK='main';
  if(t==='tank'){if(player.wpn==='mg'){player.cool=.1;tankMG();return}player.cool=S.fire;
   // arcing shell: lands at the aimed range (max 18, inside enemy machine-gun range)
   const y=player.tYaw+(rnd()-.5)*.02,dx=Math.sin(y),dz=Math.cos(y),o=new V3(player.x+dx*3.5,player.y+1.36,player.z+dz*3.5),vh=20,gr=14,tt=Math.max(.06,(player.aimDist-3.5)/vh),vy=(gr*tt*tt/2-(o.y-G-.3))/tt;
   shoot({geo:'shell',mat:PJM.shell,pos:o,vel:new V3(dx*vh,vy,dz*vh),grav:gr,arc:true,life:4,dmg:45,splash:2,size:1,from:'p'});for(let i=0;i<5;i++)emit(PM.fire,o,rv(2),.18,.4);emit(PM.lsmoke,o,new V3(0,1,0),.8,.6,0,1);sfx.cannon()}
  else if(t==='heli'){player.cool=S.fire;const y=player.tYaw,o=new V3(player.x+Math.sin(player.h)*1.8,player.y+.3,player.z+Math.cos(player.h)*1.8);let d;
-  if(fp){const pc=camCfg[2].pitch-.27;d=new V3(Math.sin(y)*Math.cos(pc),Math.sin(pc),Math.cos(y)*Math.cos(pc))}else d=new V3(player.x+Math.sin(y)*player.aimDist,G+.7,player.z+Math.cos(y)*player.aimDist).sub(o).normalize();
+  if(fp){const pc=camCfg[2].pitch-.27;d=new V3(Math.sin(y)*Math.cos(pc),Math.sin(pc),Math.cos(y)*Math.cos(pc))}else{const ae=nearAir(28,.25,y);d=(ae?new V3(ae.x,ae.y+1,ae.z):new V3(player.x+Math.sin(y)*player.aimDist,G+.7,player.z+Math.cos(y)*player.aimDist)).sub(o).normalize()}
   d.add(rv(.025)).normalize();shoot({geo:'tracer',mat:PJM.ptr,pos:o.clone().addScaledVector(d,.5),vel:d.multiplyScalar(55),life:1.1,dmg:4,from:'p'});emit(PM.spark,o,rv(1),.05,.25);sfx.mg();player.flashK='mg'}
  else{player.cool=S.fire;const yaw=player.tYaw+(rnd()-.5)*.07,d=new V3(Math.sin(yaw),0,Math.cos(yaw));
   const base=t==='apc'?new V3(0,1.8,-.3):new V3(0,1.5,-.9);base.applyAxisAngle(new V3(0,1,0),player.h);const o=new V3(player.x,player.y,player.z).add(base).addScaledVector(d,t==='apc'?1.5:1.1);
-  const sd=nearSoldier(16,.12,yaw);if(sd)d.y=(G+.9-o.y)/Math.max(1,Math.hypot(sd.x-o.x,sd.z-o.z));
+  const sd=nearSoldier(16,.12,yaw);if(sd)d.y=(G+.9-o.y)/Math.max(1,Math.hypot(sd.x-o.x,sd.z-o.z));else aimUp(d,o,yaw,24);
   shoot({geo:'tracer',mat:PJM.ptr,pos:o,vel:d.normalize().multiplyScalar(48),life:.45,dmg:t==='apc'?7:5,from:'p'});emit(PM.spark,o,rv(1),.06,.3);sfx.mg()}}
 function heliRockets(){if(!active()||player.type!=='heli'||player.rcool>0||player.rs<.9)return;revealT=1.5;player.rcool=1.5;const h=player.h,f=new V3(Math.sin(h),0,Math.cos(h)),side=new V3(Math.cos(h),0,-Math.sin(h));
  for(const s of[-1,1]){const o=new V3(player.x,player.y+.5,player.z).addScaledVector(side,1.25*s).addScaledVector(f,.6);shoot({geo:'rocket',mat:PJM.rocket,pos:o,vel:f.clone().multiplyScalar(28).add(new V3(0,-1,0)),grav:8,arc:true,life:5,dmg:34,splash:2.4,size:1,from:'p'})}
@@ -54,7 +57,7 @@ function secondary(){if(!active())return;const t=player.type,S=VEH[t];
  else{if(Math.abs(player.v)>3){toast('עצור כדי לפרוק חוליה');return}if(!isLand(player.x-Math.sin(player.h)*2.8,player.z-Math.cos(player.h)*2.8)){toast('אין מקום מאחורי הנגמ"ש');return}}
  player.squads--;player.deploy={t:0,n:0};toast(t==='heli'?'מנחית חוליית קומנדו':'פורק חוליית קומנדו')}
 function tankMG(){player.mcool=.1;let y=player.tYaw;const sd=nearSoldier(18,.12,y);y+=(rnd()-.5)*.06;
- const d=new V3(Math.sin(y),0,Math.cos(y)),o=new V3(player.x,player.y+1.35,player.z).addScaledVector(d,1.4).add(new V3(Math.cos(player.tYaw)*.35,0,-Math.sin(player.tYaw)*.35));if(sd)d.y=(G+.9-o.y)/Math.max(1,Math.hypot(sd.x-o.x,sd.z-o.z));
+ const d=new V3(Math.sin(y),0,Math.cos(y)),o=new V3(player.x,player.y+1.35,player.z).addScaledVector(d,1.4).add(new V3(Math.cos(player.tYaw)*.35,0,-Math.sin(player.tYaw)*.35));if(sd)d.y=(G+.9-o.y)/Math.max(1,Math.hypot(sd.x-o.x,sd.z-o.z));else aimUp(d,o,y,22);
  shoot({geo:'tracer',mat:PJM.ptr,pos:o,vel:d.normalize().multiplyScalar(48),life:.45,dmg:5,from:'p'});emit(PM.spark,o,rv(1),.05,.25);sfx.mg();player.flashT=.05;player.flashK='mg'}
 const ropes=[0,1].map(()=>{const m=new THREE.Mesh(BG(.06,1,.06),M('#3a3020'));m.visible=false;scene.add(m);return m});
 function dropFlares(){if(player.type!=='heli'||!active()||player.flares<=0||player.fcool>0)return;player.flares--;player.fcool=.8;

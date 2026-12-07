@@ -25,9 +25,10 @@ canvas.addEventListener('wheel',e=>{e.preventDefault();camZoom(e.deltaY>0?1.1:1/
 function toggleLock(){camLocked=!camLocked;$('bLock').textContent=camLocked?'🔒':'🔓';$('bLock').classList.toggle('on',camLocked);toast(camLocked?'הזווית ננעלה במצב הנוכחי':'הזווית שוחררה')}
 function resetCam(){Object.assign(camCfg[camMode],camDef[camMode]);zoomLbl();toast('הזווית אופסה')}
 const jz=$('jz'),jb=$('jbase'),jk=$('jknob');
-jz.addEventListener('pointerdown',e=>{joy.id=e.pointerId;jz.setPointerCapture(e.pointerId);joy.ox=e.clientX;joy.oy=e.clientY;jb.style.left=(e.clientX-60)+'px';jb.style.bottom=(innerHeight-e.clientY-60)+'px';moveJoy(e)});
+jz.addEventListener('pointerdown',e=>{joy.id=e.pointerId;jz.setPointerCapture(e.pointerId);const r=jz.getBoundingClientRect();joy.ox=clamp(e.clientX,r.left+60,Math.max(r.left+60,r.right-60));joy.oy=clamp(e.clientY,r.top+60,Math.max(r.top+60,r.bottom-60));
+ jb.style.left=(joy.ox-60)+'px';jb.style.bottom=(innerHeight-joy.oy-60)+'px';jz.classList.add('hint');moveJoy(e)});
 jz.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)moveJoy(e)});
-const endJoy=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;jk.style.transform='';jb.style.left='calc(28px + var(--sl))';jb.style.bottom='calc(28px + var(--sb))'};
+const endJoy=e=>{if(e.pointerId!==joy.id)return;joy.id=null;jz.classList.remove('hint');joy.x=joy.y=0;jk.style.transform='';jb.style.left='calc(28px + var(--sl))';jb.style.bottom='calc(28px + var(--sb))'};
 jz.addEventListener('pointerup',endJoy);jz.addEventListener('pointercancel',endJoy);
 function moveJoy(e){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),R=50;if(l>R){dx*=R/l;dy*=R/l}joy.x=dx/R;joy.y=dy/R;jk.style.transform=`translate(${dx}px,${dy}px)`}
 const ab=$('abase'),ak=$('aknob');

@@ -1,7 +1,7 @@
 // Building the 3D world from a generated map; structures, searchlights, power lines
 /* ================= WORLD ================= */
 let world=null,MD=null,TH=null,mapIdx=-1,land,road,bridge,dist,padT,LIFT,HPAD,REDDOOR,ROADW,liftG,liftH,blueFlag,redFlag,shMat,totalTargets=0;
-let structs=[],huts=[],patrolPts=[],blueT=[],powers=[];
+let structs=[],huts=[],patrolPts=[],blueT=[],blueS=[],powers=[];
 // buried power lines: a dark seam in the ground with pulses of current running from the station to each launcher
 const PULSE=(()=>{const c=document.createElement('canvas');c.width=16;c.height=64;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.42,'rgba(80,200,255,.15)');g.addColorStop(.5,'rgba(220,250,255,1)');g.addColorStop(.58,'rgba(80,200,255,.15)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,16,64);x.fillStyle='rgba(60,170,255,.22)';x.fillRect(5,0,6,64);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
 const SEAM_M=new THREE.MeshLambertMaterial({color:'#2c2a25',polygonOffset:true,polygonOffsetFactor:-2});
@@ -81,7 +81,7 @@ function loadMap(mi){if(world)scene.remove(world);world=new THREE.Group();scene.
   const e=new THREE.Mesh(new THREE.SphereGeometry(24,28,18),new THREE.MeshLambertMaterial({color:'#3b78d8',emissive:'#10306a',fog:false}));e.position.set(-170,150,-270);world.add(e);
   const cl=new THREE.Mesh(new THREE.SphereGeometry(24.6,20,14),new THREE.MeshLambertMaterial({color:'#ffffff',transparent:true,opacity:.35,fog:false}));cl.position.copy(e.position);cl.scale.set(1,.96,1);world.add(cl)}powers=structs.filter(s=>s.type==='power');for(const s of structs)if(s.type==='sam'){let b=null,bd=1e9;for(const p of powers){if(p.team!==s.team)continue;const d=Math.hypot(p.x-s.x,p.z-s.z);if(d<bd){bd=d;b=p}}s.pw=b;
   if(b)conduit(b,s)}
- huts=structs.filter(s=>s.type==='hut');blueT=structs.filter(s=>s.team==='blue'&&s.type==='tower'&&!MD.pvp);totalTargets=structs.filter(s=>s.team==='red'&&(s.type==='tower'||s.type==='sam')).length;
+ huts=structs.filter(s=>s.type==='hut');blueT=structs.filter(s=>s.team==='blue'&&s.type==='tower'&&!MD.pvp);blueS=structs.filter(s=>s.team==='blue'&&s.type!=='bunker'&&!MD.pvp);totalTargets=structs.filter(s=>s.team==='red'&&(s.type==='tower'||s.type==='sam')).length;
  patrolPts=MD.specs.filter(s=>s.team==='red'&&(s.type==='tower'||s.type==='sam')).map(s=>({x:wx(s.i),z:wx(s.j)}));
  blueFlag=makeFlag('blue',MD.blueFlag.x,MD.blueFlag.z);redFlag=makeFlag('red',0,0);redFlag.visible=false;
  scorches.length=0;soldiers.length=0;evs.length=0;crates.length=0;allies.length=0;boats.length=0;drops.length=0;clouds.length=0;player.g=null;
@@ -121,6 +121,9 @@ function buildStruct(sp){const g=new THREE.Group(),x=sp.wx??wx(sp.i),z=sp.wz??wx
   else if(sp.type==='power'){const b=new THREE.Group();g.add(b);bx(b,2.8,1.8,2.2,'#8a8578',0,.9,-.4);bx(b,2.9,.18,2.3,'#6e6a60',0,1.88,-.4);bx(b,2.82,.22,2.22,TEAM[sp.team],0,1.45,-.4);bx(b,.7,1.1,.08,'#2f2c26',-.6,.55,.72);
     cy(b,.36,.46,2.3,'#a39d8f',.85,2.6,-.75,10);cy(b,.38,.38,.12,'#7a2a22',.85,3.7,-.75,10);for(const x of[-1,.25])for(const z of[1.1]){bx(b,.62,.7,.5,'#56604e',x,.35,z);for(const k of[-.18,.18])cy(b,.05,.07,.35,'#cfc8b8',x+k,.85,z,6)}
     bx(b,.1,3.3,.1,'#3d3d38',1.25,1.65,1.05);bx(b,.9,.08,.08,'#3d3d38',1.25,3.1,1.05);const lp=new THREE.Mesh(BG(.26,.26,.26),LAMP_ON);lp.position.set(.85,3.95,-.75);b.add(lp);s.lamp=lp;s.body=b;Object.assign(s,{r:1.9,h:2.6,hp:130})}
+  else if(sp.type==='mortar'){for(let k=0;k<8;k++){const a=k*Math.PI/4;bx(g,.9,.42,.5,'#a3936a',Math.sin(a)*1.05,.21,Math.cos(a)*1.05).rotation.y=a}bx(g,1.5,.1,1.5,'#6b6650',0,.05,0);
+    const piv=new THREE.Group();piv.position.y=.25;g.add(piv);bx(piv,.5,.12,.5,'#3d3d36',0,.06,0);const tb=cy(piv,.17,.2,1.5,'#3f4630',0,.75,.28,8);tb.rotation.x=.55;bx(piv,.08,.6,.08,'#2a2a26',0,.3,-.1).rotation.x=-.5;
+    bx(g,.6,.08,.08,TEAM[sp.team],0,.45,1.1);s.piv=piv;s.cool=3+rnd()*4;Object.assign(s,{r:1.3,h:1.6,hp:70})}
   else if(sp.type==='hut'){bx(g,2.6,1.6,2.6,'#9a8a6a',0,.8,0);const r1=bx(g,2.9,.15,1.75,'#7a4a32',0,1.92,.64);r1.rotation.x=.55;const r2=bx(g,2.9,.15,1.75,'#7a4a32',0,1.92,-.64);r2.rotation.x=-.55;
     bx(g,.8,1.1,.08,'#3a2a1e',0,.55,1.32);bx(g,2.62,.18,2.62,TEAM.red,0,1.3,0);Object.assign(s,{r:1.5,h:2.5,hp:70})}
   else if(sp.type==='ruin'){const h=1.8+rnd()*3.2,c=rnd()<.5?'#8d877b':'#7a7468',wn='#2a2824';bx(g,2.6,h,2.6,c,0,h/2,0);bx(g,1.2,.8,1,c,-.6,h+.4,-.7);if(rnd()<.6)bx(g,.8,1.3,.6,c,.8,h+.65,.9);

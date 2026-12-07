@@ -77,5 +77,5 @@ const THEMES={
  tropic:{bg:'#2463c9',sea:'#2463c9',sh:['#63d8f3','#47c4ee','#35a6e4'],sand:'#ecbc62',edge:'#dda651',patch:'#a4b24e',road:'#8e8c86',bush:'#3f7a2a',tree:'palm',hemi:['#ffffff','#6b8fc0'],sun:'#fff4dc',fog:[110,240]},
  desert:{bg:'#2a6ac4',sea:'#1f5fb8',sh:['#5fd0e0','#40b5dc','#2f95d0'],sand:'#e9a65a',edge:'#d48e45',patch:'#cf8f55',road:'#8a7d70',bush:'#8d7a66',tree:'cactus',hemi:['#fff6e6','#8a7fa0'],sun:'#ffe8c0',fog:[110,240]},
  snow:{bg:'#9fb7cc',sea:'#1d4f8a',sh:['#7fc6e0','#5aa9d0','#3d88bd'],sand:'#eef3f7',edge:'#d3dce4',patch:'#c4d4e0',road:'#7f858c',bush:'#7d8790',tree:'pine',hemi:['#f0f6ff','#7a8aa0'],sun:'#e8f0ff',fog:[80,200]}};
-const DIFF=[{n:'קל',dmg:.6,rate:.7,acc:1.6,sold:18,ev:['jeep']},{n:'בינוני',dmg:1,rate:1,acc:1,sold:30,ev:['tank','jeep']},{n:'קשה',dmg:1.4,rate:1.3,acc:.7,sold:40,ev:['tank','tank','jeep','jeep']}];
+const DIFF=[{n:'קל',dmg:.6,rate:.7,acc:1.6,sold:18,ev:['jeep'],fl:['jeep','apc','jeep']},{n:'בינוני',dmg:1,rate:1,acc:1,sold:30,ev:['tank','jeep'],fl:['tank','apc','jeep','heli','jeep']},{n:'קשה',dmg:1.4,rate:1.3,acc:.7,sold:40,ev:['tank','tank','jeep','jeep'],fl:['tank','apc','heli','jeep','tank','jeep','heli']}];
 

@@ -8,7 +8,7 @@ function smokeBlocks(ax,az,bx,bz){const dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz||1;for(
 function foeTarget(x,z,range,airOK){let best=null,bd=range;
  const pa=VEH[player.type].air;if(active()&&!playerHidden()&&nightSees(x,z)&&(airOK||!pa)&&(pa||!smokeBlocks(x,z,player.x,player.z))){const d=Math.hypot(player.x-x,player.z-z);if(d<bd){bd=d;best={x:player.x,y:player.y+1,z:player.z,a:null,pl:true}}}
  for(const a of allies){if(!a.alive||a.state!=='ground'||hiddenAt(a.x,a.z))continue;const d=Math.hypot(a.x-x,a.z-z);if(d<bd*.9&&!smokeBlocks(x,z,a.x,a.z)){bd=d;best={x:a.x,y:G+1,z:a.z,a}}}
- for(const s of blueT){if(!s.alive)continue;const d=Math.hypot(s.x-x,s.z-z)-1;if(d<bd*.95){bd=d;best={x:s.x,y:G+4.5,z:s.z,a:null,st:s}}}return best}
+ for(const s of blueS){if(!s.alive)continue;const d=Math.hypot(s.x-x,s.z-z)-1;if(d<bd*.95){bd=d;best={x:s.x,y:s.type==='tower'?G+4.5:G+1,z:s.z,a:null,st:s}}}return best}
 function spawnAlly(role,x,z,y,state){const{g,L}=trooper('blue',role);g.position.set(x,y,z);world.add(g);const an=rnd()*6.28,r=1.5+rnd()*2.5;
  allies.push({g,L,role,x,z,y,h:player.h,hp:20,cool:.5+rnd(),alive:true,state,dieT:0,walk:0,burst:0,off:{x:Math.sin(an)*r,z:Math.cos(an)*r},hx:x,hz:z,tx:x,tz:z,wt:0})}
 function hurtAlly(a,d){if(!a.alive)return;a.hp-=d;if(a.hp<=0)killAlly(a)}
@@ -30,7 +30,7 @@ function updateAllies(dt){
   if(a.state==='rope'){a.y=Math.max(G,a.y-dt*3.2);a.g.position.set(a.x,a.y,a.z);a.L[0].rotation.x=-.5;a.L[1].rotation.x=.3;if(a.y<=G)a.state='ground';continue}
   const R=ROLE[a.role];a.cool-=dt;let tg=null,td=R.range+6;
   for(const s of soldiers){if(!s.alive)continue;const d=Math.hypot(s.x-a.x,s.z-a.z);if(d<td){td=d;tg={x:s.x,y:G+.9,z:s.z}}}
-  for(const e of evs){if(!e.alive)continue;const d=Math.hypot(e.x-a.x,e.z-a.z)-(a.role==='rocket'?6:0);if(d<td){td=d;tg={x:e.x,y:G+1,z:e.z}}}
+  for(const e of evs){if(!e.alive)continue;const d=Math.hypot(e.x-a.x,e.z-a.z)-(a.role==='rocket'?6:0);if(d<td){td=d;tg={x:e.x,y:e.y+1,z:e.z}}}
   for(const s of structs){if(!s.alive||s.team!=='red'||s.type==='bunker'||s.type==='wall')continue;const d=Math.hypot(s.x-a.x,s.z-a.z)-s.r-(a.role==='rocket'?3:0);if(d<td){td=d;tg={x:s.x,y:G+Math.min(2.5,s.h*.5),z:s.z}}}
   let mx=0,mz=0,goal=null,inR=false;a.noCh=(a.noCh||0)-dt;if(a.guard&&tg&&Math.hypot(tg.x-a.guard.x,tg.z-a.guard.z)>24)tg=null;
   if(a.detT>0){a.detT-=dt;goal=a.det}

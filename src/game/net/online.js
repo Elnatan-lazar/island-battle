@@ -4,7 +4,7 @@
 /* ================= ONLINE ================= */
 const NET={on:false,ws:null,mode:'',code:'',over:false,rx:false,last:0,sendT:0,hidAt:0,rs:null,g:null,gty:'',gst:'',
  gp:new V3(),gh:0,tg:{type:'ghost',x:0,z:0,hd:0,r:1.5,h:2,alive:false,pos:new V3(),life:0}};
-const NET_D={n:'אונליין',dmg:1,rate:1,acc:1,sold:0,ev:[]},NET_K=.7;
+const NET_D={n:'אונליין',dmg:1,rate:1,acc:1,sold:0,ev:[],fl:[]},NET_K=.7;
 const netSend=o=>{if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(o))};
 const r2=v=>Math.round(v*100)/100;
 function netStatus(t,code){$('olStatus').textContent=t;$('olCode').style.display=code?'':'none';if(code){$('olCodeV').textContent=code;$('olLink').value=inviteLink(code)}
@@ -25,12 +25,13 @@ const NET_ERR={nogame:'אין משחק פתוח עם הקוד הזה. בקש מ�
 function netMsg(m){const t=m.t;
  if(t==='wait'){NET.code=m.code;if(NET.mode==='create')netStatus('שלח לחבר את הקוד או את הקישור. המשחק יתחיל כשיצטרף.',m.code);else netStatus('מחפש יריב… ממתין לשחקן נוסף')}
  else if(t==='err'){netClose();netStatus(NET_ERR[m.m]||'שגיאה בחיבור')}
- else if(t==='start'){NET.on=true;NET.over=false;NET.rs=null;NET.last=performance.now();NET.gst='';selMap=10+(m.r%3);netStatus('');
+ else if(t==='start'){NET.on=true;NET.over=false;NET.rs=null;NET.last=performance.now();NET.gst='';selMap=10+(m.r%3);netStatus('');NET.regen=m.side==='A'&&GAME.regen;if(m.side==='A')netSend({t:'cfg',regen:NET.regen});
   sfx.init();sfx.vol(SET.music,SET.fx);$('start').style.display='none';try{if(isTouch&&platform.canFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}resetGame();toast('הקרב התחיל! הבא את הדגל האדום לבונקר שלך')}
  else if(!NET.on||NET.over)return;
  else if(t==='left'){if(started){NET.rx=true;endGame(true,'left');NET.rx=false}}
  else if(t==='end'){if(started){NET.rx=true;endGame(!m.won,m.why);NET.rx=false}}
  else if(t==='s'){NET.last=performance.now();NET.rs=m}
+ else if(t==='cfg'){NET.regen=GAME.regenOn=!!m.regen;if(m.regen)toast('בקרב הזה כלים שהושמדו חוזרים אחרי זמן')}
  else if(t==='shot')netRemoteShot(m);
  else if(t==='sd'||t==='sr'){let s=null,bd=4;for(const o of structs){if(o.team!=='blue')continue;const d=Math.hypot(o.x+m.x,o.z+m.z);if(d<bd){bd=d;s=o}}if(!s)return;
   if(t==='sd')hitStruct(s,1e9);else if(s.type==='power'&&!s.alive)restorePower(s,false)}}
@@ -67,12 +68,13 @@ function netUpdate(dt){const now=performance.now();
  const t=NET.tg;t.alive=m.st==='active';t.x=NET.gp.x;t.z=NET.gp.z;t.hd=NET.gh;t.life=t.alive?1:0;t.pos.set(NET.gp.x,NET.gp.y+(air?1:.9),NET.gp.z);
  // my blue towers turn and fire at the opponent here only for show: on the opponent's screen they are red and do the damage
  for(const s of blueGuns()){if(!s.alive||!s.piv)continue;const d=Math.hypot(t.x-s.x,t.z-s.z);
-  if(!t.alive||d>19*VIS()||(s.type==='sam'&&(!air||(s.pw&&!s.pw.alive)))){s.piv.rotation.y+=dt*.3;continue}
+  const mo=s.type==='mortar';if(!t.alive||d>(mo?34:19)*VIS()||(mo&&(air||d<6))||(s.type==='sam'&&(!air||(s.pw&&!s.pw.alive)))){s.piv.rotation.y+=dt*.3;continue}
   s.piv.rotation.y=wrap(Math.atan2(t.x-s.x,t.z-s.z)-s.g.rotation.y);s.cool-=dt;if(s.cool>0)continue;
   if(s.type==='sam'){s.cool=4.2+rnd();const o=new V3(s.x,G+1.8,s.z);shoot({geo:'missile',mat:PJM.missile,pos:o,vel:new V3(0,10,0),life:5,dmg:0,size:1.2,homing:true,tgt:t,turn:1.9,speed:14,from:'v'});sfx.launch(Math.hypot(player.x-s.x,player.z-s.z));continue}
+  if(mo){s.cool=6.5+rnd()*2.5;mortarShot(s,t.x+(rnd()-.5)*2,t.z+(rnd()-.5)*2,'v');continue}
   if(s.burst>0){s.burst--;s.cool=.14;const o=new V3(s.x,G+5.95,s.z),dir=t.pos.clone().sub(o).normalize().add(rv(.05)).normalize();o.addScaledVector(dir,1.8);
    shoot({geo:'tracer',mat:PJM.ptr,pos:o,vel:dir.multiplyScalar(34),life:.9,dmg:0,from:'v'});sfx.emg(Math.hypot(player.x-s.x,player.z-s.z))}else{s.burst=5;s.cool=1.5+rnd()*.7}}}
-let _bg=null,_bgW=null;const blueGuns=()=>{if(_bgW!==world){_bgW=world;_bg=structs.filter(s=>s.team==='blue'&&(s.type==='tower'||s.type==='sam'))}return _bg};
+let _bg=null,_bgW=null;const blueGuns=()=>{if(_bgW!==world){_bgW=world;_bg=structs.filter(s=>s.team==='blue'&&(s.type==='tower'||s.type==='sam'||s.type==='mortar'))}return _bg};
 // leaving the app for more than 12 seconds loses an online battle (the other player's game ends it too)
 platform.on('pause',()=>{NET.hidAt=performance.now()});
 platform.on('resume',()=>{if(NET.on&&started&&!NET.over&&NET.hidAt&&performance.now()-NET.hidAt>12000)endGame(false,'gone');NET.hidAt=0});

@@ -33,6 +33,12 @@ function genMap(def){W=H=def.size||96;
    for(let t=0;t<400&&!done;t++){const ang=r()*6.283,rr=3+t*.03+r()*3,i=Math.round(ci+Math.cos(ang)*rr),j=Math.round(cj+Math.sin(ang)*rr);if(i<6||j<6||i>W-7||j>H-7)continue;
     let ok=!nearRoad(i,j)&&(i-bi)**2+(j-bj)**2>400&&Math.max(Math.abs(i-ri),Math.abs(j-rj))>11;for(let b=-1;b<=1&&ok;b++)for(let a=-1;a<=1;a++)if(!land[idx(i+a,j+b)]||occ[idx(i+a,j+b)]){ok=false;break}
     if(ok){S_('power',i,j);done=true}}}}
+ // mortars: two in the camp and one beside some of the field towers; in two-flag games the blue base gets launchers, a power station and a mortar
+ const tryS=(type,i,j,team='red')=>{if(i<4||j<4||i>W-5||j>H-5)return false;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(occ[idx(i+a,j+b)]||nearRoad(i+a,j+b))return false;S_(type,i,j,team);return true};
+ {let n=0;for(const[a,b]of[[-6,2],[3,-6],[6,6],[-2,4],[1,7],[-6,-4]]){if(n>=2)break;if(tryS('mortar',ri+a,rj+b))n++}
+  n=0;def.towers.forEach(([i,j],k)=>{if(k%2||n>=3)return;for(const[a,b]of[[3,0],[-3,0],[0,3],[0,-3]])if(tryS('mortar',i+a,j+b)){n++;break}})}
+ if(def.mode==='ctf'){const one=(type,L)=>{for(const[a,b]of L)if(tryS(type,bi+a,bj+b,'blue'))return};
+  one('sam',[[4,-6],[13,3]]);one('sam',[[4,11],[-7,8],[13,8]]);one('power',[[-7,0],[10,-6],[-7,-4],[10,12]]);one('mortar',[[13,-2],[1,-6],[-1,11]])}
  const LIFT={x:wx(bi)+1,z:wx(bj+3)+1},HPAD={x:wx(bi+6)+1,z:wx(bj+5)+1},BLUEB={x:wx(bi)+1,z:wx(bj)};
  specs.push({type:'bunker',team:'blue',wx:BLUEB.x,wz:BLUEB.z});
  for(let j=bj-2;j<=bj+7;j++)for(let i=bi-3;i<=bi+9;i++)if(inG(i,j))occ[idx(i,j)]=1;
@@ -80,7 +86,7 @@ function symmetrize(md,def){const N=W*H,cx=(W-1)/2,cy=(H-1)/2,[bi,bj]=md.bc,ux=b
  const free=(i,j)=>{if(i<4||j<4||i>W-5||j>H-5||nearRoad(i,j))return false;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=idx(i+a,j+b);if(!land[k]||occ[k]||solid[k]||!mst(k))return false}return true};
  const put=(type,r0,r1)=>{for(let t=0;t<600;t++){const ang=Math.atan2(uy,ux)+Math.PI+(r()-.5)*2.6,rr=r0+r()*(r1-r0),i=Math.round(bi+Math.cos(ang)*rr),j=Math.round(bj+Math.sin(ang)*rr);
   if(!free(i,j))continue;specs.push({type,i,j,team:'blue',rot:0});for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)occ[idx(i+a,j+b)]=1;return}};
- put('sam',9,13);put('sam',10,15);put('sam',12,17);put('power',14,20);
+ const have=t=>specs.filter(s=>s.type===t).length;for(const[t,n,r0,r1]of[['sam',3,9,17],['power',1,14,20],['mortar',1,8,13]])for(let k=have(t);k<n;k++)put(t,r0,r1);
  for(const s of specs.slice())specs.push(s.wx!==undefined?{...s,team:'red',wx:-s.wx,wz:-s.wz}:{...s,team:'red',i:W-1-s.i,j:H-1-s.j});
  for(const s of specs)if(s.wx===undefined)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(inG(s.i+a,s.j+b))occ[idx(s.i+a,s.j+b)]=1;
  md.specs=specs;

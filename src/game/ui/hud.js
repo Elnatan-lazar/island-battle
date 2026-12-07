@@ -20,7 +20,7 @@ function updateFPV(on){const f=$('fpv'),show=camMode===2&&on;f.style.display=sho
  const deg=((Math.round(-((player.type==='tank'||player.type==='apc'?player.tYaw:player.h+camCfg[2].yaw))*180/Math.PI)%360)+450)%360,dirs=['N','NE','E','SE','S','SW','W','NW'];
  $('fpvTape').textContent=dirs[Math.round(deg/45)%8]+' '+String(deg).padStart(3,'0')+'°';
  const S=VEH[player.type];$('fpvInfo').textContent=`${Math.round(Math.abs(player.v)*3.6)} קמ"ש`+(S.air?` · גובה ${Math.max(0,Math.round((player.y-G)*3))} מ'`:'')+` · ${S.spec}: ${player.ammo}`}
-function updateHUD(dt){const S=VEH[player.type],on=!!player.g&&player.state!=='dead'&&player.state!=='garage';
+function updateHUD(dt){updateClock();const S=VEH[player.type],on=!!player.g&&player.state!=='dead'&&player.state!=='garage';
  $('vname').textContent=on?S.name+(carrying?' · דגל!':''):started?'בבונקר':'קרב האיים';const f=on?clamp(player.hp/S.hp,0,1):0;const hb=$('hpbar');hb.style.width=(f*100)+'%';$('rbar').style.width=(on&&player.crip?clamp(player.rhp/60,0,1)*100:0)+'%';
  hb.style.background=hpFlash>0?'#fff':player.shield>0?'#6fb8ff':f>.5?'#7bd34a':f>.25?'#f0c03a':'#e5432f';
  $('extra').textContent=on?(player.type==='tank'?`נשק: ${player.wpn==='mg'?'מקלע':'תותח'} · `:player.type==='heli'?`רקטות: ${player.rcool>0?'נטען':'מוכן'} · `:'')+`${S.spec}: ${player.ammo}`+(S.sq?` · חוליות: ${player.squads}`:'')+(player.type==='jeep'?` · טורבו: ${player.tcool>0?Math.ceil(player.tcool):'מוכן'}`:'')+(S.air?` · נורים: ${player.flares}`:'')+(player.shield>0?` · מגן: ${Math.ceil(player.shield)}`:'')+(playerHidden()?' · מוסתר בעשן':'')+(player.crip?' · זחל קרוע!':''):'';

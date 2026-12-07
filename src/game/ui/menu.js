@@ -6,6 +6,7 @@ let selMap=0,paused=false;
  b.append(img,nb,sm);b.dataset.mode=m.mode||'raid';b.onclick=()=>{selMap=i;box.querySelectorAll('.mc').forEach(x=>x.classList.toggle('on',x===b));if(!started)loadMap(i)};box.append(b)})}
 $('mode').querySelectorAll('button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $('tod').querySelectorAll('button').forEach(b=>b.onclick=()=>{GAME.tod=b.dataset.t;$('tod').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(!started){NIGHT=nightTarget();if(GAME.tod==='night')NIGHT=1}});
+$('regen').querySelectorAll('button').forEach(b=>b.onclick=()=>{GAME.regen=b.dataset.r==='1';$('regen').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 $('wx').querySelectorAll('button').forEach(b=>b.onclick=()=>{GAME.wx=b.dataset.w;$('wx').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 $('bNext').onclick=()=>{$('win').style.display='none';selMission=Math.min(selMission+1,MISSIONS.length-1);resetGame()};
 setTimeout(()=>setMode('raid'));

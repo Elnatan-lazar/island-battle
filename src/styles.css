@@ -37,7 +37,9 @@ button:focus-visible{outline:3px solid #fff3a0;outline-offset:2px}
 #cross:before{left:12px;top:0;width:2px;height:26px}#cross:after{top:12px;left:0;height:2px;width:26px}
 #touch{display:none}
 .touch #touch{display:block}.touch #hint{display:none}
-#jz{position:fixed;left:var(--sl);bottom:var(--sb);width:46%;height:55%;z-index:2}
+/* the drive stick lives in the bottom-left corner only: touching there places it under the finger; the rest of the screen is for the camera */
+#jz{position:fixed;left:var(--sl);bottom:var(--sb);width:min(40vw,290px);height:min(52vh,230px);z-index:2;border-radius:0 26px 0 0;border:1.5px dashed rgba(255,255,255,0);transition:border-color .3s}
+body.touch #jz{border-color:rgba(255,255,255,.1)}body.touch #jz.hint{border-color:rgba(255,255,255,.25)}
 #jbase{position:fixed;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);left:calc(28px + var(--sl));bottom:calc(28px + var(--sb));z-index:2;pointer-events:none}
 #jknob{position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.45);left:33px;top:33px}
 #abase{position:fixed;right:20px;bottom:20px;margin:0 var(--sr) var(--sb) 0;width:136px;height:136px;border-radius:50%;background:rgba(216,58,46,.28);border:2px solid rgba(255,255,255,.45);z-index:3;touch-action:none}
@@ -106,3 +108,15 @@ details summary{cursor:pointer;font-weight:600;margin-top:10px;min-height:28px}
 .olj{background:#3d4a26;color:#f4e2b0;border-radius:10px;padding:8px 18px;min-height:44px;box-shadow:0 3px 0 #26301a}
 .olcode{font-size:28px;letter-spacing:4px;direction:ltr;display:inline-block;color:#d83a2e}
 .olst{min-height:1.2em;font-weight:600;margin:0}
+
+/* day/night cycle clock under the minimap */
+#clock{box-sizing:border-box;top:118px;left:8px;margin:var(--st) 0 0 var(--sl);width:104px;padding:3px 5px 5px;border-radius:8px;background:rgba(20,24,30,.62);color:#fff;font-size:12px;line-height:1.25;text-align:center;direction:rtl;pointer-events:none}
+#clock b{font-size:17px;direction:ltr;display:inline-block;margin:0 4px;font-variant-numeric:tabular-nums}
+#clock small{display:block;font-size:11px;opacity:.9}
+#clock i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin-top:3px;overflow:hidden}
+#clock u{display:block;height:100%;background:#ffd34a;text-decoration:none}
+#clock.night u{background:#8fb0ff}
+@media(max-width:700px){#clock{top:96px;width:84px;font-size:11px}#clock b{font-size:14px}}
+
+/* inside a smoke screen (first-person camera) */
+#smokeFx{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:1;background:radial-gradient(ellipse at 50% 55%,rgba(214,214,206,.75),rgba(196,196,188,.97))}

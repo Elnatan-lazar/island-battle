@@ -1,6 +1,6 @@
 // Game modes and story missions
 /* ================= MODES / STORY ================= */
-const GAME={mode:'raid',mission:null,wx:'rand',tod:'day'};let gTime=0,tKills=0,sKills=0,totalSams=0;
+const GAME={mode:'raid',mission:null,wx:'rand',tod:'day',regen:false,regenOn:false};let gTime=0,tKills=0,sKills=0,totalSams=0;
 const MISSIONS=[
  {n:'נחיתה ראשונה',map:0,d:0,obj:{t:'towers',n:3},b:'האויב הקים מגדלי שמירה בג׳ונגל. השמד 3 מגדלי שמירה כדי לפתוח את הדרך לכוחות שלנו.'},
  {n:'שמיים נקיים',map:1,d:0,obj:{t:'sams'},b:'משגרי הטילים מונעים מהמסוקים שלנו לטוס מעל הארכיפלג. השמד את כל משגרי הטילים.'},
@@ -27,7 +27,7 @@ function renderStory(){const box=$('story');box.innerHTML=MISSIONS.map((m,i)=>{c
  `<div class="brief"><b>תדריך · ${MISSIONS[selMission].n}</b><p>${MISSIONS[selMission].b}</p></div>`;
  box.querySelectorAll('.ms').forEach(b=>b.onclick=()=>{selMission=+b.dataset.i;renderStory();loadMap(MISSIONS[selMission].map)})}
 function setMode(m){GAME.mode=m;$('mode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));const st=m==='story',ol=m==='online';if(!ol&&D===NET_D)D=DIFF[+($('diff').querySelector('.on')||{dataset:{d:1}}).dataset.d];
- $('story').style.display=st?'grid':'none';for(const id of['maps','mapsH','diffH','diff','wxH','wx','todH','tod','todDesc'])$(id).style.display=st||ol?'none':'';$('online').style.display=ol?'':'none';$('bStart').style.display=ol?'none':'';if(!ol){netClose();netStatus('')}
+ $('story').style.display=st?'grid':'none';for(const id of['maps','mapsH','diffH','diff','wxH','wx','todH','tod','todDesc'])$(id).style.display=st||ol?'none':'';$('online').style.display=ol?'':'none';for(const id of['regenH','regen','regenDesc'])$(id).style.display=m==='ctf'||ol?'':'none';$('bStart').style.display=ol?'none':'';if(!ol){netClose();netStatus('')}
  $('modeDesc').textContent={raid:'פשיטה: אתה תוקף את האי ומנסה לגנוב את הדגל האדום. 10 איים.',ctf:'שני דגלים: מפות ענק. גם האויב שולח ג׳יפים לגנוב את הדגל הכחול שלך – הגן עליו!',story:'מסע סיפור: 10 משימות ברצף. כל משימה פותחת את הבאה.',online:'אונליין: קרב שני דגלים מול שחקן אמיתי. לכל אחד אותו בסיס – מגדלים, משגרים, תחנת כוח ובונקר עם 4 כלים. מי שמביא ראשון את הדגל של השני לבונקר שלו – מנצח.'}[m];
  if(ol){loadMap(10);return}
  if(st){renderStory();loadMap(MISSIONS[selMission].map);return}

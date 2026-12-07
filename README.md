@@ -28,3 +28,25 @@ npm run dev       # שרת פיתוח עם רענון אוטומטי
 npm run lint      # בדיקת שגיאות (משתנים לא מוגדרים וכו')
 npm run build     # בנייה לתיקיית dist/ – זה מה שמפרסמים
 ```
+
+## אפליקציות (אנדרואיד ואייפון)
+
+המשחק נארז לאפליקציות עם [Capacitor](https://capacitorjs.com): אותו קוד בדיוק, בתוך אפליקציה אמיתית.
+כל ההבדלים בין אתר / אנדרואיד / אייפון נמצאים במקום אחד: `src/platform/index.js`
+(עצירה כשיוצאים מהאפליקציה, כפתור "חזור", שמירה, שורת המצב, איכות גרפיקה לפי המכשיר).
+
+```
+android/   פרויקט אנדרואיד (נפתח ב-Android Studio)
+ios/       פרויקט אייפון (נפתח ב-Xcode על Mac)
+assets/    מקור האייקון ומסך הפתיחה (npx @capacitor/assets generate)
+```
+
+- **אנדרואיד:** כל דחיפה ל-main בונה APK אוטומטית ב-GitHub Actions (`.github/workflows/android.yml`).
+  הקובץ מופיע בעמוד Releases תחת `android-latest` – מורידים אותו בטלפון ומתקינים.
+  בנייה מקומית: `npm run android` (צריך Android Studio).
+- **אייפון:** צריך Mac עם Xcode: `npm run ios`, ואז הרצה על אייפון מחובר.
+  לפרסום ב-App Store צריך חשבון Apple Developer.
+- **אתר:** `.github/workflows/pages.yml` מפרסם את `dist/` ל-GitHub Pages
+  (צריך להפעיל ב-Settings → Pages → Source: GitHub Actions). האתר ניתן להתקנה כאפליקציה ועובד גם בלי אינטרנט.
+
+דורש Node 24 ומעלה (בגלל Capacitor).

@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.elnatanlazar.islandbattle",
+  "appName": "קרב האיים",
+  "webDir": "dist",
+  "backgroundColor": "#2463c9",
+  "android": { "allowMixedContent": false, "captureInput": true },
+  "ios": { "contentInset": "never", "scrollEnabled": false },
+  "plugins": { "StatusBar": { "overlaysWebView": true } }
+}

@@ -7,7 +7,7 @@ const wxPts=new THREE.Points(wxGeo,new THREE.PointsMaterial({color:'#ffffff',siz
 wxLines.visible=wxPts.visible=false;wxLines.frustumCulled=wxPts.frustumCulled=false;scene.add(wxLines,wxPts);
 const WXT={rain:{n:'גשם',fog:[38,125],fc:'#5b6a78',dim:.7,fall:22,wind:3},snow:{n:'סופת שלג',fog:[26,100],fc:'#c9d6e2',dim:.85,fall:2.6,wind:2.5},
  sand:{n:'סופת חול',fog:[22,90],fc:'#c99a5e',dim:.8,fall:1.2,wind:16,col:'#e0b070'},dust:{n:'סופת אבק',fog:[26,100],fc:'#8f8a80',dim:.8,fall:1.2,wind:12,col:'#b8b2a4'}};
-function applyWeather(){const th=MAPS[selMap].theme,want=GAME.mission?(GAME.mission.wx==='storm'):GAME.wx==='storm'?true:GAME.wx==='clear'?false:rnd()<.4;
+function applyWeather(){const th=MAPS[selMap].theme,want=GAME.mode==='online'?false:GAME.mission?(GAME.mission.wx==='storm'):GAME.wx==='storm'?true:GAME.wx==='clear'?false:rnd()<.4;
  const kind=!want||TH.space?null:th==='snow'?'snow':th==='desert'?'sand':th==='ruins'?'dust':'rain';WX=kind?Object.assign({k:kind},WXT[kind]):null;
  wxLines.visible=kind==='rain';wxPts.visible=!!kind&&kind!=='rain';if(!WX)return;
  LB.fogN=WX.fog[0];LB.fogF=WX.fog[1];LB.fogC=new THREE.Color(WX.fc);LB.hi*=WX.dim;LB.si*=WX.dim*.8;if(WX.col)wxPts.material.color.set(WX.col);else wxPts.material.color.set('#ffffff');wxPts.material.size=kind==='snow'?.3:.16;

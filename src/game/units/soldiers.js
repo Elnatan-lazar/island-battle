@@ -18,15 +18,15 @@ function makeSoldier(x,z,home,st){const{g,L}=trooper('red',st?'worker':null);
  g.position.set(x,G,z);world.add(g);soldiers.push({g,L,x,z,h:rnd()*6,tx:x,tz:z,cool:1+rnd()*2,alive:true,home,walk:0,dieT:0,wt:0,worker:st||null,hp:st?30:1})}
 function hitSoldier(s,d){if(s.worker&&s.hp>d){s.hp-=d;for(let i=0;i<3;i++)emit(PM.spark,new V3(s.x,G+1.1,s.z),rv(2),.2,.12);return}killSoldier(s)}
 function spawnWorkers(p){for(let k=0;k<3;k++){const a=k*2.1+rnd(),x=p.x+Math.cos(a)*2.8,z=p.z+Math.sin(a)*2.8;if(walkable(x,z))makeSoldier(x,z,{x:p.x,z:p.z},p)}}
-function spawnInitialSoldiers(){for(const s of soldiers)world.remove(s.g);soldiers.length=0;const per=D.sold>=30?2:1;powers.forEach(p=>{p.wT=45;spawnWorkers(p)});
+function spawnInitialSoldiers(){for(const s of soldiers)world.remove(s.g);soldiers.length=0;const per=NET.on?0:D.sold>=30?2:1;powers.forEach(p=>{if(p.team!=='red')return;p.wT=45;spawnWorkers(p)});
  patrolPts.forEach(p=>{for(let k=0;k<per;k++){const x=p.x+(rnd()-.5)*8,z=p.z+(rnd()-.5)*8;if(walkable(x,z))makeSoldier(x,z,p)}})}
 let spawnT=0;
 function killSoldier(s,crushed){if(!s.alive)return;s.alive=false;skills++;s.g.rotation.x=-Math.PI/2;s.g.position.y=G+.18;
  for(let i=0;i<6;i++)emit(PM.dust,new V3(s.x,G+.4,s.z),rv(1.5).add(new V3(0,1,0)),.8,.35,0,1);sfx.thud(crushed)}
 function updateSoldiers(dt){const air=VEH[player.type].air,S=VEH[player.type];
- for(const p of powers){const crew=soldiers.filter(s=>s.alive&&s.worker===p);if(!crew.length){p.wT-=dt;if(p.wT<=0){p.wT=45;spawnWorkers(p)}}
+ for(const p of powers){if(p.team!=='red')continue;const crew=soldiers.filter(s=>s.alive&&s.worker===p);if(!crew.length){p.wT-=dt;if(p.wT<=0){p.wT=45;spawnWorkers(p)}}
   if(!p.alive){const n=crew.filter(s=>Math.hypot(s.x-p.x,s.z-p.z)<3.6).length;p.rep+=dt*n/60;p.body.scale.y=.08+.92*Math.min(1,p.rep);
-   if(p.rep>=1){p.alive=true;p.hp=p.max;p.body.scale.y=1;p.lamp.material=LAMP_ON;if(p.rub){world.remove(p.rub);p.rub=null}for(const m of structs)if(m.pw===p&&m.lamp&&m.alive)m.lamp.material=LAMP_ON;toast('האויב תיקן תחנת כוח – המשגרים שלה חזרו לפעול')}}}
+   if(p.rep>=1)restorePower(p,true)}}
  spawnT-=dt;if(spawnT<=0){spawnT=8;if(soldiers.filter(s=>s.alive&&!s.worker).length<D.sold){const p=patrolPts[(rnd()*patrolPts.length)|0];makeSoldier(REDDOOR.x+(rnd()-.5)*2,REDDOOR.z+rnd(),p)}}
  for(let n=soldiers.length-1;n>=0;n--){const s=soldiers[n];
   if(!s.alive){s.dieT+=dt;if(s.dieT>2.5)s.g.position.y-=dt*.4;if(s.dieT>4){world.remove(s.g);soldiers.splice(n,1)}continue}

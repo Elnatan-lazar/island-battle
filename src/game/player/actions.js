@@ -1,6 +1,6 @@
 // Player weapons, aiming, special abilities, damage
 /* ================= PLAYER ACTIONS ================= */
-function findTarget(range,cone,fromYaw){let best=null,bd=1e9;const list=structs.filter(s=>s.alive&&s.team==='red'&&s.type!=='bunker').concat(evs.filter(e=>e.alive),boats.filter(b=>b.alive));
+function findTarget(range,cone,fromYaw){let best=null,bd=1e9;const list=structs.filter(s=>s.alive&&s.team==='red'&&s.type!=='bunker').concat(evs.filter(e=>e.alive),boats.filter(b=>b.alive),NET.on&&NET.tg.alive?[NET.tg]:[]);
  for(const s of list){const dx=s.x-player.x,dz=s.z-player.z,d=Math.hypot(dx,dz);if(d>range)continue;
  if(Math.abs(wrap(Math.atan2(dx,dz)-fromYaw))>cone)continue;const sc=d+(s.type==='wall'?7:0)-(s.hd!==undefined?4:0);if(sc<bd){bd=sc;best=s}}return best}
 function nearSoldier(range,cone,yaw){let best=null,bd=range;for(const s of soldiers){if(!s.alive)continue;const dx=s.x-player.x,dz=s.z-player.z,d=Math.hypot(dx,dz);if(d<bd&&Math.abs(wrap(Math.atan2(dx,dz)-yaw))<cone){bd=d;best=s}}return best}

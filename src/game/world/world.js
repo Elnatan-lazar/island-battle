@@ -34,11 +34,11 @@ function plantTree(kind,x,z,out){const root=new THREE.Object3D(),ch=new THREE.Ob
  else{const s=.8+rnd()*.5;ch.position.set(0,.5*s,0);ch.rotation.set(0,0,0);ch.scale.set(s,s,s);put('tr',TG.trunk,'#6a4a30');
   [[1.4,1.3],[1.1,2.1],[.8,2.8]].forEach(([r,y],n)=>{ch.position.set(0,y*s,0);ch.scale.set(r*s,1.4*s,r*s);put('pc',TG.cone,n%2?'#2f5d3a':'#2a5233')});ch.position.set(0,3.35*s,0);ch.scale.set(.45*s,.6*s,.45*s);put('ps',TG.cone,'#f4f8fb')}}
 function loadMap(mi){if(world)scene.remove(world);world=new THREE.Group();scene.add(world);mapIdx=mi;const def=MAPS[mi];
- MD=genMap(def);TH=THEMES[def.theme];({land,road,bridge,dist,padT,LIFT,HPAD,REDDOOR,ROADW}=MD);seed=def.seed*7+3;
+ MD=GAME.mode==='online'?symmetrize(genMap(def),def):genMap(def);TH=THEMES[def.theme];({land,road,bridge,dist,padT,LIFT,HPAD,REDDOOR,ROADW}=MD);seed=def.seed*7+3;
  scene.background.set(TH.bg);scene.fog.color.set(TH.bg);scene.fog.near=TH.fog[0];scene.fog.far=TH.fog[1];hemi.color.set(TH.hemi[0]);hemi.groundColor.set(TH.hemi[1]);sun.color.set(TH.sun);
  hemi.intensity=TH.hi??.62;sun.intensity=TH.si??.62;LB={hi:TH.hi??.62,si:TH.si??.62,fogC:new THREE.Color(TH.bg),fogN:TH.fog[0],fogF:TH.fog[1]};NIGHT=nightTarget();
  const shp=new THREE.Shape();shp.moveTo(-450,-450);shp.lineTo(450,-450);shp.lineTo(450,450);shp.lineTo(-450,450);shp.lineTo(-450,-450);
- for(const L of[LIFT,HPAD]){const h=new THREE.Path(),x=L.x,y=-L.z;h.moveTo(x-2,y-2);h.lineTo(x-2,y+2);h.lineTo(x+2,y+2);h.lineTo(x+2,y-2);h.lineTo(x-2,y-2);shp.holes.push(h)}
+ for(const L of[LIFT,HPAD,MD.LIFT2,MD.HPAD2]){if(!L)continue;const h=new THREE.Path(),x=L.x,y=-L.z;h.moveTo(x-2,y-2);h.lineTo(x-2,y+2);h.lineTo(x+2,y+2);h.lineTo(x+2,y-2);h.lineTo(x-2,y-2);shp.holes.push(h)}
  const sea=new THREE.Mesh(new THREE.ShapeGeometry(shp),new THREE.MeshLambertMaterial({color:TH.sea}));sea.rotation.x=-Math.PI/2;sea.position.y=-0.3;sea.receiveShadow=true;world.add(sea);
  const shallowT=[],landT=[],brT=[];for(let k=0;k<W*H;k++){if(land[k]){if(bridge[k])brT.push(k);else if(!padT[k])landT.push(k)}else if(dist[k]<=5)shallowT.push(k)}
  shMat=new THREE.MeshPhongMaterial({color:'#fff',shininess:0,specular:'#000'});const sh=new THREE.InstancedMesh(new THREE.BoxGeometry(T,0.1,T),shMat,shallowT.length);sh.receiveShadow=true;
@@ -60,7 +60,7 @@ function loadMap(mi){if(world)scene.remove(world);world=new THREE.Group();scene.
  for(let b=0;b<100;b++){const t=freeTile(30);if(!t)break;dum.position.set(wx(t[0])+(rnd()-.5),G+.3,wx(t[1])+(rnd()-.5));dum.rotation.set(rnd(),rnd()*6,0);const s=.6+rnd()*.7;dum.scale.set(s,s*.7,s);dum.updateMatrix();trees.push({k:'bu',geo:TG.rock,m:dum.matrix.clone(),c:TH.bush})}
  instAll(trees,true);instAll(deco,true);
  MD.freeTile=freeTile;MD.landT=landT;
- liftG=makeLift(LIFT.x,LIFT.z,false);liftH=makeLift(HPAD.x,HPAD.z,true);
+ liftG=makeLift(LIFT.x,LIFT.z,false);liftH=makeLift(HPAD.x,HPAD.z,true);if(MD.pvp){makeLift(MD.LIFT2.x,MD.LIFT2.z,false);makeLift(MD.HPAD2.x,MD.HPAD2.z,true)}
  structs=[];MD.specs.forEach(buildStruct);
  if(MD.blocks.length){const parts=[],PAL=['#8d877b','#7a7468','#9a948a','#6f6a60'];
   const P_=(k,c,x,y,z,sx,sy,sz,ry=0,rx=0)=>{dum.position.set(x,y,z);dum.rotation.set(rx,ry,0);dum.scale.set(sx,sy,sz);dum.updateMatrix();parts.push({k,geo:TG.box,m:dum.matrix.clone(),c})};
@@ -79,9 +79,9 @@ function loadMap(mi){if(world)scene.remove(world);world=new THREE.Group();scene.
  if(TH.space){const n=1400,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const u=rnd(),a=rnd()*6.283,r=Math.sqrt(1-u*u);pos.set([r*Math.cos(a)*380,u*330+15,r*Math.sin(a)*380],i*3)}
   const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.BufferAttribute(pos,3));world.add(new THREE.Points(gg,new THREE.PointsMaterial({color:'#ffffff',size:1.6,sizeAttenuation:false,fog:false})));
   const e=new THREE.Mesh(new THREE.SphereGeometry(24,28,18),new THREE.MeshLambertMaterial({color:'#3b78d8',emissive:'#10306a',fog:false}));e.position.set(-170,150,-270);world.add(e);
-  const cl=new THREE.Mesh(new THREE.SphereGeometry(24.6,20,14),new THREE.MeshLambertMaterial({color:'#ffffff',transparent:true,opacity:.35,fog:false}));cl.position.copy(e.position);cl.scale.set(1,.96,1);world.add(cl)}powers=structs.filter(s=>s.type==='power');for(const s of structs)if(s.type==='sam'&&s.team==='red'){let b=null,bd=1e9;for(const p of powers){const d=Math.hypot(p.x-s.x,p.z-s.z);if(d<bd){bd=d;b=p}}s.pw=b;
+  const cl=new THREE.Mesh(new THREE.SphereGeometry(24.6,20,14),new THREE.MeshLambertMaterial({color:'#ffffff',transparent:true,opacity:.35,fog:false}));cl.position.copy(e.position);cl.scale.set(1,.96,1);world.add(cl)}powers=structs.filter(s=>s.type==='power');for(const s of structs)if(s.type==='sam'){let b=null,bd=1e9;for(const p of powers){if(p.team!==s.team)continue;const d=Math.hypot(p.x-s.x,p.z-s.z);if(d<bd){bd=d;b=p}}s.pw=b;
   if(b)conduit(b,s)}
- huts=structs.filter(s=>s.type==='hut');blueT=structs.filter(s=>s.team==='blue'&&s.type==='tower');totalTargets=structs.filter(s=>s.team==='red'&&(s.type==='tower'||s.type==='sam')).length;
+ huts=structs.filter(s=>s.type==='hut');blueT=structs.filter(s=>s.team==='blue'&&s.type==='tower'&&!MD.pvp);totalTargets=structs.filter(s=>s.team==='red'&&(s.type==='tower'||s.type==='sam')).length;
  patrolPts=MD.specs.filter(s=>s.team==='red'&&(s.type==='tower'||s.type==='sam')).map(s=>({x:wx(s.i),z:wx(s.j)}));
  blueFlag=makeFlag('blue',MD.blueFlag.x,MD.blueFlag.z);redFlag=makeFlag('red',0,0);redFlag.visible=false;
  scorches.length=0;soldiers.length=0;evs.length=0;crates.length=0;allies.length=0;boats.length=0;drops.length=0;clouds.length=0;player.g=null;
@@ -118,7 +118,7 @@ function buildStruct(sp){const g=new THREE.Group(),x=sp.wx??wx(sp.i),z=sp.wz??wx
   else if(sp.type==='sam'){bx(g,2.4,.6,2.4,'#6c6b5c',0,.3,0);const piv=new THREE.Group();piv.position.y=.9;g.add(piv);bx(piv,1.9,.35,1.1,'#5a6744',0,0,0);
     for(const a of[-.5,.5]){const t=cy(piv,.26,.26,2.4,'#7d8a5a',a,.55,.2,8);t.rotation.x=Math.PI/2-.55;const tip=new THREE.Mesh(new THREE.ConeGeometry(.24,.5,8),M('#d83a2e'));tip.position.set(0,1.45,0);t.add(tip)}
     s.piv=piv;const lp=new THREE.Mesh(BG(.22,.22,.22),LAMP_ON);lp.position.set(1.05,.72,1.05);g.add(lp);s.lamp=lp;Object.assign(s,{r:1.45,h:2.6,hp:80})}
-  else if(sp.type==='power'){const b=new THREE.Group();g.add(b);bx(b,2.8,1.8,2.2,'#8a8578',0,.9,-.4);bx(b,2.9,.18,2.3,'#6e6a60',0,1.88,-.4);bx(b,2.82,.22,2.22,TEAM.red,0,1.45,-.4);bx(b,.7,1.1,.08,'#2f2c26',-.6,.55,.72);
+  else if(sp.type==='power'){const b=new THREE.Group();g.add(b);bx(b,2.8,1.8,2.2,'#8a8578',0,.9,-.4);bx(b,2.9,.18,2.3,'#6e6a60',0,1.88,-.4);bx(b,2.82,.22,2.22,TEAM[sp.team],0,1.45,-.4);bx(b,.7,1.1,.08,'#2f2c26',-.6,.55,.72);
     cy(b,.36,.46,2.3,'#a39d8f',.85,2.6,-.75,10);cy(b,.38,.38,.12,'#7a2a22',.85,3.7,-.75,10);for(const x of[-1,.25])for(const z of[1.1]){bx(b,.62,.7,.5,'#56604e',x,.35,z);for(const k of[-.18,.18])cy(b,.05,.07,.35,'#cfc8b8',x+k,.85,z,6)}
     bx(b,.1,3.3,.1,'#3d3d38',1.25,1.65,1.05);bx(b,.9,.08,.08,'#3d3d38',1.25,3.1,1.05);const lp=new THREE.Mesh(BG(.26,.26,.26),LAMP_ON);lp.position.set(.85,3.95,-.75);b.add(lp);s.lamp=lp;s.body=b;Object.assign(s,{r:1.9,h:2.6,hp:130})}
   else if(sp.type==='hut'){bx(g,2.6,1.6,2.6,'#9a8a6a',0,.8,0);const r1=bx(g,2.9,.15,1.75,'#7a4a32',0,1.92,.64);r1.rotation.x=.55;const r2=bx(g,2.9,.15,1.75,'#7a4a32',0,1.92,-.64);r2.rotation.x=-.55;

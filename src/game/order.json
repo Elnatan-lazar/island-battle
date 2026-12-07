@@ -24,5 +24,6 @@
  "ui/menu.js",
  "audio/audio.js",
  "ui/hud.js",
+ "net/online.js",
  "core/loop.js"
 ]

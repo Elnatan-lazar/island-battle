@@ -96,3 +96,13 @@ details summary{cursor:pointer;font-weight:600;margin-top:10px;min-height:28px}
 #fpvInfo{position:absolute;bottom:22%;left:50%;transform:translateX(-50%);font:600 13px Rubik,sans-serif;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}
 #fpv.heli #fpvTape,#fpv.heli #fpvInfo{color:#7dff8a;background:none;text-shadow:0 0 4px #0a3}
 #win,#lose,#settings{display:none}
+
+/* online battle panel */
+.online{display:grid;gap:10px;margin:6px 0 4px}
+.olrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.olb{flex:1 1 200px;margin:0;font-size:19px;padding:12px}
+#olIn,#olLink{flex:1 1 140px;min-height:44px;border-radius:10px;border:2px solid #3d4a26;padding:6px 12px;font:inherit;font-size:20px;letter-spacing:3px;text-align:center;direction:ltr;background:#fffaf0;color:#2a2a1a}
+#olLink{font-size:13px;letter-spacing:0;width:100%;margin:6px 0}
+.olj{background:#3d4a26;color:#f4e2b0;border-radius:10px;padding:8px 18px;min-height:44px;box-shadow:0 3px 0 #26301a}
+.olcode{font-size:28px;letter-spacing:4px;direction:ltr;display:inline-block;color:#d83a2e}
+.olst{min-height:1.2em;font-weight:600;margin:0}

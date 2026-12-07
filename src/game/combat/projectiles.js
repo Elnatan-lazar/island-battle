@@ -3,16 +3,19 @@
 const projs=[];
 const PG={shell:(()=>{const a=new THREE.CylinderGeometry(.075,.085,.5,8),b=new THREE.ConeGeometry(.075,.24,8);b.translate(0,.37,0);const pts=[];for(const gg of[a,b]){const p=gg.toNonIndexed().attributes.position.array;for(const x of p)pts.push(x)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));g.computeVertexNormals();g.rotateX(Math.PI/2);return g})(),gren:new THREE.SphereGeometry(.2,6,4),can:new THREE.CylinderGeometry(.14,.14,.4,6),tracer:new THREE.BoxGeometry(.09,.09,.8),rocket:new THREE.BoxGeometry(.16,.16,.8),missile:new THREE.BoxGeometry(.22,.22,1.2),flare:new THREE.BoxGeometry(.3,.3,.3)};
 const PJM={shell:M('#c9a24a'),gren:M('#3d4a26'),can:M('#9a9a90'),ptr:new THREE.MeshBasicMaterial({color:'#fff3a0'}),etr:new THREE.MeshBasicMaterial({color:'#ff7a3a'}),rocket:M('#e9e4d0'),missile:M('#f2f2f2'),flare:PM.spark};
-function shoot(o){const m=o.mesh||new THREE.Mesh(PG[o.geo],o.mat);m.position.copy(o.pos);scene.add(m);o.m=m;o.trail=0;projs.push(o);return o}
+function shoot(o){const m=o.mesh||new THREE.Mesh(PG[o.geo],o.mat);m.position.copy(o.pos);scene.add(m);o.m=m;o.trail=0;projs.push(o);netShot(o);return o}
 const flares=[];
 function hitStruct(s,dmg){if(!s.alive||s.hp===Infinity)return;s.hp-=dmg;if(s.hp>0)return;s.alive=false;s.g.visible=false;if(s.type==='power'){s.g.visible=true;s.body.scale.y=.08;s.lamp.material=LAMP_OFF;s.rep=0;s.rub=rubble(s.x,s.z,9);explode(new V3(s.x,G+1.4,s.z),2.4);for(const m of structs)if(m.pw===s&&m.lamp)m.lamp.material=LAMP_OFF;
-  toast('תחנת כוח הושמדה! המשגרים שמחוברים אליה כבויים – עד שהעובדים יתקנו');return}
- if(s.team==='blue'){s.rub=rubble(s.x,s.z);explode(new V3(s.x,G+s.h*.4,s.z),2);toast('מגדל שמירה שלנו הושמד!');return}
+  if(s.team==='blue'){toast('תחנת הכוח שלנו הושמדה! המשגרים שלנו כבויים');return}netStruct(s,'sd');toast('תחנת כוח הושמדה! המשגרים שמחוברים אליה כבויים – עד שהעובדים יתקנו');return}
+ if(s.team==='blue'){s.rub=rubble(s.x,s.z);explode(new V3(s.x,G+s.h*.4,s.z),2);toast(s.type==='sam'?'משגר טילים שלנו הושמד!':'מגדל שמירה שלנו הושמד!');return}netStruct(s,'sd');
  if(s.type==='tower'||s.type==='sam')kills++;if(s.type==='tower')tKills++;if(s.type==='sam')sKills++;
  s.rub=rubble(s.x,s.z);explode(new V3(s.x,G+s.h*.4,s.z),s.type==='wall'?1.3:s.type==='ruin'?1.6:2);
  if(s.type==='hut'){if(s===flagHut){revealed=true;flagPos={x:s.x,z:s.z};redFlag.visible=true;toast("הדגל נחשף! שלח את הג'יפ לאסוף אותו");sfx.pick()}else toast('המחסן ריק – הדגל במחסן אחר')}
  else if(s.type==='tower'||s.type==='sam')toast((s.type==='sam'?'משגר טילים':'מגדל שמירה')+' הושמד')}
 function projBoom(p){explode(p.pos,p.size||.5);
+ if(p.from==='r'){if(!p.splash)return;if(p.hit!=='player'&&active()&&Math.hypot(player.x-p.pos.x,player.z-p.pos.z)<VEH[player.type].r+p.splash&&Math.abs(player.y-p.pos.y)<3)hurt(p.dmg*.5);
+  for(const a of allies)if(a.alive&&Math.hypot(a.x-p.pos.x,a.z-p.pos.z)<p.splash+.5)hurtAlly(a,p.dmg*.6);return}
+ if(p.from==='v')return;
  if(p.from==='e'){for(const a of allies)if(a.alive&&Math.hypot(a.x-p.pos.x,a.z-p.pos.z)<2.2)hurtAlly(a,p.dmg*.6);return}if(!p.splash)return;
  for(const s of structs)if(s.alive&&s.team==='red'&&s!==p.hit&&Math.hypot(s.x-p.pos.x,s.z-p.pos.z)<s.r+p.splash)hitStruct(s,p.dmg*.5);
  for(const e of evs)if(e.alive&&e!==p.hit&&Math.hypot(e.x-p.pos.x,e.z-p.pos.z)<e.r+p.splash)hurtEV(e,p.dmg*.5);
@@ -32,11 +35,18 @@ function updateProjs(dt){
   if((p.from==='p'||p.from==='a')&&(!p.grav||p.arc)){for(const s of structs)if(s.alive&&s.team!=='blue'&&(p.pos.x-s.x)**2+(p.pos.z-s.z)**2<(s.r+.25)**2&&p.pos.y<G+s.h){p.hit=s;hitStruct(s,p.dmg);dead=true;break}
    if(!dead)for(const e of evs)if(e.alive&&(p.pos.x-e.x)**2+(p.pos.z-e.z)**2<(e.r+.3)**2&&p.pos.y<G+2.4){p.hit=e;hurtEV(e,p.dmg);dead=true;break}
    if(!dead)for(const s of soldiers)if(s.alive&&(p.pos.x-s.x)**2+(p.pos.z-s.z)**2<.45&&p.pos.y<G+1.8){hitSoldier(s,p.dmg);dead=true;break}
-   if(!dead)for(const b of boats)if(b.alive&&(p.pos.x-b.x)**2+(p.pos.z-b.z)**2<2.4&&p.pos.y<1.8){p.hit=b;hurtBoat(b,p.dmg);dead=true;break}}
+   if(!dead)for(const b of boats)if(b.alive&&(p.pos.x-b.x)**2+(p.pos.z-b.z)**2<2.4&&p.pos.y<1.8){p.hit=b;hurtBoat(b,p.dmg);dead=true;break}
+   if(!dead&&NET.on&&ghostHit(p)){p.hit=NET.tg;dead=true}}
+  else if(p.from==='v'){if(ghostHit(p))dead=true}
+  else if(p.from==='r'){if(!p.grav||p.arc){
+   // the opponent's shot: it hurts me and my squads here; structures only stop it (the opponent's own game damages them)
+   for(const s of structs)if(s.alive&&(p.pos.x-s.x)**2+(p.pos.z-s.z)**2<(s.r+.25)**2&&p.pos.y<G+s.h){dead=true;break}
+   if(!dead&&active()){const S=VEH[player.type];if(p.pos.distanceTo(new V3(player.x,player.y+1,player.z))<S.r+.5){hurt(p.dmg);dead=true;p.hit='player'}}
+   if(!dead)for(const a of allies)if(a.alive&&(p.pos.x-a.x)**2+(p.pos.z-a.z)**2<.3&&p.pos.y<a.y+1.9&&p.pos.y>a.y){hurtAlly(a,p.dmg);dead=true;break}}}
   else if(p.from==='e'){for(const s of blueT)if(s.alive&&(p.pos.x-s.x)**2+(p.pos.z-s.z)**2<(s.r+.3)**2&&p.pos.y<G+s.h){hitStruct(s,p.dmg);dead=true;break}
    if(!dead&&active()){const S=VEH[player.type];if(p.pos.distanceTo(new V3(player.x,player.y+1,player.z))<S.r+.5){hurt(p.dmg);dead=true}}
    if(!dead&&!p.homing)for(const a of allies)if(a.alive&&(p.pos.x-a.x)**2+(p.pos.z-a.z)**2<.3&&p.pos.y<a.y+1.9&&p.pos.y>a.y){hurtAlly(a,p.dmg);dead=true;break}}
-  if(p.homing&&p.from==='e')for(const f of flares)if(f.life>0&&f.pos.distanceTo(p.pos)<1.4){f.life=0;dead=true}
+  if(p.homing&&(p.from==='e'||p.from==='r'))for(const f of flares)if(f.life>0&&f.pos.distanceTo(p.pos)<1.4){f.life=0;dead=true}
   const gy=isLand(p.pos.x,p.pos.z)?G:-.3;if(p.pos.y<gy){p.pos.y=gy;dead=true}
   else if(MD.solid){const i=ti(p.pos.x),j=ti(p.pos.z);if(inG(i,j)&&MD.solid[idx(i,j)]&&p.pos.y<G+MD.solidH[idx(i,j)]&&!p.drone)dead=true}
   if(dead){if(p.kind==='can'){if(gy===G)makeCloud(p.pos.x,p.pos.z);else emit(PM.water,p.pos,new V3(0,3,0),.6,.3,8)}else if(p.size)projBoom(p);else emit(PM.spark,p.pos,new V3(0,1,0),.15,.3);scene.remove(p.m);projs.splice(n,1)}}

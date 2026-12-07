@@ -1,0 +1,95 @@
+// Online battle against another player: connection, the opponent's vehicle, shots, structures, flags, end of game.
+// Both players play blue on the same mirrored map: whatever the other side sends is turned half a circle, (x,z) → (-x,-z).
+// Each player's own client decides the damage they take; my shots that reach the opponent's vehicle only explode here.
+/* ================= ONLINE ================= */
+const NET={on:false,ws:null,mode:'',code:'',over:false,rx:false,last:0,sendT:0,hidAt:0,rs:null,g:null,gty:'',gst:'',
+ gp:new V3(),gh:0,tg:{type:'ghost',x:0,z:0,hd:0,r:1.5,h:2,alive:false,pos:new V3(),life:0}};
+const NET_D={n:'אונליין',dmg:1,rate:1,acc:1,sold:0,ev:[]},NET_K=.7;
+const netSend=o=>{if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(o))};
+const r2=v=>Math.round(v*100)/100;
+function netStatus(t,code){$('olStatus').textContent=t;$('olCode').style.display=code?'':'none';if(code){$('olCodeV').textContent=code;$('olLink').value=inviteLink(code)}
+ $('olCancel').style.display=NET.ws?'':'none'}
+const inviteLink=code=>platform.siteUrl?platform.siteUrl.split('?')[0]+'?join='+code:code;
+function netClose(){const ws=NET.ws;NET.ws=null;if(ws)try{ws.close()}catch(e){}}
+function netConnect(mode,code){
+ if(platform.framed&&!platform.native){netStatus('כאן, בתוך החלון של claude.ai, אי אפשר להתחבר לשרת. שחקו באתר או באפליקציה.');return}
+ if(!platform.mpUrl){netStatus('שרת המשחק עוד לא הוגדר באתר הזה.');return}
+ if(mode==='join'&&!/^[A-Z0-9]{5}$/.test(code||'')){netStatus('קוד הזמנה הוא 5 תווים, אותיות ומספרים.');return}
+ netClose();NET.mode=mode;NET.code=code||'';let ws;
+ try{ws=new WebSocket(platform.mpUrl.replace(/\/$/,'')+'/play?mode='+mode+(code?'&code='+code:''))}catch(e){netStatus('אין חיבור לשרת. נסה שוב.');return}
+ NET.ws=ws;netStatus(mode==='random'?'מתחבר…':mode==='create'?'יוצר משחק…':'מצטרף למשחק '+code+'…');
+ ws.onmessage=e=>{if(NET.ws!==ws)return;let m;try{m=JSON.parse(e.data)}catch(er){return}netMsg(m)};
+ ws.onclose=()=>{if(NET.ws!==ws)return;NET.ws=null;if(NET.on&&started&&!NET.over){NET.rx=true;endGame(true,'gone');NET.rx=false}else if(!NET.on)netStatus('החיבור לשרת נסגר. נסה שוב.')};
+ ws.onerror=()=>{if(NET.ws===ws&&!NET.on)netStatus('אין חיבור לשרת. בדוק את האינטרנט ונסה שוב.')}}
+const NET_ERR={nogame:'אין משחק פתוח עם הקוד הזה. בקש מהחבר קוד חדש.',full:'המשחק הזה כבר מלא.',busy:'השרת עסוק, נסה שוב.'};
+function netMsg(m){const t=m.t;
+ if(t==='wait'){NET.code=m.code;if(NET.mode==='create')netStatus('שלח לחבר את הקוד או את הקישור. המשחק יתחיל כשיצטרף.',m.code);else netStatus('מחפש יריב… ממתין לשחקן נוסף')}
+ else if(t==='err'){netClose();netStatus(NET_ERR[m.m]||'שגיאה בחיבור')}
+ else if(t==='start'){NET.on=true;NET.over=false;NET.rs=null;NET.last=performance.now();NET.gst='';selMap=10+(m.r%3);netStatus('');
+  sfx.init();sfx.vol(SET.music,SET.fx);$('start').style.display='none';try{if(isTouch&&platform.canFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}resetGame();toast('הקרב התחיל! הבא את הדגל האדום לבונקר שלך')}
+ else if(!NET.on||NET.over)return;
+ else if(t==='left'){if(started){NET.rx=true;endGame(true,'left');NET.rx=false}}
+ else if(t==='end'){if(started){NET.rx=true;endGame(!m.won,m.why);NET.rx=false}}
+ else if(t==='s'){NET.last=performance.now();NET.rs=m}
+ else if(t==='shot')netRemoteShot(m);
+ else if(t==='sd'||t==='sr'){let s=null,bd=4;for(const o of structs){if(o.team!=='blue')continue;const d=Math.hypot(o.x+m.x,o.z+m.z);if(d<bd){bd=d;s=o}}if(!s)return;
+  if(t==='sd')hitStruct(s,1e9);else if(s.type==='power'&&!s.alive)restorePower(s,false)}}
+function restorePower(p,red){p.alive=true;p.hp=p.max;p.body.scale.y=1;p.lamp.material=LAMP_ON;if(p.rub){world.remove(p.rub);p.rub=null}
+ for(const m of structs)if(m.pw===p&&m.lamp&&m.alive)m.lamp.material=LAMP_ON;
+ if(red){netStruct(p,'sr');toast('האויב תיקן תחנת כוח – המשגרים שלה חזרו לפעול')}else toast('תחנת הכוח שלנו תוקנה')}
+// a red structure I destroyed (or a red power station repaired by its workers) is the opponent's blue one
+function netStruct(s,t){if(NET.on&&s.team==='red')netSend({t,x:r2(s.x),z:r2(s.z)})}
+// my shots are sent; the other side plays them against itself
+function netShot(o){if(!NET.on||o.from!=='p')return;const v=o.vel,p=o.pos,m={t:'shot',g:o.geo||'',k:o.kind||'',p:[r2(p.x),r2(p.y),r2(p.z)],v:[r2(v.x),r2(v.y),r2(v.z)],
+ gr:o.grav||0,arc:o.arc?1:0,d:o.dmg||0,sp:o.splash||0,sz:o.size||0,l:o.life};
+ if(o.drone)m.dr=1;if(o.homing&&o.tgt===NET.tg){m.h=1;m.tu=o.turn;m.spd=o.speed}netSend(m)}
+function netRemoteShot(m){const g=m.dr?'':m.g;if(!m.dr&&!PG[g])return;
+ const o={pos:new V3(-m.p[0],m.p[1],-m.p[2]),vel:new V3(-m.v[0],m.v[1],-m.v[2]),grav:m.gr||0,arc:!!m.arc,life:Math.min(12,m.l||2),dmg:(m.d||0)*NET_K,splash:m.sp||0,size:m.sz||0,from:'r'};
+ if(m.dr){o.mesh=droneMesh();o.drone=true}else{o.geo=g;o.mat=g==='tracer'?PJM.etr:PJM[g]||PJM.rocket}
+ if(m.k==='can')o.kind='can';if(m.h){o.homing=true;o.tgt='player';o.turn=m.tu||3;o.speed=m.spd||20}shoot(o);
+ const d=Math.hypot(o.pos.x-player.x,o.pos.z-player.z);if(g==='tracer')sfx.emg(d);else if(g==='shell')sfx.ecannon(d);else if(g==='rocket'||g==='missile')sfx.launch(d)}
+// a projectile that reaches the opponent's vehicle
+function ghostHit(p){const t=NET.tg;if(!t.alive)return false;return p.pos.distanceTo(t.pos)<t.r+.45}
+// remote player's vehicle
+function ghostBuild(ty){if(NET.g)world.remove(NET.g.g);NET.g=buildVeh(ty,'red');NET.gty=ty;NET.g.g.visible=false;NET.tg.r=VEH[ty].r}
+function netUpdate(dt){const now=performance.now();
+ NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=1/15;
+  netSend({t:'s',ty:player.type,x:r2(player.x),y:r2(player.y),z:r2(player.z),h:r2(player.h),ty2:r2(player.tYaw),st:player.state,hp:r2(player.hp),rs:r2(player.rs||0),f:r2(player.fold||0),c:carrying?1:0})}
+ if(now-NET.last>12000&&!NET.over){endGame(true,'gone');return}
+ const m=NET.rs;if(!m)return;if(!NET.g||NET.gty!==m.ty)ghostBuild(m.ty);
+ const g=NET.g.g,P=NET.g.P,show=m.st==='active'||m.st==='docking'||m.st==='sinking'||m.st==='rising',air=VEH[m.ty].air;
+ if(m.st==='dead'&&NET.gst!=='dead'&&g.visible)explode(new V3(NET.gp.x,NET.gp.y+1,NET.gp.z),2.2);
+ const tx=-m.x,tz=-m.z,th=m.h+Math.PI;
+ if(!g.visible||Math.hypot(tx-NET.gp.x,tz-NET.gp.z)>12){NET.gp.set(tx,m.y,tz);NET.gh=th}
+ else{const k=Math.min(1,dt*12);NET.gp.x+=(tx-NET.gp.x)*k;NET.gp.y+=(m.y-NET.gp.y)*k;NET.gp.z+=(tz-NET.gp.z)*k;NET.gh=wrap(NET.gh+wrap(th-NET.gh)*k)}
+ NET.gst=m.st;g.visible=show;g.position.set(NET.gp.x,NET.gp.y+(air?1:0),NET.gp.z);g.rotation.y=NET.gh;
+ if(P.turret)P.turret.rotation.y=wrap(m.ty2-m.h);if(P.rotor){setFold(P,m.f||0);P.rotor.rotation.y+=dt*25*(m.rs||0);if(P.trot)P.trot.rotation.x+=dt*30*(m.rs||0)}
+ const t=NET.tg;t.alive=m.st==='active';t.x=NET.gp.x;t.z=NET.gp.z;t.hd=NET.gh;t.life=t.alive?1:0;t.pos.set(NET.gp.x,NET.gp.y+(air?1:.9),NET.gp.z);
+ // my blue towers turn and fire at the opponent here only for show: on the opponent's screen they are red and do the damage
+ for(const s of blueGuns()){if(!s.alive||!s.piv)continue;const d=Math.hypot(t.x-s.x,t.z-s.z);
+  if(!t.alive||d>19*VIS()||(s.type==='sam'&&(!air||(s.pw&&!s.pw.alive)))){s.piv.rotation.y+=dt*.3;continue}
+  s.piv.rotation.y=wrap(Math.atan2(t.x-s.x,t.z-s.z)-s.g.rotation.y);s.cool-=dt;if(s.cool>0)continue;
+  if(s.type==='sam'){s.cool=4.2+rnd();const o=new V3(s.x,G+1.8,s.z);shoot({geo:'missile',mat:PJM.missile,pos:o,vel:new V3(0,10,0),life:5,dmg:0,size:1.2,homing:true,tgt:t,turn:1.9,speed:14,from:'v'});sfx.launch(Math.hypot(player.x-s.x,player.z-s.z));continue}
+  if(s.burst>0){s.burst--;s.cool=.14;const o=new V3(s.x,G+5.95,s.z),dir=t.pos.clone().sub(o).normalize().add(rv(.05)).normalize();o.addScaledVector(dir,1.8);
+   shoot({geo:'tracer',mat:PJM.ptr,pos:o,vel:dir.multiplyScalar(34),life:.9,dmg:0,from:'v'});sfx.emg(Math.hypot(player.x-s.x,player.z-s.z))}else{s.burst=5;s.cool=1.5+rnd()*.7}}}
+let _bg=null,_bgW=null;const blueGuns=()=>{if(_bgW!==world){_bgW=world;_bg=structs.filter(s=>s.team==='blue'&&(s.type==='tower'||s.type==='sam'))}return _bg};
+// leaving the app for more than 12 seconds loses an online battle (the other player's game ends it too)
+platform.on('pause',()=>{NET.hidAt=performance.now()});
+platform.on('resume',()=>{if(NET.on&&started&&!NET.over&&NET.hidAt&&performance.now()-NET.hidAt>12000)endGame(false,'gone');NET.hidAt=0});
+// ends of an online battle: tell the other side, show only the way back to the menu
+function netEnd(won,why){NET.over=true;if(!NET.rx)netSend({t:'end',won,why});const ws=NET.ws;setTimeout(()=>{if(NET.ws===ws)netClose()},800);
+ $('bAgain').style.display=$('bAgain2').style.display='none';$('bNext').style.display='none';
+ if(won){$('winH').textContent='ניצחת!';$('winSub').textContent=NET_WIN[why]||'ניצחת בקרב.'}}
+const NET_WIN={flag:'הבאת את הדגל של היריב לבונקר שלך!',jeep:"הג'יפ של היריב הושמד ולא נשאר לו ארגז תיקון.",gone:'היריב התנתק מהקרב.',left:'היריב עזב את הקרב.',quit:'היריב פרש מהקרב.'};
+function netLeave(){if(NET.on&&started&&!NET.over){NET.over=true;netSend({t:'end',won:false,why:'quit'})}netClose();NET.on=false;NET.rs=null;
+ if(NET.g){world&&world.remove(NET.g.g);NET.g=null;NET.gty=''}NET.tg.alive=false;$('bAgain').style.display=$('bAgain2').style.display=''}
+// menu panel
+$('olRandom').onclick=()=>netConnect('random');
+$('olCreate').onclick=()=>netConnect('create');
+$('olJoin').onclick=()=>netConnect('join',$('olIn').value.toUpperCase().replace(/[^A-Z0-9]/g,''));
+$('olIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('olJoin').click()});
+$('olCancel').onclick=()=>{netClose();netStatus('')};
+$('olCopy').onclick=()=>{const l=inviteLink(NET.code);if(navigator.share&&isTouch)navigator.share({title:'קרב האיים',text:'בוא לשחק נגדי בקרב האיים! קוד: '+NET.code,url:platform.siteUrl?l:undefined}).catch(()=>{});
+ else navigator.clipboard?.writeText(l).then(()=>toast('הקישור הועתק'),()=>{})};
+{const j=new URLSearchParams(location.search).get('join');if(j){setTimeout(()=>{setMode('online');$('olIn').value=j.toUpperCase().slice(0,5);netConnect('join',$('olIn').value)},50);
+ try{const u=new URL(location.href);u.searchParams.delete('join');history.replaceState(null,'',u.pathname+u.search)}catch(e){}}}

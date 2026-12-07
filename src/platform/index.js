@@ -55,3 +55,12 @@ export function qualityTier() {
   if (touch || mem <= 4) return 1;
   return 2;
 }
+
+// online battles: the server's address is fixed when the site or app is built (VITE_MP_URL);
+// while developing on this computer, a local server (cd server && npm run dev)
+export const mpUrl = import.meta.env.VITE_MP_URL ||
+  (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? `ws://${location.hostname}:8787` : '');
+// the website's address, for invite links (the apps have no web address of their own)
+export const siteUrl = import.meta.env.VITE_SITE_URL || (native ? '' : location.origin + location.pathname);
+// inside a frame such as the claude.ai artifact viewer, connections to other servers are refused
+export const framed = window.top !== window;

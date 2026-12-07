@@ -36,7 +36,7 @@ function update(dt){
   if(!S.air&&Math.abs(player.v)>3&&rnd()<dt*10)emit(PM.dust,new V3(player.x,G+.3,player.z).addScaledVector(new V3(fx,0,fz),-1.8),new V3(0,.6,0),.7,.4,0,1)}
  else if(player.state==='docking'||player.state==='sinking'||player.state==='rising')updateLift(dt);
  else if(player.state==='dead'){player.t+=dt;if(player.t>2.2){if(player.type==='jeep'&&revives<=0)endGame(false);else openGarage()}}
- revealT-=dt;updateSearch(dt);updateEnemies(dt);updateEVs(dt);updateSoldiers(dt);updateProjs(dt);updateClouds(dt);updateAllies(dt);updateBoats(dt);updateDrops(dt);updateCrates(dt);updateFlag(dt);checkObjective(dt)}
+ revealT-=dt;updateSearch(dt);updateEnemies(dt);updateEVs(dt);updateSoldiers(dt);updateProjs(dt);updateClouds(dt);updateAllies(dt);updateBoats(dt);if(NET.on)netUpdate(dt);else updateDrops(dt);updateCrates(dt);updateFlag(dt);checkObjective(dt)}
 const DEP=[0,.6,.95,1.3,1.85],tileDist=(x,z)=>{const i=ti(x),j=ti(z);return inG(i,j)?dist[idx(i,j)]:99};
 const wetOK=(x,z)=>isLand(x,z)||tileDist(x,z)<=4;
 function blockedP(x,z,r){const k=r*.7;for(const[a,b]of[[r,0],[-r,0],[0,r],[0,-r],[k,k],[-k,k],[k,-k],[-k,-k]])if(!wetOK(x+a,z+b)||solidAt(x+a,z+b))return true;
@@ -68,7 +68,7 @@ function updateCam(dt){const asp=innerWidth/innerHeight,fx=Math.sin(player.h),fz
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();buildCockpit()}
 addEventListener('resize',resize);
 loadMap(0);applyQuality();
-if(location.search.includes('debug'))window.IB={genMap,W,H,player,allies,evs,structs,soldiers,fleet,projs,MAPS,secondary,special,camCfg,gRefresh,GAME,MISSIONS,boats:()=>boats,drops:()=>drops,startReinforce,spawnRaider,smokeBlocks,clouds,GR_anim:()=>GR.anim,S:()=>structs,hurt,hitStruct,MD:()=>MD,tileDist,powers:()=>powers,setNight:n=>{GAME.tod=n},N1:()=>{GAME.tod='night';NIGHT=1},tp:(x,z)=>{player.x=x;player.z=z},rev:n=>{revives=n},revs:()=>revives,lifts:()=>({liftG,liftH}),dock:()=>[dockT,dockArm]};
+if(location.search.includes('debug'))window.IB={genMap,W,H,player,allies,evs,structs,soldiers,fleet,projs,MAPS,secondary,special,camCfg,gRefresh,GAME,MISSIONS,boats:()=>boats,drops:()=>drops,startReinforce,spawnRaider,smokeBlocks,clouds,GR_anim:()=>GR.anim,S:()=>structs,hurt,hitStruct,MD:()=>MD,tileDist,powers:()=>powers,setNight:n=>{GAME.tod=n},N1:()=>{GAME.tod='night';NIGHT=1},tp:(x,z)=>{player.x=x;player.z=z},rev:n=>{revives=n},revs:()=>revives,lifts:()=>({liftG,liftH}),dock:()=>[dockT,dockArm],symmetrize,NET,playerFire,st:()=>({started,carrying,blueState,revealed,flagPos,LIFT,paused,map:mapIdx})};
 let last=performance.now();
 let fpsT=0,fpsN=0,fpsSlow=0;
 function watchFps(raw){if(!SET.qAuto||SET.q===0||!started||paused||document.hidden)return;fpsT+=raw;fpsN++;if(fpsT<4)return;

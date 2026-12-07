@@ -57,3 +57,33 @@ const shCache={};function shCol(th,d){const k=th.sea+d;if(shCache[k])return shCa
 function drawMapTo(c,md,th,s){const x=c.getContext('2d');x.fillStyle=th.sea;x.fillRect(0,0,W*s,H*s);for(let k=0;k<W*H;k++){const i=k%W,j=(k/W)|0;let f=null;
  if(md.solid&&md.solid[k])f=md.solidH[k]<2?'#6a655c':'#3f3d39';else if(md.land[k])f=md.padT[k]?'#555':md.bridge[k]?'#8a6a44':md.road[k]?th.road:th.sand;else if(md.dist[k]<=5)f=shCol(th,md.dist[k]);if(f){x.fillStyle=f;x.fillRect(i*s,j*s,s,s)}}}
 
+// online battle: one half of the map (the blue side) is kept and copied, turned half a circle, onto the other half,
+// so both players get the same base, defenses and roads; world (x,z) on one side is (-x,-z) on the other
+function symmetrize(md,def){const N=W*H,cx=(W-1)/2,cy=(H-1)/2,[bi,bj]=md.bc,ux=bi-cx,uy=bj-cy;
+ let sd=def.seed*31+5;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+ const mst=k=>{const d=((k%W)-cx)*ux+(((k/W)|0)-cy)*uy;return d>0||(d===0&&k<N-1-k)};
+ const{land,road,occ,padT,bridge,solid,solidH}=md,clear=new Uint8Array(N);
+ // a road from the blue base to the middle, so the two halves always meet
+ const ci=Math.round(cx),cj=Math.round(cy),n=Math.max(Math.abs(ci-bi),Math.abs(cj-bj));
+ for(let t=0;t<=n;t++){const i=Math.round(bi+(ci-bi)*t/n),j=Math.round(bj+(cj-bj)*t/n);
+  for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(inG(i+a,j+b)){const k=idx(i+a,j+b);clear[k]=1;if(Math.abs(a)<2&&Math.abs(b)<2&&!bridge[k])land[k]=1}road[idx(i,j)]=1;occ[idx(i,j)]=1}
+ const blocks=md.blocks.filter(b=>{for(let j=b.j;j<b.j+b.h;j++)for(let i=b.i;i<b.i+b.w;i++){const k=idx(i,j);if(!mst(k)||clear[k])return false}return true});
+ solid.fill(0);solidH.fill(0);
+ for(let k=0;k<N;k++)if(!mst(k)){const m=N-1-k;land[k]=land[m];road[k]=road[m];occ[k]=occ[m];padT[k]=padT[m];bridge[k]=bridge[m]}
+ const all=[];for(const b of blocks){const hh=b.kind==='rub'?1.5:2.2+b.ht*1.1,mb={...b,i:W-b.i-b.w,j:H-b.j-b.h};all.push(b,mb);
+  for(const q of[b,mb])for(let j=q.j;j<q.j+q.h;j++)for(let i=q.i;i<q.i+q.w;i++){solid[idx(i,j)]=1;solidH[idx(i,j)]=hh;occ[idx(i,j)]=1}}
+ md.blocks=all;
+ // the blue base keeps its towers and bunker, and gets launchers and a power station; the enemy's half is a copy
+ const cell=s=>s.wx!==undefined?[ti(s.wx),ti(s.wz)]:[s.i,s.j];
+ const specs=md.specs.filter(s=>s.team==='blue'&&mst(idx(...cell(s))));
+ const nearRoad=(i,j)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(inG(i+a,j+b)&&road[idx(i+a,j+b)])return true;return false};
+ const free=(i,j)=>{if(i<4||j<4||i>W-5||j>H-5||nearRoad(i,j))return false;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=idx(i+a,j+b);if(!land[k]||occ[k]||solid[k]||!mst(k))return false}return true};
+ const put=(type,r0,r1)=>{for(let t=0;t<600;t++){const ang=Math.atan2(uy,ux)+Math.PI+(r()-.5)*2.6,rr=r0+r()*(r1-r0),i=Math.round(bi+Math.cos(ang)*rr),j=Math.round(bj+Math.sin(ang)*rr);
+  if(!free(i,j))continue;specs.push({type,i,j,team:'blue',rot:0});for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)occ[idx(i+a,j+b)]=1;return}};
+ put('sam',9,13);put('sam',10,15);put('sam',12,17);put('power',14,20);
+ for(const s of specs.slice())specs.push(s.wx!==undefined?{...s,team:'red',wx:-s.wx,wz:-s.wz}:{...s,team:'red',i:W-1-s.i,j:H-1-s.j});
+ for(const s of specs)if(s.wx===undefined)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(inG(s.i+a,s.j+b))occ[idx(s.i+a,s.j+b)]=1;
+ md.specs=specs;
+ const dist=md.dist;dist.fill(99);{const q=[];for(let k=0;k<N;k++)if(land[k]){dist[k]=0;q.push(k)}for(let h=0;h<q.length;h++){const k=q[h],i=k%W,j=(k/W)|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const ii=i+a,jj=j+b;if(inG(ii,jj)&&dist[idx(ii,jj)]>dist[k]+1){dist[idx(ii,jj)]=dist[k]+1;q.push(idx(ii,jj))}}}}
+ md.rc=[W-1-md.bc[0],H-1-md.bc[1]];md.redFlag={x:-md.blueFlag.x,z:-md.blueFlag.z};md.LIFT2={x:-md.LIFT.x,z:-md.LIFT.z};md.HPAD2={x:-md.HPAD.x,z:-md.HPAD.z};
+ md.REDDOOR={x:-md.BLUEB.x,z:-md.BLUEB.z};md.ROADW=[md.ROADW[0],{x:0,z:0},{x:-md.ROADW[0].x,z:-md.ROADW[0].z}];md.pvp=true;return md}

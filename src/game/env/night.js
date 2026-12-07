@@ -1,7 +1,7 @@
 // Day/night lighting, night vision, searchlights
 /* ================= NIGHT ================= */
 let NIGHT=0,LB=null,nvOn=false,flashL=0,revealT=0,playerLit=false,lastNightMsg=-1;const NIGHTC=new THREE.Color('#03060f'),NVC=new THREE.Color('#0a0f0a'),_c=new THREE.Color();
-function nightTarget(){if(TH&&TH.night)return 1;const m=GAME.mission?GAME.mission.tod||'day':GAME.tod;if(m==='night')return 1;if(m==='cycle'&&started)return gTime%420<300?0:1;return 0}
+function nightTarget(){if(GAME.mode==='online')return 0;if(TH&&TH.night)return 1;const m=GAME.mission?GAME.mission.tod||'day':GAME.tod;if(m==='night')return 1;if(m==='cycle'&&started)return gTime%420<300?0:1;return 0}
 function cycleLeft(){const t=gTime%420;return t<300?300-t:420-t}
 function updateLighting(dt){if(!LB)return;const tg=nightTarget();NIGHT+=clamp(tg-NIGHT,-dt/7,dt/7);const n=NIGHT;
  if(started&&tg!==lastNightMsg){if(lastNightMsg>=0)toast(tg?'יורד הלילה – רואים רק באור הפנסים':'עלה השחר');lastNightMsg=tg}

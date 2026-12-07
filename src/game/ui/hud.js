@@ -10,6 +10,7 @@ function drawMini(){mx.drawImage(mbase,0,0);for(const p of powers)if(!p.alive){m
  mx.fillStyle='#6fd0ff';for(const a of allies)if(a.alive)mx.fillRect(m2(a.x)-1.5,m2(a.z)-1.5,4,4);
  for(const c of crates){mx.fillStyle=CR[c.type].c;const z=c.type==='revive'?(time%.8<.4?8:6):5;mx.fillRect(m2(c.x)-z/2,m2(c.z)-z/2,z,z)}
  for(const b of boats)if(b.alive&&near(b))tri(b.x,b.z,b.hd,'#b02a20',4);
+ if(NET.on&&NET.tg.alive&&(NET.rs.c||Math.hypot(NET.tg.x-player.x,NET.tg.z-player.z)<45))tri(NET.tg.x,NET.tg.z,NET.tg.hd,'#ff4040',5);
  for(const e of evs)if(e.alive&&(near(e)||e.raid))tri(e.x,e.z,e.hd,e.raid?'#ff9a1a':'#d83a2e',e.raid?5:4);
  if(blueState!=='base'){mx.fillStyle=time%.6<.3?'#6fb8ff':'#fff';mx.fillRect(m2(blueFlag.position.x)-4,m2(blueFlag.position.z)-4,8,8)}
  if(revealed&&!carrying){mx.fillStyle='#ffe14a';mx.fillRect(m2(flagPos.x)-4,m2(flagPos.z)-4,8,8)}

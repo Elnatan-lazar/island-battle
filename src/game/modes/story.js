@@ -26,9 +26,10 @@ function renderStory(){const box=$('story');box.innerHTML=MISSIONS.map((m,i)=>{c
  return `<button class="ms${i===selMission?' on':''}" data-i="${i}" ${lock?'disabled':''}><span class="mn">${i+1}</span><b>${m.n}</b><small>${lock?'נעול – השלם את המשימה הקודמת':MAPS[m.map].name+' · '+DIFF[m.d].n+(done?' · ✓ הושלמה':'')}</small></button>`}).join('')+
  `<div class="brief"><b>תדריך · ${MISSIONS[selMission].n}</b><p>${MISSIONS[selMission].b}</p></div>`;
  box.querySelectorAll('.ms').forEach(b=>b.onclick=()=>{selMission=+b.dataset.i;renderStory();loadMap(MISSIONS[selMission].map)})}
-function setMode(m){GAME.mode=m;$('mode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));const st=m==='story';
- $('story').style.display=st?'grid':'none';for(const id of['maps','mapsH','diffH','diff','wxH','wx','todH','tod','todDesc'])$(id).style.display=st?'none':'';
- $('modeDesc').textContent={raid:'פשיטה: אתה תוקף את האי ומנסה לגנוב את הדגל האדום. 10 איים.',ctf:'שני דגלים: מפות ענק. גם האויב שולח ג׳יפים לגנוב את הדגל הכחול שלך – הגן עליו!',story:'מסע סיפור: 10 משימות ברצף. כל משימה פותחת את הבאה.'}[m];
+function setMode(m){GAME.mode=m;$('mode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));const st=m==='story',ol=m==='online';if(!ol&&D===NET_D)D=DIFF[+($('diff').querySelector('.on')||{dataset:{d:1}}).dataset.d];
+ $('story').style.display=st?'grid':'none';for(const id of['maps','mapsH','diffH','diff','wxH','wx','todH','tod','todDesc'])$(id).style.display=st||ol?'none':'';$('online').style.display=ol?'':'none';$('bStart').style.display=ol?'none':'';if(!ol){netClose();netStatus('')}
+ $('modeDesc').textContent={raid:'פשיטה: אתה תוקף את האי ומנסה לגנוב את הדגל האדום. 10 איים.',ctf:'שני דגלים: מפות ענק. גם האויב שולח ג׳יפים לגנוב את הדגל הכחול שלך – הגן עליו!',story:'מסע סיפור: 10 משימות ברצף. כל משימה פותחת את הבאה.',online:'אונליין: קרב שני דגלים מול שחקן אמיתי. לכל אחד אותו בסיס – מגדלים, משגרים, תחנת כוח ובונקר עם 4 כלים. מי שמביא ראשון את הדגל של השני לבונקר שלו – מנצח.'}[m];
+ if(ol){loadMap(10);return}
  if(st){renderStory();loadMap(MISSIONS[selMission].map);return}
  const cards=[...$('maps').querySelectorAll('.mc')];cards.forEach(c=>c.style.display=c.dataset.mode===m?'':'none');
  if((MAPS[selMap].mode||'raid')!==m){const c=cards.find(c=>c.dataset.mode===m);c.click()}}

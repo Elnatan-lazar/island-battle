@@ -20,7 +20,7 @@ $('sMusic').oninput=e=>{SET.music=+e.target.value;sfx.vol(SET.music,SET.fx);save
 $('sQ').querySelectorAll('button').forEach(b=>b.onclick=()=>{SET.q=+b.dataset.q;SET.qAuto=false;saveSet();applyQuality()});
 const showAim=()=>$('sAim').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.a===SET.aim));showAim();
 $('sAim').querySelectorAll('button').forEach(b=>b.onclick=()=>{SET.aim=b.dataset.a;saveSet();showAim()});
-function openSettings(){paused=true;$('settings').style.display='flex';$('bMenu').style.display=started?'block':'none';$('bResume').textContent=started?'המשך לשחק':'סגור'}
+function openSettings(){paused=!(NET.on&&started);$('settings').style.display='flex';$('bMenu').style.display=started?'block':'none';$('bResume').textContent=started?'המשך לשחק':'סגור';$('bMenu').textContent=NET.on&&started?'פרוש מהקרב (הפסד)':'חזרה לתפריט'}
 function closeSettings(){paused=false;$('settings').style.display='none'}
 // app hidden (home button, call, switching apps): pause and silence; Android back: settings / back / leave
 platform.on('pause',()=>{if(started&&!paused)openSettings();sfx.suspend()});

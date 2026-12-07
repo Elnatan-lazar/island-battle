@@ -10,7 +10,7 @@ function spawnBoats(n){const cand=[];for(let k=0;k<W*H;k++)if(dist[k]===5)cand.p
   let B=null;for(let t=0;t<60&&!B;t++){const k2=cand[(rnd()*cand.length)|0],i2=k2%W,j2=(k2/W)|0,d=Math.hypot(i2-i,j2-j);if(d<7||d>16)continue;let ok=true;
    for(let s=0;s<=1;s+=.05){const a=Math.round(i+(i2-i)*s),b=Math.round(j+(j2-j)*s);if(dist[idx(a,b)]<4){ok=false;break}}if(ok)B={x:wx(i2),z:wx(j2)}}
   if(!B)continue;const g=buildBoat(false);boats.push({g,x:wx(i),z:wx(j),a:{x:wx(i),z:wx(j)},b:B,to:1,hd:0,hp:70,alive:true,cool:2,shots:0,r:1.4,h:1.6,sink:0});m++}}
-function hurtBoat(b,d){if(!b.alive)return;b.hp-=d;if(b.hp<=0){b.alive=false;vkills++;explode(new V3(b.x,.6,b.z),2);for(let i=0;i<14;i++)emit(PM.water,new V3(b.x,0,b.z),new V3((rnd()-.5)*4,4+rnd()*6,(rnd()-.5)*4),.9,.4,12);toast('סירת אויב הוטבעה')}}
+function hurtBoat(b,d){if(!b.alive)return;b.hp-=d;if(b.hp<=0){b.alive=false;vkills++;explode(new V3(b.x,.6,b.z),2);for(let i=0;i<14;i++)emit(PM.water,new V3(b.x,0,b.z),new V3((rnd()-.5)*4,4+rnd()*6,(rnd()-.5)*4),.9,.4,12);toast(TT('סירת אויב הוטבעה'))}}
 function updateBoats(dt){
  for(const b of boats){if(!b.alive){if(b.sink<3){b.sink+=dt;b.g.position.y-=dt*.6;b.g.rotation.z+=dt*.3}else b.g.visible=false;continue}
   const T_=b.to?b.b:b.a,dx=T_.x-b.x,dz=T_.z-b.z,d=Math.hypot(dx,dz);if(d<1.5)b.to^=1;else{b.hd=Math.atan2(dx,dz);b.x+=dx/d*4*dt;b.z+=dz/d*4*dt}
@@ -26,10 +26,10 @@ function startReinforce(){const alive=soldiers.filter(s=>s.alive).length;if(aliv
  if(reinK&&!TH.space||TH.space){const t=redSideTile();if(!t)return;const ang=rnd()*6.28,R=W*T*.6,g=new THREE.Group();
   bx(g,1.6,1.4,9,'#6b6f5a',0,0,0);bx(g,12,.2,1.8,'#5f6350',0,.2,.6);bx(g,.2,2,1.4,'#5f6350',0,1,-4);bx(g,4.6,.2,1,'#5f6350',0,1.9,-4);bx(g,1.66,.2,9.04,TEAM.red,0,.75,0);
   g.position.set(t.x-Math.sin(ang)*R,G+24,t.z-Math.cos(ang)*R);g.rotation.y=ang;world.add(g);
-  drops.push({k:'plane',g,t,ang,v:30,n:0,dropped:false});toast('תגבורת אויב צונחת!');sfx.launch(30)}
+  drops.push({k:'plane',g,t,ang,v:30,n:0,dropped:false});toast(TT('תגבורת אויב צונחת!'));sfx.launch(30)}
  else{let best=null;for(let tr=0;tr<300&&!best;tr++){const t=redSideTile();if(!t)break;const i=ti(t.x),j=ti(t.z);
    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){let k=1;while(k<20&&inG(i+a*k,j+b*k)&&land[idx(i+a*k,j+b*k)])k++;if(k<20&&k>2&&inG(i+a*(k+10),j+b*(k+10))&&dist[idx(i+a*(k+10),j+b*(k+10))]>=6){best={shore:{x:wx(i+a*(k-1)),z:wx(j+b*(k-1))},beach:{x:wx(i+a*k),z:wx(j+b*k)},sea:{x:wx(i+a*(k+12)),z:wx(j+b*(k+12))},p:t.p};break}}}
-  if(!best)return;const g=buildBoat(true);g.position.set(best.sea.x,-.1,best.sea.z);drops.push({k:'craft',g,b:best,x:best.sea.x,z:best.sea.z,ph:'in',t:0,n:0});toast('תגבורת אויב נוחתת מהים!')}}
+  if(!best)return;const g=buildBoat(true);g.position.set(best.sea.x,-.1,best.sea.z);drops.push({k:'craft',g,b:best,x:best.sea.x,z:best.sea.z,ph:'in',t:0,n:0});toast(TT('תגבורת אויב נוחתת מהים!'))}}
 function updateDrops(dt){reinT-=dt;if(reinT<=0){reinT=80+rnd()*30;startReinforce()}
  for(let n=drops.length-1;n>=0;n--){const d=drops[n];
   if(d.k==='plane'){const fx=Math.sin(d.ang),fz=Math.cos(d.ang);d.g.position.x+=fx*d.v*dt;d.g.position.z+=fz*d.v*dt;

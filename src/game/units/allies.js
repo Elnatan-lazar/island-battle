@@ -13,7 +13,7 @@ function spawnAlly(role,x,z,y,state){const{g,L}=trooper('blue',role);g.position.
  allies.push({g,L,role,x,z,y,h:player.h,hp:20,cool:.5+rnd(),alive:true,state,dieT:0,walk:0,burst:0,off:{x:Math.sin(an)*r,z:Math.cos(an)*r},hx:x,hz:z,tx:x,tz:z,wt:0})}
 function hurtAlly(a,d){if(!a.alive)return;a.hp-=d;if(a.hp<=0)killAlly(a)}
 function killAlly(a,crushed){if(!a.alive)return;a.alive=false;a.g.rotation.x=-Math.PI/2;a.g.position.y=G+.18;for(let i=0;i<6;i++)emit(PM.dust,new V3(a.x,G+.4,a.z),rv(1.5).add(new V3(0,1,0)),.8,.35,0,1);
- sfx.thud(crushed);if(crushed)toast('קומנדו נדרס!')}
+ sfx.thud(crushed);if(crushed)toast(TT('קומנדו נדרס!'))}
 function allyFire(a,tg,d){const o=new V3(a.x,G+1.15,a.z),dir=new V3(tg.x,tg.y,tg.z).sub(o).normalize().add(rv(.1)).normalize(),pd=Math.hypot(player.x-a.x,player.z-a.z);o.addScaledVector(dir,.5);
  if(a.role==='rifle'){a.cool=1.5+rnd()*.5;shoot({geo:'tracer',mat:PJM.ptr,pos:o,vel:dir.multiplyScalar(40),life:.55,dmg:1.6,from:'a'});sfx.rifle(pd)}
  else if(a.role==='mg'){if(a.burst>0){a.burst--;a.cool=.11;shoot({geo:'tracer',mat:PJM.ptr,pos:o,vel:dir.add(rv(.04)).normalize().multiplyScalar(40),life:.5,dmg:.7,from:'a'});sfx.emg(pd)}else{a.burst=5;a.cool=3}}

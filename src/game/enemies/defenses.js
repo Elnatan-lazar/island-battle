@@ -15,7 +15,7 @@ function updateEnemies(dt){const pc=new V3(player.x,player.y+1,player.z),air=VEH
    s.piv.rotation.y=wrap(Math.atan2(tg.x-s.x,tg.z-s.z)-s.g.rotation.y);s.cool-=dt*D.rate;if(s.cool>0)continue;s.cool=6.5+rnd()*2.5;const sp=2.2*D.acc;mortarShot(s,tg.x+(rnd()-.5)*sp,tg.z+(rnd()-.5)*sp,'e')}
   else{if(s.pw&&!s.pw.alive){s.piv.rotation.x=Math.min(.5,s.piv.rotation.x+dt*.3);continue}s.piv.rotation.x=0;if(!vis||!air||d>27*VIS()){s.piv.rotation.y+=dt*.4;continue}s.piv.rotation.y=wrap(Math.atan2(dx,dz)-s.g.rotation.y);s.cool-=dt*D.rate;if(s.cool>0)continue;s.cool=4.2+rnd();
    const o=new V3(s.x,G+1.8,s.z),dir=new V3(dx/d*.55,.85,dz/d*.55);for(let i=0;i<6;i++)emit(PM.lsmoke,o,rv(1.5),.8,.6,0,1);
-   shoot({geo:'missile',mat:PJM.missile,pos:o,vel:dir.multiplyScalar(12),life:7,dmg:40*D.dmg,size:1.2,homing:true,tgt:'player',turn:1.9,speed:14,from:'e'});sfx.launch(d);toast('טיל עוקב שוגר! פנה חד או הפל נורים')}}
+   shoot({geo:'missile',mat:PJM.missile,pos:o,vel:dir.multiplyScalar(12),life:7,dmg:40*D.dmg,size:1.2,homing:true,tgt:'player',turn:1.9,speed:14,from:'e'});sfx.launch(d);toast(TT('טיל עוקב שוגר! פנה חד או הפל נורים'))}}
  // the blue base (two flags): launchers fire at enemy helicopters, the mortar at enemy vehicles and soldiers, a destroyed power station is rebuilt in 90 s
  for(const s of blueS){if(!s.alive){if(s.type==='power'){s.rep=(s.rep||0)+dt/90;s.body.scale.y=.08+.92*Math.min(1,s.rep);if(s.rep>=1){s.rep=0;restorePower(s,false)}}continue}
   if(s.type==='sam'){if(s.pw&&!s.pw.alive){s.piv.rotation.x=Math.min(.5,s.piv.rotation.x+dt*.3);continue}s.piv.rotation.x=0;let tg=null,bd=27*VIS();for(const e of evs)if(e.alive&&e.air){const d=Math.hypot(e.x-s.x,e.z-s.z);if(d<bd){bd=d;tg=e}}
@@ -25,7 +25,7 @@ function updateEnemies(dt){const pc=new V3(player.x,player.y+1,player.z),air=VEH
    if(!tg){s.piv.rotation.y+=dt*.2;continue}s.piv.rotation.y=wrap(Math.atan2(tg.x-s.x,tg.z-s.z)-s.g.rotation.y);s.cool-=dt;if(s.cool>0)continue;s.cool=7+rnd()*2;mortarShot(s,tg.x+(rnd()-.5)*2,tg.z+(rnd()-.5)*2,'a')}}
  const danger=active()&&!isSafe(player.x,player.z);
  if(danger){dangerT+=dt;beepT-=dt;if(beepT<=0){beepT=.45;sfx.alarm()}
-  warn.style.display='block';warn.textContent=dangerT<3?'אזהרה! חזור לאי – '+Math.ceil(3-dangerT):TH.space?'מכת לייזר ממסלול!':'צוללת!';
+  warn.style.display='block';warn.textContent=dangerT<3?TT('אזהרה! חזור לאי – ')+Math.ceil(3-dangerT):TH.space?TT('מכת לייזר ממסלול!'):TT('צוללת!');
   if(dangerT>=3&&sub.state==='idle'&&TH.space){sub.state='orb';sub.t=0;shoot({geo:'missile',mat:PM.hot,pos:new V3(player.x+10,G+70,player.z+10),vel:new V3(0,-30,0),life:6,dmg:9999,size:2,homing:true,tgt:'player',turn:6,speed:42,sub:true,from:'e'});sfx.sonar()}
   else if(dangerT>=3&&sub.state==='idle'){const l=Math.hypot(player.x,player.z)||1;sub.g.position.set(player.x+player.x/l*16,-6,player.z+player.z/l*16);sub.g.rotation.y=Math.atan2(-player.x,-player.z)+.6;sub.g.visible=true;sub.state='rise';sub.t=0;sub.fired=false;sfx.sonar()}}
  else{dangerT=0;if(!(player.sinkT>0&&active()))warn.style.display='none'}

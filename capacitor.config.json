@@ -1,6 +1,6 @@
 {
   "appId": "io.github.elnatanlazar.islandbattle",
-  "appName": "קרב האיים",
+  "appName": "תפוס את הדגל",
   "webDir": "dist",
   "backgroundColor": "#2463c9",
   "android": { "allowMixedContent": false, "captureInput": true },

@@ -32,10 +32,10 @@ function gBay(t){let b=GR.bays[t];if(b)return b;const[x,z]=GPOS[t],ang=Math.atan
  grp.traverse(o=>{o.castShadow=false});b={t,grp,dolly,ring,veh:m,wreck,el:null,hook,ch,stack,ang,x,z,sup:3};GR.bays[t]=b;return b}
 function gRefresh(){const out=player.state==='gout'||player.state==='gin'?player.type:null;
  for(const t of ORDER){const b=gBay(t),f=fleet[t];b.veh.g.visible=f.alive;b.dolly.visible=f.alive;b.wreck.visible=!f.alive;if(t!==out)gPose(b,0,0)}
- $('gLabels').innerHTML=ORDER.map((t,n)=>{const f=fleet[t],S=VEH[t];return `<button class="gb${f.alive?'':reviveOK(t)?' dead rev':' dead'}" data-t="${t}" ${f.alive||reviveOK(t)?'':'disabled'}><b>${S.name}</b><small>${f.alive?(f.note||'מוכן לקרב'):reviveOK(t)?'גע כדי להחיות (ארגז החייאה)':GAME.regenOn?'בתיקון · עוד '+mmss(f.rt||RT[t]):revives>0?"קודם מחיים את הג'יפ":'הושמד – מנסים לשקם'}</small><kbd class="only-desk">מקש ${n+1}</kbd></button>`}).join('');
+ $('gLabels').innerHTML=ORDER.map((t,n)=>{const f=fleet[t],S=VEH[t];return `<button class="gb${f.alive?'':reviveOK(t)?' dead rev':' dead'}" data-t="${t}" ${f.alive||reviveOK(t)?'':'disabled'}><b>${S.name}</b><small>${f.alive?(f.note||TT('מוכן לקרב')):reviveOK(t)?TT('גע כדי להחיות (ארגז החייאה)'):GAME.regenOn?TT('בתיקון · עוד {0}',mmss(f.rt||RT[t])):revives>0?TT("קודם מחיים את הג'יפ"):TT('הושמד – מנסים לשקם')}</small><kbd class="only-desk">${TT('מקש {0}',n+1)}</kbd></button>`}).join('');
  $('gLabels').querySelectorAll('.gb').forEach(el=>{GR.bays[el.dataset.t].el=el;el.onclick=()=>chooseVeh(el.dataset.t);el.onpointerenter=()=>gHover(el.dataset.t)});gHover(null)}
 function gHover(t){GR.hov=t;for(const k of ORDER){const b=GR.bays[k];if(!b)continue;b.ring.material.opacity=k===t?.5:0;b.el&&b.el.classList.toggle('hov',k===t)}
- $('gInfo').textContent=t?VEH[t].name+': '+VEH[t].role:(isTouch?'גע בכלי כדי לצאת לקרב':'לחץ על כלי (או מקשים 1-4) כדי לצאת לקרב')}
+ $('gInfo').textContent=t?VEH[t].name+': '+VEH[t].role:(isTouch?TT('גע בכלי כדי לצאת לקרב'):TT('לחץ על כלי (או מקשים 1-4) כדי לצאת לקרב'))}
 function gPick(e){const r=canvas.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);GR.ray.setFromCamera(v,GR.cam);
  for(const t of ORDER){const[x,z]=GPOS[t];if(GR.ray.ray.intersectsBox(new THREE.Box3(new V3(x-4.2,0,z-4.2),new V3(x+4.2,4,z+4.2))))return t}return null}
 /* bunker crew: mechanics repair and re-arm; frantic crews around charred wrecks; forklifts haul ammo and parts */
@@ -105,27 +105,27 @@ function updateGarage(dt){updateCrew(dt);updateForks(dt);const asp=innerWidth/in
 function openGarage(back){player.state='garage';if(player.g){world.remove(player.g);player.g=null}player.x=LIFT.x;player.z=LIFT.z;player.y=G;player.shield=0;player.deploy=null;buildCockpit();
  $('garage').style.display='block';$('gLabels').style.display='block';
  if(back&&fleet[back].alive){player.type=back;player.state='gin';GR.anim={type:back,t:0};$('gLabels').style.display='none'}
- if(!ORDER.some(t=>fleet[t].alive)&&revives>0){revives--;fleet.jeep.alive=true;fleet.jeep.note='הוחזר לחיים!';toast("כל הכלים הושמדו – ארגז ההחייאה החזיר את הג'יפ")}
+ if(!ORDER.some(t=>fleet[t].alive)&&revives>0){revives--;fleet.jeep.alive=true;fleet.jeep.note=TT('הוחזר לחיים!');toast(TT("כל הכלים הושמדו – ארגז ההחייאה החזיר את הג'יפ"))}
  gRefresh();if(player.state==='gin')$('gLabels').style.display='none'}
 // endless respawn: a destroyed vehicle is rebuilt after RT[type] seconds
 const mmss=s=>Math.floor(s/60)+':'+String(Math.ceil(s)%60).padStart(2,'0');let regenLbl=0;
 function updateRegen(dt){if(!GAME.regenOn)return;let ch=false;
- for(const t of ORDER){const f=fleet[t];if(f.alive){f.rt=0;continue}if(!f.rt)f.rt=RT[t];f.rt-=dt;if(f.rt<=0){f.alive=true;f.rt=0;f.note='תוקן – מוכן לקרב';ch=true;toast(VEH[t].name+' תוקן וזמין בבונקר')}}
- regenLbl-=dt;if(player.state==='garage'&&(ch||regenLbl<=0)){regenLbl=1;if(ch)gRefresh();else for(const t of ORDER){const b=GR.bays[t];if(b&&b.el&&!fleet[t].alive){const sm=b.el.querySelector('small');if(sm)sm.textContent='בתיקון · עוד '+mmss(fleet[t].rt)}}}}
+ for(const t of ORDER){const f=fleet[t];if(f.alive){f.rt=0;continue}if(!f.rt)f.rt=RT[t];f.rt-=dt;if(f.rt<=0){f.alive=true;f.rt=0;f.note=TT('תוקן – מוכן לקרב');ch=true;toast(VEH[t].name+TT(' תוקן וזמין בבונקר'))}}
+ regenLbl-=dt;if(player.state==='garage'&&(ch||regenLbl<=0)){regenLbl=1;if(ch)gRefresh();else for(const t of ORDER){const b=GR.bays[t];if(b&&b.el&&!fleet[t].alive){const sm=b.el.querySelector('small');if(sm)sm.textContent=TT('בתיקון · עוד ')+mmss(fleet[t].rt)}}}}
 const reviveOK=t=>!fleet[t].alive&&revives>0&&(t==='jeep'||fleet.jeep.alive);
-function reviveVeh(t){revives--;fleet[t].alive=true;fleet[t].note='הוחזר לחיים!';toast(VEH[t].name+' הוחזר לחיים!');sfx.pick();gRefresh()}
+function reviveVeh(t){revives--;fleet[t].alive=true;fleet[t].note=TT('הוחזר לחיים!');toast(VEH[t].name+TT(' הוחזר לחיים!'));sfx.pick();gRefresh()}
 function chooseVeh(type){if(player.state!=='garage')return;if(reviveOK(type))reviveVeh(type);if(!fleet[type].alive)return;for(const t of ORDER)fleet[t].note='';player.type=type;player.state='gout';GR.anim={type,t:0};$('gLabels').style.display='none';gHover(type);sfx.lift()}
 function launchVeh(type){$('garage').style.display='none';gPose(gBay(type),0,0);
  const S=VEH[type],m=buildVeh(type),L=S.air?liftH:liftG;
  Object.assign(player,{type,g:m.g,P:m.P,x:L.x,z:L.z,h:Math.PI/2,tYaw:Math.PI/2,v:0,hp:S.hp,cool:0,scool:0,fcool:0,mcool:0,turbo:0,tcool:0,deploy:null,ammo:S.sn,squads:S.sq||0,flares:S.air?8:0,wpn:'shell',rcool:0,aimYaw:Math.PI/2,aimIdle:9,wet:0,sinkT:0,crip:false,rhp:0,state:'rising',t:0,lift:L,fold:1,rs:0});
- setFold(m.P,1);L.pad.position.y=G-5;player.y=L.pad.position.y+(S.air?HOFF:0);m.g.visible=camMode!==2;camSnap=true;placePlayer(0,0);buildCockpit();sfx.lift();dockArm=false;dockT=0;toast('יוצא מהבונקר: '+S.name)}
+ setFold(m.P,1);L.pad.position.y=G-5;player.y=L.pad.position.y+(S.air?HOFF:0);m.g.visible=camMode!==2;camSnap=true;placePlayer(0,0);buildCockpit();sfx.lift();dockArm=false;dockT=0;toast(TT('יוצא מהבונקר: ')+S.name)}
 function canDock(){if(!active())return false;const S=VEH[player.type],L=S.air?liftH:liftG;return Math.hypot(player.x-L.x,player.z-L.z)<(S.air?3.5:2.2)&&Math.abs(player.v)<4}
 function dock(){if(!canDock()||player.deploy)return;const S=VEH[player.type];player.state='docking';player.t=0;player.lift=S.air?liftH:liftG;player.v=0;player.sx=player.x;player.sz=player.z;player.sy=player.y;sfx.lift()}
 function updateLift(dt){const L=player.lift;player.t+=dt;const S=VEH[player.type],off=S.air?HOFF:0;
  if(player.state==='docking'){const d=S.air?1.8:.7,k=Math.min(1,player.t/d),e=k*k*(3-2*k);player.x=player.sx+(L.x-player.sx)*e;player.z=player.sz+(L.z-player.sz)*e;
   player.y=S.air?player.sy+(G+off-player.sy)*e:G;if(player.P.rotor)player.P.rotor.userData.slow=k;if(k>=1){player.state='sinking';player.t=0}}
  else if(player.state==='sinking'){const k=Math.min(1,player.t/1.6);L.pad.position.y=G-k*5;player.y=L.pad.position.y+off;
-  if(k>=1){L.pad.position.y=G;const wasHurt=player.hp<S.hp;fleet[player.type].note=wasHurt?'תוקן וחומש':'חומש';if(wasHurt)toast(S.name+' תוקן');if(carrying){carrying=false}openGarage(player.type)}}
+  if(k>=1){L.pad.position.y=G;const wasHurt=player.hp<S.hp;fleet[player.type].note=wasHurt?TT('תוקן וחומש'):TT('חומש');if(wasHurt)toast(S.name+TT(' תוקן'));if(carrying){carrying=false}openGarage(player.type)}}
  else if(player.state==='rising'){const k=Math.min(1,player.t/1.6);L.pad.position.y=G-5+k*5;player.y=L.pad.position.y+off;if(k>=1){L.pad.position.y=G;player.state='active';player.y=G+off}}
  placePlayer(0,dt)}
 

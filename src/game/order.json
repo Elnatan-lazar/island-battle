@@ -1,4 +1,5 @@
 [
+ "core/i18n.js",
  "core/utils.js",
  "maps/data.js",
  "maps/generate.js",

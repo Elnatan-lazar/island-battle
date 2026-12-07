@@ -1,10 +1,10 @@
 // Vehicle stats and 3D models (player and enemy), first-person cockpits
 /* ================= VEHICLES ================= */
 const VEH={
- tank:{name:'טנק',hp:220,speed:7,turn:1.6,acc:8,r:1.6,fire:1.7,eye:2.15,role:'שריון כבד. תותח במסלול קשתי (טווח 18) ומקלע – מחליפים ב-T. מיוחד: מסך עשן',spec:'עשן',sn:3,sec:'מקלע'},
- apc:{name:'נגמ"ש',hp:150,speed:10.5,turn:2,acc:12,r:1.6,fire:.11,eye:1.9,role:'מקלע מסתובב, דורס חיילים. מיוחד: רחפן מתאבד. T: פורק חוליית קומנדו',spec:'רחפן',sn:3,sec:'חוליה',sq:2},
- jeep:{name:"ג'יפ",hp:80,speed:15,turn:2.6,acc:18,r:1.1,fire:.18,eye:1.75,role:'מהיר ושברירי. היחיד שלוקח את הדגל. מיוחד: רימונים. T: טורבו',spec:'רימון',sn:6,sec:'טורבו'},
- heli:{name:'מסוק',hp:110,speed:13,turn:2.2,acc:10,r:1.4,fire:.09,eye:1.0,air:true,role:'עף מעל חומות. מקלע מסתובב, רקטות קדימה (V). מיוחד: טיל מונחה. T: חוליה. F: נורים',spec:'טיל מונחה',sn:4,sec:'חוליה',sq:2}};
+ tank:{name:TT('טנק'),hp:220,speed:7,turn:1.6,acc:8,r:1.6,fire:1.7,eye:2.15,role:TT('שריון כבד. תותח במסלול קשתי (טווח 18) ומקלע – מחליפים ב-T. מיוחד: מסך עשן'),spec:TT('עשן'),sn:3,sec:TT('מקלע')},
+ apc:{name:TT('נגמ"ש'),hp:150,speed:10.5,turn:2,acc:12,r:1.6,fire:.11,eye:1.9,role:TT('מקלע מסתובב, דורס חיילים. מיוחד: רחפן מתאבד. T: פורק חוליית קומנדו'),spec:TT('רחפן'),sn:3,sec:TT('חוליה'),sq:2},
+ jeep:{name:TT("ג'יפ"),hp:80,speed:15,turn:2.6,acc:18,r:1.1,fire:.18,eye:1.75,role:TT('מהיר ושברירי. היחיד שלוקח את הדגל. מיוחד: רימונים. T: טורבו'),spec:TT('רימון'),sn:6,sec:TT('טורבו')},
+ heli:{name:TT('מסוק'),hp:110,speed:13,turn:2.2,acc:10,r:1.4,fire:.09,eye:1.0,air:true,role:TT('עף מעל חומות. מקלע מסתובב, רקטות קדימה (V). מיוחד: טיל מונחה. T: חוליה. F: נורים'),spec:TT('טיל מונחה'),sn:4,sec:TT('חוליה'),sq:2}};
 const ORDER=['tank','apc','jeep','heli'];let revives=0,dockT=0,dockArm=false;
 function wheel(p,x,y,z,r=.38){const w=cy(p,r,r,.32,'#262626',x,y,z,10);w.rotation.z=Math.PI/2;return w}
 function buildVeh(type,team='blue',parent=world){const g=new THREE.Group(),P={};g.rotation.order='YXZ';const B=TEAM[team],E=team==='red';

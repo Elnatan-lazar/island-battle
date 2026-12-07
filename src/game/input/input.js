@@ -15,15 +15,15 @@ let camLocked=false;const drags=new Map();let pinch=0;
 function camTurn(dyaw,dpitch){if(camLocked)return;const c=camCfg[camMode];c.yaw=wrap(c.yaw+dyaw);c.pitch=clamp(c.pitch+dpitch,...PL[camMode])}
 function camZoom(f){if(camMode===2)return;const c=camCfg[camMode];c.dist=clamp(c.dist*f,...DL[camMode]);zoomLbl()}
 function zoomLbl(){const z=camMode===2?1:camCfg[camMode].dist/camDef[camMode].dist;$('bZoom').innerHTML='🔍<small>'+(camMode===2?'—':'x'+z.toFixed(1).replace('.0',''))+'</small>'}
-function zoomStep(){if(camMode===2){toast('זום זמין במבט מלמעלה ומאחור');return}const L=ZL[camMode],c=camCfg[camMode],i=L.findIndex(v=>v>c.dist+.5);c.dist=i<0?L[0]:L[i];zoomLbl();toast(c.dist>L[0]?'זום החוצה – רואים רחוק יותר':'זום רגיל')}
+function zoomStep(){if(camMode===2){toast(TT('זום זמין במבט מלמעלה ומאחור'));return}const L=ZL[camMode],c=camCfg[camMode],i=L.findIndex(v=>v>c.dist+.5);c.dist=i<0?L[0]:L[i];zoomLbl();toast(c.dist>L[0]?TT('זום החוצה – רואים רחוק יותר'):TT('זום רגיל'))}
 canvas.addEventListener('pointerdown',e=>{if(player.state==='garage'&&!paused){const t=gPick(e);if(t)chooseVeh(t);return}if(e.pointerType==='mouse'&&e.button===0){mdown=true;return}canvas.setPointerCapture(e.pointerId);drags.set(e.pointerId,{x:e.clientX,y:e.clientY});if(drags.size===2){const[a,b]=[...drags.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
 canvas.addEventListener('pointermove',e=>{if(player.state==='garage'&&e.pointerType==='mouse'){const t=gPick(e);if(t!==GR.hov)gHover(t)}const d=drags.get(e.pointerId);if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;
  if(drags.size===1)camTurn(-dx*.007,(camMode===2?-1:1)*dy*.005);else if(drags.size===2){const[a,b]=[...drags.values()],n=Math.hypot(a.x-b.x,a.y-b.y);if(pinch>0&&n>0)camZoom(pinch/n);pinch=n}});
 const endDrag=e=>{drags.delete(e.pointerId);pinch=0};canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
 addEventListener('mouseup',e=>{if(e.button===0)mdown=false});
 canvas.addEventListener('wheel',e=>{e.preventDefault();camZoom(e.deltaY>0?1.1:1/1.1)},{passive:false});
-function toggleLock(){camLocked=!camLocked;$('bLock').textContent=camLocked?'🔒':'🔓';$('bLock').classList.toggle('on',camLocked);toast(camLocked?'הזווית ננעלה במצב הנוכחי':'הזווית שוחררה')}
-function resetCam(){Object.assign(camCfg[camMode],camDef[camMode]);zoomLbl();toast('הזווית אופסה')}
+function toggleLock(){camLocked=!camLocked;$('bLock').textContent=camLocked?'🔒':'🔓';$('bLock').classList.toggle('on',camLocked);toast(camLocked?TT('הזווית ננעלה במצב הנוכחי'):TT('הזווית שוחררה'))}
+function resetCam(){Object.assign(camCfg[camMode],camDef[camMode]);zoomLbl();toast(TT('הזווית אופסה'))}
 const jz=$('jz'),jb=$('jbase'),jk=$('jknob');
 jz.addEventListener('pointerdown',e=>{joy.id=e.pointerId;jz.setPointerCapture(e.pointerId);const r=jz.getBoundingClientRect();joy.ox=clamp(e.clientX,r.left+60,Math.max(r.left+60,r.right-60));joy.oy=clamp(e.clientY,r.top+60,Math.max(r.top+60,r.bottom-60));
  jb.style.left=(joy.ox-60)+'px';jb.style.bottom=(innerHeight-joy.oy-60)+'px';jz.classList.add('hint');moveJoy(e)});
@@ -43,7 +43,7 @@ const tap=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();e
 tap('bSpec',special);tap('bFlare',dropFlares);tap('bRkt',heliRockets);tap('bDock',dock);tap('bSec',()=>{tsec=true;$('bSec').classList.add('on');secondary()});
 for(const ev of['pointerup','pointercancel','pointerleave'])$('bSec').addEventListener(ev,()=>{tsec=false;$('bSec').classList.remove('on')});
 $('bCam').addEventListener('click',()=>cycleCam());if(isTouch)$('vpanel').classList.add('min');$('vpanel').addEventListener('click',()=>$('vpanel').classList.toggle('min'));$('bLock').addEventListener('click',toggleLock);$('bZoom').addEventListener('click',zoomStep);$('bReset').addEventListener('click',resetCam);
-let camMode=0;const CAMS=['מלמעלה','גוף שלישי','גוף ראשון'],CAMS_S=['מעל','גב','ראשון'];
-function cycleCam(){camMode=(camMode+1)%3;$('bCam').innerHTML='🎥<small>'+CAMS_S[camMode]+'</small>';toast('מצלמה: '+CAMS[camMode]);if(player.g&&player.state!=='dead')player.g.visible=camMode!==2;camera.fov=[50,62,72][camMode];camera.updateProjectionMatrix();camSnap=true;zoomLbl();
+let camMode=0;const CAMS=[TT('מלמעלה'),TT('גוף שלישי'),TT('גוף ראשון')],CAMS_S=[TT('מעל'),TT('גב'),TT('ראשון')];
+function cycleCam(){camMode=(camMode+1)%3;$('bCam').innerHTML='🎥<small>'+CAMS_S[camMode]+'</small>';toast(TT('מצלמה: ')+CAMS[camMode]);if(player.g&&player.state!=='dead')player.g.visible=camMode!==2;camera.fov=[50,62,72][camMode];camera.updateProjectionMatrix();camSnap=true;zoomLbl();
  if(camMode===2)Object.assign(camCfg[2],camDef[2]);buildCockpit()}
 

@@ -17,7 +17,7 @@ function update(dt){
   if(S.air){player.x=nx;player.z=nz;const ty=player.rs<.7?G+HOFF:player.deploy?G+5.6:G+7+Math.sin(time*2)*.15;player.y+=(ty-player.y)*Math.min(1,dt*(player.deploy?2:1.2))}
   else{if(!blockedP(nx,nz,S.r)){player.x=nx;player.z=nz}else if(!blockedP(nx,player.z,S.r))player.x=nx;else if(!blockedP(player.x,nz,S.r))player.z=nz;else player.v*=-.3;
    const wd=Math.min(4,tileDist(player.x,player.z));player.wet=wd;let dep=DEP[wd];
-   if(wd>=4){player.sinkT+=dt;dep+=player.sinkT*.9;warn.style.display='block';warn.textContent='טובע! צא מהמים העמוקים';if(player.sinkT>1.8){toast(S.name+' טבע במים העמוקים');killPlayer();return}}else player.sinkT=Math.max(0,player.sinkT-dt*2);
+   if(wd>=4){player.sinkT+=dt;dep+=player.sinkT*.9;warn.style.display='block';warn.textContent=TT('טובע! צא מהמים העמוקים');if(player.sinkT>1.8){toast(S.name+TT(' טבע במים העמוקים'));killPlayer();return}}else player.sinkT=Math.max(0,player.sinkT-dt*2);
    player.y+=(G-dep-player.y)*Math.min(1,dt*3);
    if(wd>0&&Math.abs(player.v)>1&&rnd()<dt*16)emit(PM.water,new V3(player.x+(rnd()-.5)*2.4,-.15,player.z+(rnd()-.5)*2.4),new V3((rnd()-.5)*1.5,1.6+rnd()*1.5,(rnd()-.5)*1.5),.5,.28,7)}
   computeAim(dt);{const rate={tank:1.8,apc:5,jeep:6,heli:6}[player.type];let want=player.aimYaw;if(S.air)want=player.h+clamp(wrap(want-player.h),-1.9,1.9);
@@ -31,7 +31,7 @@ function update(dt){
    if(dp.n<4&&dp.t>t0+dp.n*.32){const k=dp.n;
     if(heli){const sx=k%2?.75:-.75;spawnAlly(ROLES[k],player.x+side.x*sx,player.z+side.z*sx,player.y+.2,'rope')}
     else spawnAlly(ROLES[k],player.x-fx*3.1+side.x*(k-1.5)*.55,player.z-fz*3.1+side.z*(k-1.5)*.55,G,'ground');dp.n++;sfx.thud(false)}
-   if(dp.n>=4&&dp.t>t0+4*.32+(heli?1.8:.1)&&allies.every(a=>a.state!=='rope')){player.deploy=null;toast('החוליה בשטח ופועלת לבד')}}
+   if(dp.n>=4&&dp.t>t0+4*.32+(heli?1.8:.1)&&allies.every(a=>a.state!=='rope')){player.deploy=null;toast(TT('החוליה בשטח ופועלת לבד'))}}
   if(S.air&&rnd()<dt*8)emit(PM.lsmoke,new V3(player.x,player.y+.6,player.z).addScaledVector(new V3(fx,0,fz),-4.2),new V3(0,.3,0),.5,.15,0,.6);
   if(!S.air&&Math.abs(player.v)>3&&rnd()<dt*10)emit(PM.dust,new V3(player.x,G+.3,player.z).addScaledVector(new V3(fx,0,fz),-1.8),new V3(0,.6,0),.7,.4,0,1)}
  else if(player.state==='docking'||player.state==='sinking'||player.state==='rising')updateLift(dt);
@@ -73,7 +73,7 @@ if(location.search.includes('debug'))window.IB={genMap,W,H,player,allies,evs,str
 let last=performance.now();
 let fpsT=0,fpsN=0,fpsSlow=0;
 function watchFps(raw){if(!SET.qAuto||SET.q===0||!started||paused||document.hidden)return;fpsT+=raw;fpsN++;if(fpsT<4)return;
- const fps=fpsN/fpsT;fpsT=fpsN=0;fpsSlow=fps<26?fpsSlow+1:0;if(fpsSlow>=2){fpsSlow=0;SET.q--;saveSet();applyQuality();toast('האיכות הורדה אוטומטית כדי שהמשחק ירוץ חלק')}}
+ const fps=fpsN/fpsT;fpsT=fpsN=0;fpsSlow=fps<26?fpsSlow+1:0;if(fpsSlow>=2){fpsSlow=0;SET.q--;saveSet();applyQuality();toast(TT('האיכות הורדה אוטומטית כדי שהמשחק ירוץ חלק'))}}
 function frame(now){const dt=Math.min(.05,(now-last)/1000);watchFps(Math.min(.5,(now-last)/1000));last=now;if(!paused)time+=dt;
  if(started&&!paused)update(dt);
  if(player.P&&player.P.rotor&&player.g&&!paused){const st=player.state;

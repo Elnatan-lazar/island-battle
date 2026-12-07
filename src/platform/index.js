@@ -12,7 +12,7 @@ const emit = (ev) => (handlers[ev] || []).forEach((f) => { try { f(); } catch (e
 
 // saved data: settings and story progress. In the apps it is kept in native storage,
 // which the OS does not wipe the way it may wipe a web view's localStorage.
-const KEYS = ['ib-settings', 'ib-story'];
+const KEYS = ['ib-settings', 'ib-story', 'ib-lang'];
 
 export async function init() {
   document.documentElement.classList.add('plat-' + os);

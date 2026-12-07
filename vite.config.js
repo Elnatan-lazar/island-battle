@@ -41,7 +41,7 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'קרב האיים', short_name: 'קרב האיים', lang: 'he', dir: 'rtl',
+        name: 'תפוס את הדגל', short_name: 'תפוס את הדגל', lang: 'he', dir: 'rtl',
         description: 'משחק פעולה: קחו את דגל האויב עם טנק, נגמ"ש, ג׳יפ ומסוק',
         display: 'fullscreen', orientation: 'any', start_url: './', scope: './',
         background_color: '#2463c9', theme_color: '#2463c9',

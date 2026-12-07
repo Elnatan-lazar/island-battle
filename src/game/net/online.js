@@ -4,7 +4,7 @@
 /* ================= ONLINE ================= */
 const NET={on:false,ws:null,mode:'',code:'',over:false,rx:false,last:0,sendT:0,hidAt:0,rs:null,g:null,gty:'',gst:'',
  gp:new V3(),gh:0,tg:{type:'ghost',x:0,z:0,hd:0,r:1.5,h:2,alive:false,pos:new V3(),life:0}};
-const NET_D={n:'אונליין',dmg:1,rate:1,acc:1,sold:0,ev:[],fl:[]},NET_K=.7;
+const NET_D={n:TT('אונליין'),dmg:1,rate:1,acc:1,sold:0,ev:[],fl:[]},NET_K=.7;
 const netSend=o=>{if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(o))};
 const r2=v=>Math.round(v*100)/100;
 function netStatus(t,code){$('olStatus').textContent=t;$('olCode').style.display=code?'':'none';if(code){$('olCodeV').textContent=code;$('olLink').value=inviteLink(code)}
@@ -12,32 +12,32 @@ function netStatus(t,code){$('olStatus').textContent=t;$('olCode').style.display
 const inviteLink=code=>platform.siteUrl?platform.siteUrl.split('?')[0]+'?join='+code:code;
 function netClose(){const ws=NET.ws;NET.ws=null;if(ws)try{ws.close()}catch(e){}}
 function netConnect(mode,code){
- if(platform.framed&&!platform.native){netStatus('כאן, בתוך החלון של claude.ai, אי אפשר להתחבר לשרת. שחקו באתר או באפליקציה.');return}
- if(!platform.mpUrl){netStatus('שרת המשחק עוד לא הוגדר באתר הזה.');return}
- if(mode==='join'&&!/^[A-Z0-9]{5}$/.test(code||'')){netStatus('קוד הזמנה הוא 5 תווים, אותיות ומספרים.');return}
+ if(platform.framed&&!platform.native){netStatus(TT('כאן, בתוך החלון של claude.ai, אי אפשר להתחבר לשרת. שחקו באתר או באפליקציה.'));return}
+ if(!platform.mpUrl){netStatus(TT('שרת המשחק עוד לא הוגדר באתר הזה.'));return}
+ if(mode==='join'&&!/^[A-Z0-9]{5}$/.test(code||'')){netStatus(TT('קוד הזמנה הוא 5 תווים, אותיות ומספרים.'));return}
  netClose();NET.mode=mode;NET.code=code||'';let ws;
- try{ws=new WebSocket(platform.mpUrl.replace(/\/$/,'')+'/play?mode='+mode+(code?'&code='+code:''))}catch(e){netStatus('אין חיבור לשרת. נסה שוב.');return}
- NET.ws=ws;netStatus(mode==='random'?'מתחבר…':mode==='create'?'יוצר משחק…':'מצטרף למשחק '+code+'…');
+ try{ws=new WebSocket(platform.mpUrl.replace(/\/$/,'')+'/play?mode='+mode+(code?'&code='+code:''))}catch(e){netStatus(TT('אין חיבור לשרת. נסה שוב.'));return}
+ NET.ws=ws;netStatus(mode==='random'?TT('מתחבר…'):mode==='create'?TT('יוצר משחק…'):TT('מצטרף למשחק ')+code+'…');
  ws.onmessage=e=>{if(NET.ws!==ws)return;let m;try{m=JSON.parse(e.data)}catch(er){return}netMsg(m)};
- ws.onclose=()=>{if(NET.ws!==ws)return;NET.ws=null;if(NET.on&&started&&!NET.over){NET.rx=true;endGame(true,'gone');NET.rx=false}else if(!NET.on)netStatus('החיבור לשרת נסגר. נסה שוב.')};
- ws.onerror=()=>{if(NET.ws===ws&&!NET.on)netStatus('אין חיבור לשרת. בדוק את האינטרנט ונסה שוב.')}}
-const NET_ERR={nogame:'אין משחק פתוח עם הקוד הזה. בקש מהחבר קוד חדש.',full:'המשחק הזה כבר מלא.',busy:'השרת עסוק, נסה שוב.'};
+ ws.onclose=()=>{if(NET.ws!==ws)return;NET.ws=null;if(NET.on&&started&&!NET.over){NET.rx=true;endGame(true,'gone');NET.rx=false}else if(!NET.on)netStatus(TT('החיבור לשרת נסגר. נסה שוב.'))};
+ ws.onerror=()=>{if(NET.ws===ws&&!NET.on)netStatus(TT('אין חיבור לשרת. בדוק את האינטרנט ונסה שוב.'))}}
+const NET_ERR={nogame:TT('אין משחק פתוח עם הקוד הזה. בקש מהחבר קוד חדש.'),full:TT('המשחק הזה כבר מלא.'),busy:TT('השרת עסוק, נסה שוב.')};
 function netMsg(m){const t=m.t;
- if(t==='wait'){NET.code=m.code;if(NET.mode==='create')netStatus('שלח לחבר את הקוד או את הקישור. המשחק יתחיל כשיצטרף.',m.code);else netStatus('מחפש יריב… ממתין לשחקן נוסף')}
- else if(t==='err'){netClose();netStatus(NET_ERR[m.m]||'שגיאה בחיבור')}
+ if(t==='wait'){NET.code=m.code;if(NET.mode==='create')netStatus(TT('שלח לחבר את הקוד או את הקישור. המשחק יתחיל כשיצטרף.'),m.code);else netStatus(TT('מחפש יריב… ממתין לשחקן נוסף'))}
+ else if(t==='err'){netClose();netStatus(NET_ERR[m.m]||TT('שגיאה בחיבור'))}
  else if(t==='start'){NET.on=true;NET.over=false;NET.rs=null;NET.last=performance.now();NET.gst='';selMap=10+(m.r%3);netStatus('');NET.regen=m.side==='A'&&GAME.regen;if(m.side==='A')netSend({t:'cfg',regen:NET.regen});
-  sfx.init();sfx.vol(SET.music,SET.fx);$('start').style.display='none';try{if(isTouch&&platform.canFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}resetGame();toast('הקרב התחיל! הבא את הדגל האדום לבונקר שלך')}
+  sfx.init();sfx.vol(SET.music,SET.fx);$('start').style.display='none';try{if(isTouch&&platform.canFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}resetGame();toast(TT('הקרב התחיל! הבא את הדגל האדום לבונקר שלך'))}
  else if(!NET.on||NET.over)return;
  else if(t==='left'){if(started){NET.rx=true;endGame(true,'left');NET.rx=false}}
  else if(t==='end'){if(started){NET.rx=true;endGame(!m.won,m.why);NET.rx=false}}
  else if(t==='s'){NET.last=performance.now();NET.rs=m}
- else if(t==='cfg'){NET.regen=GAME.regenOn=!!m.regen;if(m.regen)toast('בקרב הזה כלים שהושמדו חוזרים אחרי זמן')}
+ else if(t==='cfg'){NET.regen=GAME.regenOn=!!m.regen;if(m.regen)toast(TT('בקרב הזה כלים שהושמדו חוזרים אחרי זמן'))}
  else if(t==='shot')netRemoteShot(m);
  else if(t==='sd'||t==='sr'){let s=null,bd=4;for(const o of structs){if(o.team!=='blue')continue;const d=Math.hypot(o.x+m.x,o.z+m.z);if(d<bd){bd=d;s=o}}if(!s)return;
   if(t==='sd')hitStruct(s,1e9);else if(s.type==='power'&&!s.alive)restorePower(s,false)}}
 function restorePower(p,red){p.alive=true;p.hp=p.max;p.body.scale.y=1;p.lamp.material=LAMP_ON;if(p.rub){world.remove(p.rub);p.rub=null}
  for(const m of structs)if(m.pw===p&&m.lamp&&m.alive)m.lamp.material=LAMP_ON;
- if(red){netStruct(p,'sr');toast('האויב תיקן תחנת כוח – המשגרים שלה חזרו לפעול')}else toast('תחנת הכוח שלנו תוקנה')}
+ if(red){netStruct(p,'sr');toast(TT('האויב תיקן תחנת כוח – המשגרים שלה חזרו לפעול'))}else toast(TT('תחנת הכוח שלנו תוקנה'))}
 // a red structure I destroyed (or a red power station repaired by its workers) is the opponent's blue one
 function netStruct(s,t){if(NET.on&&s.team==='red')netSend({t,x:r2(s.x),z:r2(s.z)})}
 // my shots are sent; the other side plays them against itself
@@ -81,8 +81,8 @@ platform.on('resume',()=>{if(NET.on&&started&&!NET.over&&NET.hidAt&&performance.
 // ends of an online battle: tell the other side, show only the way back to the menu
 function netEnd(won,why){NET.over=true;if(!NET.rx)netSend({t:'end',won,why});const ws=NET.ws;setTimeout(()=>{if(NET.ws===ws)netClose()},800);
  $('bAgain').style.display=$('bAgain2').style.display='none';$('bNext').style.display='none';
- if(won){$('winH').textContent='ניצחת!';$('winSub').textContent=NET_WIN[why]||'ניצחת בקרב.'}}
-const NET_WIN={flag:'הבאת את הדגל של היריב לבונקר שלך!',jeep:"הג'יפ של היריב הושמד ולא נשאר לו ארגז תיקון.",gone:'היריב התנתק מהקרב.',left:'היריב עזב את הקרב.',quit:'היריב פרש מהקרב.'};
+ if(won){$('winH').textContent=TT('ניצחת!');$('winSub').textContent=NET_WIN[why]||TT('ניצחת בקרב.')}}
+const NET_WIN={flag:TT('הבאת את הדגל של היריב לבונקר שלך!'),jeep:TT("הג'יפ של היריב הושמד ולא נשאר לו ארגז תיקון."),gone:TT('היריב התנתק מהקרב.'),left:TT('היריב עזב את הקרב.'),quit:TT('היריב פרש מהקרב.')};
 function netLeave(){if(NET.on&&started&&!NET.over){NET.over=true;netSend({t:'end',won:false,why:'quit'})}netClose();NET.on=false;NET.rs=null;
  if(NET.g){world&&world.remove(NET.g.g);NET.g=null;NET.gty=''}NET.tg.alive=false;$('bAgain').style.display=$('bAgain2').style.display=''}
 // menu panel
@@ -91,7 +91,7 @@ $('olCreate').onclick=()=>netConnect('create');
 $('olJoin').onclick=()=>netConnect('join',$('olIn').value.toUpperCase().replace(/[^A-Z0-9]/g,''));
 $('olIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('olJoin').click()});
 $('olCancel').onclick=()=>{netClose();netStatus('')};
-$('olCopy').onclick=()=>{const l=inviteLink(NET.code);if(navigator.share&&isTouch)navigator.share({title:'קרב האיים',text:'בוא לשחק נגדי בקרב האיים! קוד: '+NET.code,url:platform.siteUrl?l:undefined}).catch(()=>{});
- else navigator.clipboard?.writeText(l).then(()=>toast('הקישור הועתק'),()=>{})};
+$('olCopy').onclick=()=>{const l=inviteLink(NET.code);if(navigator.share&&isTouch)navigator.share({title:TT('תפוס את הדגל'),text:TT('בוא לשחק נגדי ב"תפוס את הדגל"! קוד: ')+NET.code,url:platform.siteUrl?l:undefined}).catch(()=>{});
+ else navigator.clipboard?.writeText(l).then(()=>toast(TT('הקישור הועתק')),()=>{})};
 {const j=new URLSearchParams(location.search).get('join');if(j){setTimeout(()=>{setMode('online');$('olIn').value=j.toUpperCase().slice(0,5);netConnect('join',$('olIn').value)},50);
  try{const u=new URL(location.href);u.searchParams.delete('join');history.replaceState(null,'',u.pathname+u.search)}catch(e){}}}

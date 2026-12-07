@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="sea" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#3f86e8"/><stop offset="1" stop-color="#1a4fa8"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sea)"/>
+  <ellipse cx="256" cy="300" rx="196" ry="128" fill="#7fb7f0" opacity=".45"/>
+  <path d="M86 300c0-70 70-126 170-126s178 50 178 120-82 118-178 118S86 370 86 300z" fill="#f2d48a"/>
+  <path d="M110 296c0-58 62-104 146-104s150 42 150 100-70 98-150 98S110 352 110 296z" fill="#5fa040"/>
+  <path d="M150 300c20-36 70-60 120-56" stroke="#8a6a3e" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <rect x="300" y="120" width="12" height="176" rx="5" fill="#e9e9e9"/>
+  <path d="M312 126h96l-24 30 24 30h-96z" fill="#e8402e"/>
+  <g transform="translate(176 270)">
+    <rect x="-70" y="10" width="148" height="34" rx="14" fill="#2b2c27"/>
+    <path d="M-66 -10h140l10 22h-160z" fill="#8d896c"/>
+    <path d="M-34 -42h64l26 30h-104z" fill="#a39f80"/>
+    <rect x="22" y="-34" width="110" height="10" rx="4" fill="#6e6b55"/>
+    <circle cx="-48" cy="27" r="9" fill="#555"/><circle cx="-16" cy="27" r="9" fill="#555"/><circle cx="16" cy="27" r="9" fill="#555"/><circle cx="48" cy="27" r="9" fill="#555"/>
+    <rect x="-20" y="-40" width="34" height="8" rx="2" fill="#2f6be0"/>
+  </g>
+</svg>

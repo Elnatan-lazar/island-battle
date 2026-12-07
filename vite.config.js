@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import MagicString, { Bundle } from 'magic-string';
+import { VitePWA } from 'vite-plugin-pwa';
 
 // The game code lives in src/game/*, one file per area (maps, vehicles, bunker, night...).
 // The files share one scope, so this plugin joins them, in the order listed in
@@ -32,6 +33,26 @@ function gameParts() {
 
 export default defineConfig({
   base: './',
-  plugins: [gameParts()],
+  plugins: [
+    gameParts(),
+    // installable web app that also plays offline (registered from src/platform, on the website only)
+    VitePWA({
+      registerType: 'autoUpdate',
+      injectRegister: false,
+      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      manifest: {
+        name: 'קרב האיים', short_name: 'קרב האיים', lang: 'he', dir: 'rtl',
+        description: 'משחק פעולה: קחו את דגל האויב עם טנק, נגמ"ש, ג׳יפ ומסוק',
+        display: 'fullscreen', orientation: 'any', start_url: './', scope: './',
+        background_color: '#2463c9', theme_color: '#2463c9',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], maximumFileSizeToCacheInBytes: 3_000_000 },
+    }),
+  ],
   build: { target: 'es2020', sourcemap: true, chunkSizeWarningLimit: 1200 },
 });

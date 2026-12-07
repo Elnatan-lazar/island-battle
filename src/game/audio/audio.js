@@ -17,7 +17,8 @@ const sfx=(()=>{let ac=null,master,mus,fx,nb,step=0,next=0,loop=0,mv=.28,fv=.7;
    next+=60/150/4;step++;if(step%64===0)loop++}}
  const vol=d=>clamp(1-(d||0)/55,0,1);
  const ok=()=>!!ac&&!paused;
- return{init(){if(ac)return;ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.6;master.connect(ac.destination);mus=ac.createGain();mus.gain.value=mv;mus.connect(master);fx=ac.createGain();fx.gain.value=fv;fx.connect(master);
+ return{suspend(){if(ac&&ac.state==='running')ac.suspend().catch(()=>{})},resume(){if(ac&&ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})},
+  init(){if(ac)return;ac=new(window.AudioContext||window.webkitAudioContext)();addEventListener('pointerdown',()=>{if(ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})},{passive:true});master=ac.createGain();master.gain.value=.6;master.connect(ac.destination);mus=ac.createGain();mus.gain.value=mv;mus.connect(master);fx=ac.createGain();fx.gain.value=fv;fx.connect(master);
    nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;next=ac.currentTime+.1;setInterval(sched,25)},
   vol(m,f){mv=.4*m/100;fv=f/100;if(mus){mus.gain.value=mv;fx.gain.value=fv}},
   cannon(){if(!ok())return;const t=ac.currentTime;noise(t,.35,.7,fx,1200,'lowpass',200);tone('square',150,t,.2,.25,fx,45)},

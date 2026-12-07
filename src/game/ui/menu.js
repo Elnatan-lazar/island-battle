@@ -10,19 +10,23 @@ $('wx').querySelectorAll('button').forEach(b=>b.onclick=()=>{GAME.wx=b.dataset.w
 $('bNext').onclick=()=>{$('win').style.display='none';selMission=Math.min(selMission+1,MISSIONS.length-1);resetGame()};
 setTimeout(()=>setMode('raid'));
 $('diff').querySelectorAll('button').forEach(b=>b.onclick=()=>{D=DIFF[+b.dataset.d];$('diff').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
-let SET={music:70,fx:80,q:isTouch?1:2,aim:'manual'};try{Object.assign(SET,JSON.parse(localStorage.getItem('ib-settings')||'{}'))}catch(e){}
+let SET={music:70,fx:80,q:platform.qualityTier(),qAuto:true,aim:'manual'};try{Object.assign(SET,JSON.parse(localStorage.getItem('ib-settings')||'{}'))}catch(e){}
 const saveSet=()=>{try{localStorage.setItem('ib-settings',JSON.stringify(SET))}catch(e){}};
 function applyQuality(){const q=SET.q;renderer.setPixelRatio(q===0?1:q===1?Math.min(devicePixelRatio,1.25):Math.min(devicePixelRatio,2));sun.castShadow=q>0;const ms=q===2?2048:1024;
  if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
  $('sQ').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.q===q));resize()}
 $('sMusic').value=SET.music;$('sFx').value=SET.fx;
 $('sMusic').oninput=e=>{SET.music=+e.target.value;sfx.vol(SET.music,SET.fx);saveSet()};$('sFx').oninput=e=>{SET.fx=+e.target.value;sfx.vol(SET.music,SET.fx);saveSet()};
-$('sQ').querySelectorAll('button').forEach(b=>b.onclick=()=>{SET.q=+b.dataset.q;saveSet();applyQuality()});
+$('sQ').querySelectorAll('button').forEach(b=>b.onclick=()=>{SET.q=+b.dataset.q;SET.qAuto=false;saveSet();applyQuality()});
 const showAim=()=>$('sAim').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.a===SET.aim));showAim();
 $('sAim').querySelectorAll('button').forEach(b=>b.onclick=()=>{SET.aim=b.dataset.a;saveSet();showAim()});
 function openSettings(){paused=true;$('settings').style.display='flex';$('bMenu').style.display=started?'block':'none';$('bResume').textContent=started?'המשך לשחק':'סגור'}
 function closeSettings(){paused=false;$('settings').style.display='none'}
+// app hidden (home button, call, switching apps): pause and silence; Android back: settings / back / leave
+platform.on('pause',()=>{if(started&&!paused)openSettings();sfx.suspend()});
+platform.on('resume',()=>sfx.resume());
+platform.on('back',()=>{if(paused)closeSettings();else if(started)openSettings();else platform.exitApp()});
 $('bSet').onclick=openSettings;$('bSet2').onclick=openSettings;$('bResume').onclick=closeSettings;$('bMenu').onclick=toMenu;$('bMenu2').onclick=toMenu;$('bMenu3').onclick=toMenu;
-$('bStart').addEventListener('click',()=>{sfx.init();sfx.vol(SET.music,SET.fx);$('start').style.display='none';try{if(isTouch)document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}resetGame()});
+$('bStart').addEventListener('click',()=>{sfx.init();sfx.vol(SET.music,SET.fx);$('start').style.display='none';try{if(isTouch&&platform.canFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}resetGame()});
 $('bAgain').addEventListener('click',()=>{$('win').style.display='none';resetGame()});$('bAgain2').addEventListener('click',()=>{$('lose').style.display='none';resetGame()});
 

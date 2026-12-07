@@ -27,7 +27,7 @@ function resetCam(){Object.assign(camCfg[camMode],camDef[camMode]);zoomLbl();toa
 const jz=$('jz'),jb=$('jbase'),jk=$('jknob');
 jz.addEventListener('pointerdown',e=>{joy.id=e.pointerId;jz.setPointerCapture(e.pointerId);joy.ox=e.clientX;joy.oy=e.clientY;jb.style.left=(e.clientX-60)+'px';jb.style.bottom=(innerHeight-e.clientY-60)+'px';moveJoy(e)});
 jz.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)moveJoy(e)});
-const endJoy=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;jk.style.transform='';jb.style.left='28px';jb.style.bottom='28px'};
+const endJoy=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;jk.style.transform='';jb.style.left='calc(28px + var(--sl))';jb.style.bottom='calc(28px + var(--sb))'};
 jz.addEventListener('pointerup',endJoy);jz.addEventListener('pointercancel',endJoy);
 function moveJoy(e){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),R=50;if(l>R){dx*=R/l;dy*=R/l}joy.x=dx/R;joy.y=dy/R;jk.style.transform=`translate(${dx}px,${dy}px)`}
 const ab=$('abase'),ak=$('aknob');

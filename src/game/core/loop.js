@@ -70,7 +70,10 @@ addEventListener('resize',resize);
 loadMap(0);applyQuality();
 if(location.search.includes('debug'))window.IB={genMap,W,H,player,allies,evs,structs,soldiers,fleet,projs,MAPS,secondary,special,camCfg,gRefresh,GAME,MISSIONS,boats:()=>boats,drops:()=>drops,startReinforce,spawnRaider,smokeBlocks,clouds,GR_anim:()=>GR.anim,S:()=>structs,hurt,hitStruct,MD:()=>MD,tileDist,powers:()=>powers,setNight:n=>{GAME.tod=n},N1:()=>{GAME.tod='night';NIGHT=1},tp:(x,z)=>{player.x=x;player.z=z},rev:n=>{revives=n},revs:()=>revives,lifts:()=>({liftG,liftH}),dock:()=>[dockT,dockArm]};
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused)time+=dt;
+let fpsT=0,fpsN=0,fpsSlow=0;
+function watchFps(raw){if(!SET.qAuto||SET.q===0||!started||paused||document.hidden)return;fpsT+=raw;fpsN++;if(fpsT<4)return;
+ const fps=fpsN/fpsT;fpsT=fpsN=0;fpsSlow=fps<26?fpsSlow+1:0;if(fpsSlow>=2){fpsSlow=0;SET.q--;saveSet();applyQuality();toast('האיכות הורדה אוטומטית כדי שהמשחק ירוץ חלק')}}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);watchFps(Math.min(.5,(now-last)/1000));last=now;if(!paused)time+=dt;
  if(started&&!paused)update(dt);
  if(player.P&&player.P.rotor&&player.g&&!paused){const st=player.state;
   if(st==='rising'){player.fold=1;player.rs=0}

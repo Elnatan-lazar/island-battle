@@ -10,12 +10,22 @@
     "lint": "node scripts/joinlint.mjs && eslint"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.1.0",
     "eslint": "^9.39.5",
     "globals": "^17.15.0",
     "magic-string": "^1.4.5",
-    "vite": "^6.4.6"
+    "vite": "^6.4.6",
+    "vite-plugin-pwa": "^2.0.0"
   },
   "dependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/ios": "^9.1.0",
+    "@capacitor/preferences": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
+    "@fontsource/rubik": "^5.3.1",
+    "@fontsource/secular-one": "^5.3.1",
     "three": "^0.128.0"
   }
 }

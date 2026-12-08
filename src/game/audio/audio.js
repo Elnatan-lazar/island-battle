@@ -5,7 +5,7 @@ const sfx=(()=>{let ac=null,master,mus,fx,nb,step=0,next=0,loop=0,mv=.28,fv=.7;
  function tone(type,f,t,d,v,dst,f2){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(dst);o.start(t);o.stop(t+d+.03)}
  function noise(t,d,v,dst,fq,type='lowpass',fq2){const s=ac.createBufferSource();s.buffer=nb;const f=ac.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(fq,t);if(fq2)f.frequency.exponentialRampToValueAtTime(fq2,t+d);const g=ac.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(dst);s.start(t);s.stop(t+d+.03)}
  const _=null;
- // music: a playlist of original tracks, each a 4-bar loop of 16 steps per bar, played a few times before the next
+ // music: a playlist of original tracks, each a 4-bar loop of 16 steps per bar, played over and over (MUS_MIN) before the next
  // one starts after a short rest. The lead line comes in on every other pass of the loop.
  const P=(...bars)=>bars.flat();
  const kick=(t,v=.7)=>tone('sine',140,t,.18,v,mo,40),snare=(t,v=.35,d=.14)=>noise(t,d,v,mo,1800,'bandpass'),hat=(t,v=.12)=>noise(t,.03,v,mo,7000,'highpass');
@@ -53,11 +53,13 @@ const sfx=(()=>{let ac=null,master,mus,fx,nb,step=0,next=0,loop=0,mv=.28,fv=.7;
   {bpm:116,n:4,g:1.15,p(t,s,b,bar,lp){const r=N_ROOT[bar],q=N_Q[bar],k=N_ARP[b%8];tone('sawtooth',mf(r+24+(k===3?12:q[k])),t,.09,.04,mo);
    if(b%2===0)tone('triangle',mf(r+(b%4===2?12:0)),t,.14,.45,mo);if(b%4===0)kick(t,.65);if(b===4||b===12)noise(t,.28,.28,mo,1400,'bandpass',500);if(b%4===2)hat(t,.1);
    const l=N_LEAD[s];if(l&&lp%2===1){tone('triangle',mf(l),t,.45,.16,mo);tone('sine',mf(l+12),t,.3,.03,mo)}}}];
+ // every track plays for at least this long (whole passes of its loop) before the next one
+ const MUS_MIN=75;
  let ti=0,gap=0,mo=null;
  function sched(){if(paused){next=ac.currentTime+.05;return}while(next<ac.currentTime+.12){const T=TRACKS[ti],st=60/T.bpm/4;if(!T.gn){T.gn=ac.createGain();T.gn.gain.value=T.g||1;T.gn.connect(mus)}mo=T.gn;
    if(gap>0){gap--;next+=st;continue}
    const t=next,s=step%64,bar=(s/16)|0,b=s%16;T.p(t,s,b,bar,loop);
-   next+=st;step++;if(step%64===0){loop++;if(loop>=T.n){loop=0;step=0;ti=(ti+1)%TRACKS.length;gap=8}}}}
+   next+=st;step++;if(step%64===0){loop++;if(loop*64*st>=Math.max(MUS_MIN,T.n*64*st)){loop=0;step=0;ti=(ti+1)%TRACKS.length;gap=8}}}}
  const vol=d=>clamp(1-(d||0)/55,0,1);
  const ok=()=>!!ac&&!paused;
  return{suspend(){if(ac&&ac.state==='running')ac.suspend().catch(()=>{})},resume(){if(ac&&ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})},

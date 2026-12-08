@@ -275,7 +275,7 @@ const TEXT=[
 ["בונקר", "Bunker", "Бункер"],
 ["נורים", "Flares", "Ловушки"],
 ["אש", "Fire", "Огонь"],
-["גרסה 0.12 · נגד המחשב או אונליין", "Version 0.12 · vs the computer or online", "Версия 0.12 · против компьютера или онлайн"],
+["גרסה","Version","Версия"],["נגד המחשב או אונליין","vs the computer or online","против компьютера или онлайн"],
 ["הדגל האדום מוחבא באחד המחסנים בבסיס האויב. פוצץ מחסנים עד שתמצא אותו, והבא אותו עם הג'יפ לבונקר הכחול. לכל כלי חיים אחד, ואם הג'יפ מושמד – המשחק נגמר. ארגזים על האי נותנים תיקון, תחמושת או מגן – ויש ארגז זהב אחד שמחזיר לחיים כלי שהושמד.", "The red flag is hidden in one of the depots at the enemy base. Blow up depots until you find it, and bring it to the blue bunker with the jeep. Each vehicle has one life, and if the jeep is destroyed – game over. Crates on the island give repair, ammo or a shield – and there's one gold crate that brings a destroyed vehicle back to life.", "Красный флаг спрятан на одном из складов вражеской базы. Взрывай склады, пока не найдёшь его, и доставь джипом в синий бункер. У каждой машины одна жизнь, и если джип уничтожен – игра окончена. Ящики на острове дают ремонт, боеприпасы или щит – а один золотой ящик возвращает к жизни уничтоженную машину."],
 ["מצב משחק", "Game mode", "Режим игры"],
 ["פשיטה", "Raid", "Рейд"],

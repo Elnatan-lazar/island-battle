@@ -46,7 +46,7 @@ function special(){if(!active()||player.scool>0)return;const t=player.type,S=VEH
  else if(t==='apc'){const o=new V3(player.x,G+2.4,player.z);
   // the drone climbs straight up first, then picks its own target (droneTarget), whichever way the APC faces
   shoot({mesh:droneMesh(),pos:o,vel:new V3(0,9,0),life:9,dmg:65,splash:2.4,size:1.2,homing:false,tgt:null,seek:true,climb:.6,retry:0,turn:2.4,speed:16,drone:true,from:'p'});
-  player.scool=1.2;sfx.drone();tutEv('spec_apc');toast(droneTarget('p',o)?TT('רחפן מתאבד ננעל על מטרה'):TT('רחפן מתאבד ממריא ומחפש מטרה'))}
+  player.scool=1.2;sfx.drone();tutEv('spec_apc');toast(droneTarget('p',o)?TT('רחפן מתאבד ננעל על מטרה'):TT('רחפן מתאבד ממריא ומלווה את הנגמ"ש עד שימצא מטרה'))}
  else if(t==='jeep'){const sp=11+Math.max(0,player.v)*.5;shoot({geo:'gren',mat:PJM.gren,pos:new V3(player.x,G+1.6,player.z),vel:new V3(fx*sp,6.5,fz*sp),grav:16,life:9,dmg:55,splash:3,size:1.2,from:'p'});player.scool=.7;sfx.pop()}
  else{const tg=findTarget(42,.8,player.h);if(!tg){toast(TT('אין מטרה בטווח לטיל המונחה'));return}const o=new V3(player.x,player.y+.3,player.z);
   shoot({geo:'missile',mat:PJM.rocket,pos:o,vel:new V3(fx*12,-2,fz*12),life:5,dmg:170,splash:2.5,size:1.6,homing:true,tgt:tg,turn:4,speed:24,from:'p'});player.scool=1;sfx.launch(0);tutEv('spec_heli');toast(TT('טיל מונחה ננעל על המטרה'))}

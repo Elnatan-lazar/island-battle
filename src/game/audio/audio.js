@@ -5,16 +5,45 @@ const sfx=(()=>{let ac=null,master,mus,fx,nb,step=0,next=0,loop=0,mv=.28,fv=.7;
  function tone(type,f,t,d,v,dst,f2){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(dst);o.start(t);o.stop(t+d+.03)}
  function noise(t,d,v,dst,fq,type='lowpass',fq2){const s=ac.createBufferSource();s.buffer=nb;const f=ac.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(fq,t);if(fq2)f.frequency.exponentialRampToValueAtTime(fq2,t+d);const g=ac.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(dst);s.start(t);s.stop(t+d+.03)}
  const _=null;
- const LEAD=[69,_,72,_,76,_,74,72,69,_,67,_,69,_,_,_, 65,_,69,_,72,_,74,72,69,_,65,_,67,_,69,_, 67,_,71,_,74,_,76,74,71,_,67,_,74,_,76,_, 76,_,75,_,76,_,80,_,83,_,80,_,76,_,_,_];
- const ROOT=[45,41,43,40],CH=[[57,60,64],[53,57,60],[55,59,62],[52,56,59]];
- function sched(){if(paused){next=ac.currentTime+.05;return}while(next<ac.currentTime+.12){const t=next,s=step%64,bar=(s/16)|0,b=s%16,r=ROOT[bar];
-   if(b%2===0)tone('triangle',mf(r+(b%4?12:0)),t,.2,.5,mus);
-   tone('square',mf(CH[bar][b%3]+12),t,.07,.05,mus);
-   const l=LEAD[s];if(l&&loop%2===1)tone('square',mf(l),t,.2,.12,mus);
-   if(b===0||b===8||b===10)tone('sine',140,t,.18,.7,mus,40);
-   if(b===4||b===12)noise(t,.14,.35,mus,1800,'bandpass');
-   if(b%2)noise(t,.03,.12,mus,7000,'highpass');
-   next+=60/150/4;step++;if(step%64===0)loop++}}
+ // music: a playlist of original tracks, each a 4-bar loop of 16 steps per bar, played a few times before the next
+ // one starts after a short rest. The lead line comes in on every other pass of the loop.
+ const P=(...bars)=>bars.flat();
+ const kick=(t,v=.7)=>tone('sine',140,t,.18,v,mo,40),snare=(t,v=.35,d=.14)=>noise(t,d,v,mo,1800,'bandpass'),hat=(t,v=.12)=>noise(t,.03,v,mo,7000,'highpass');
+ // 1 assault: chiptune in A minor (the game's first theme)
+ const A_LEAD=[69,_,72,_,76,_,74,72,69,_,67,_,69,_,_,_, 65,_,69,_,72,_,74,72,69,_,65,_,67,_,69,_, 67,_,71,_,74,_,76,74,71,_,67,_,74,_,76,_, 76,_,75,_,76,_,80,_,83,_,80,_,76,_,_,_];
+ const A_ROOT=[45,41,43,40],A_CH=[[57,60,64],[53,57,60],[55,59,62],[52,56,59]];
+ // 2 spy: a 60s-style walking bass, twangy guitar and organ stabs in E minor
+ const S_ROOT=[40,40,36,35],S_WALK=[0,_,0,_,2,_,3,_,2,_,0,_,7,_,5,_];
+ const S_LEAD=P([64,_,_,67,_,_,71,_,70,_,_,67,_,_,_,_],[64,_,_,67,_,_,71,_,72,_,71,_,67,_,_,_],[60,_,_,64,_,_,67,_,66,_,_,64,_,_,_,_],[71,_,_,_,69,_,_,_,68,_,_,_,71,_,_,_]);
+ // 3 tension: slow, a ticking clock, a dark drone and half-step moves in D minor
+ const T_ROOT=[38,39,38,37],T_LEAD=new Array(64).fill(_);[[0,74],[6,77],[12,76],[16,75],[22,74],[28,70],[32,74],[38,77],[44,81],[48,80],[54,77],[60,73]].forEach(([i,m])=>T_LEAD[i]=m);
+ // 4 vintage march: oom-pah tuba, a marching snare with rolls, a two-voice brass line in G minor
+ const M_ROOT=[43,38,41,43],M_SN=[1,0,0,1,1,0,1,0,1,0,1,1,1,0,1,0];
+ const M_LEAD=P([67,_,_,_,70,_,_,69,67,_,_,_,62,_,_,_],[62,_,_,_,66,_,_,69,74,_,_,_,72,_,70,_],[65,_,_,_,69,_,_,72,77,_,_,_,75,_,74,_],[74,_,72,_,70,_,69,_,67,_,_,_,_,_,_,_]);
+ // 5 night: an 80s synth arpeggio over four-on-the-floor drums in F minor
+ const N_ROOT=[41,37,39,36],N_Q=[[0,3,7],[0,4,7],[0,4,7],[0,4,7]],N_ARP=[0,1,2,1,0,1,2,3];
+ const N_LEAD=P([72,_,_,_,_,_,75,_,_,_,77,_,_,_,_,_],[77,_,_,_,_,_,80,_,_,_,79,_,77,_,_,_],[75,_,_,_,_,_,79,_,_,_,82,_,_,_,_,_],[79,_,_,_,_,_,76,_,_,_,74,_,72,_,_,_]);
+ const TRACKS=[
+  {bpm:150,n:4,p(t,s,b,bar,lp){const r=A_ROOT[bar];if(b%2===0)tone('triangle',mf(r+(b%4?12:0)),t,.2,.5,mo);tone('square',mf(A_CH[bar][b%3]+12),t,.07,.05,mo);
+   const l=A_LEAD[s];if(l&&lp%2===1)tone('square',mf(l),t,.2,.12,mo);if(b===0||b===8||b===10)kick(t);if(b===4||b===12)snare(t);if(b%2)hat(t)}},
+  {bpm:132,n:4,g:1.3,p(t,s,b,bar,lp){const r=S_ROOT[bar],w=S_WALK[b];if(w!==_)tone('triangle',mf(r+w),t,.16,.5,mo);
+   if(b%4===2)for(const k of bar===3?[3,6,10]:[3,7,10])tone('square',mf(r+12+k),t,.08,.03,mo);
+   const l=S_LEAD[s];if(l&&lp%2===1){tone('sawtooth',mf(l),t,.18,.07,mo);tone('sawtooth',mf(l)*1.006,t+.02,.14,.04,mo)}
+   if(b===0||b===8)kick(t,.5);if(b===4||b===12)snare(t,.25,.1);if(b%2===0)hat(t,.07)}},
+  {bpm:96,n:3,g:1.7,p(t,s,b,bar,lp){const r=T_ROOT[bar],st=60/96/4;if(b===0){tone('sine',mf(r+12),t,st*16,.14,mo);tone('sawtooth',mf(r),t,st*16,.03,mo)}
+   if(b%2===0)tone('sawtooth',mf(r+(b%8===6?12:0)),t,.1,.1,mo);hat(t,b%4===0?.09:.04);if(b===0||b===10)kick(t,.6);if(b===12&&bar===3)snare(t,.2,.3);
+   const l=T_LEAD[s];if(l&&lp%2===1){tone('sine',mf(l),t,.5,.12,mo);tone('sine',mf(l),t+st*3,.4,.04,mo)}}},
+  {bpm:112,n:3,g:1.5,p(t,s,b,bar,lp){const r=M_ROOT[bar];if(b%8===0)tone('triangle',mf(r),t,.25,.5,mo);if(b%8===4)tone('triangle',mf(r+7),t,.2,.4,mo);
+   if(M_SN[b]||(bar===3&&b>=12))snare(t,b%4===0?.3:.16,.07);if(b===0||b===8)kick(t,.55);
+   const l=M_LEAD[s];if(l&&lp%2===1){tone('square',mf(l),t,.3,.1,mo);tone('square',mf(l-4),t,.3,.04,mo)}else if(l&&lp%2===0&&b%8===0)tone('square',mf(l-12),t,.25,.05,mo)}},
+  {bpm:116,n:4,g:1.15,p(t,s,b,bar,lp){const r=N_ROOT[bar],q=N_Q[bar],k=N_ARP[b%8];tone('sawtooth',mf(r+24+(k===3?12:q[k])),t,.09,.04,mo);
+   if(b%2===0)tone('triangle',mf(r+(b%4===2?12:0)),t,.14,.45,mo);if(b%4===0)kick(t,.65);if(b===4||b===12)noise(t,.28,.28,mo,1400,'bandpass',500);if(b%4===2)hat(t,.1);
+   const l=N_LEAD[s];if(l&&lp%2===1){tone('triangle',mf(l),t,.45,.16,mo);tone('sine',mf(l+12),t,.3,.03,mo)}}}];
+ let ti=0,gap=0,mo=null;
+ function sched(){if(paused){next=ac.currentTime+.05;return}while(next<ac.currentTime+.12){const T=TRACKS[ti],st=60/T.bpm/4;if(!T.gn){T.gn=ac.createGain();T.gn.gain.value=T.g||1;T.gn.connect(mus)}mo=T.gn;
+   if(gap>0){gap--;next+=st;continue}
+   const t=next,s=step%64,bar=(s/16)|0,b=s%16;T.p(t,s,b,bar,loop);
+   next+=st;step++;if(step%64===0){loop++;if(loop>=T.n){loop=0;step=0;ti=(ti+1)%TRACKS.length;gap=8}}}}
  const vol=d=>clamp(1-(d||0)/55,0,1);
  const ok=()=>!!ac&&!paused;
  return{suspend(){if(ac&&ac.state==='running')ac.suspend().catch(()=>{})},resume(){if(ac&&ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})},

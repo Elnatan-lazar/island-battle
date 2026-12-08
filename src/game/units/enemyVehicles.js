@@ -2,12 +2,12 @@
 /* ================= ENEMY VEHICLES ================= */
 const evs=[];let evT=0;const PSTART=1;
 let raidT=40,blueState='base',blueDrop=null;
-// the enemy's fleet: a fixed list of vehicles (DIFF[].fl). A destroyed one is gone, except on hard (repaired after a while)
-// or with endless respawn (GAME.regenOn), where the repair takes longer for a stronger vehicle
+// the enemy's fleet: one of each vehicle, like the player's (DIFF[].fl). A destroyed one is gone, except on hard,
+// where it comes back after 2 minutes (the jeep after 1), or with endless respawn (GAME.regenOn), with the shorter times of RT
 const EVS={tank:{hp:160,rng:22},apc:{hp:110,rng:19},jeep:{hp:60,rng:18},heli:{hp:90,rng:24}},RT={jeep:20,apc:35,heli:45,tank:60};
 let efleet=[];
 function initFleet(){efleet=(D.fl||[]).map((type,i)=>({type,st:'ready',t:i===0?0:12+i*28,e:null}))}
-const fixTime=t=>RT[t]*(GAME.regenOn?1:2.5),enemyFix=()=>GAME.regenOn||DIFF.indexOf(D)===2;
+const fixTime=t=>GAME.regenOn?RT[t]:t==='jeep'?60:120,enemyFix=()=>GAME.regenOn||DIFF.indexOf(D)===2;
 const isCTF=()=>GAME.mode==='ctf'||(GAME.mission&&GAME.mission.ctf);
 function raidPaths(){const bi=MD.bc[0]-2,bj=MD.bc[1]-2,A={x:wx(bi+3),z:wx(bj+2)},B={x:wx(bi)+1,z:wx(bj+6)+1},F=MD.blueFlag,R_=ROADW.slice().reverse();
  return{inP:R_.concat([A,B,F]),outP:[B,A].concat(ROADW)}}

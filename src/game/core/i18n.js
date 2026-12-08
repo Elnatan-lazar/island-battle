@@ -191,7 +191,6 @@ const TEXT=[
 [" · חזור לבונקר או אסוף ארגז תחמושת", " · go back to the bunker or pick up an ammo crate", " · вернись в бункер или подбери ящик с боеприпасами"],
 ["מסך עשן! האויב לא רואה אותך בתוך העשן", "Smoke screen! The enemy can't see you inside the smoke", "Дымовая завеса! Враг не видит тебя в дыму"],
 ["רחפן מתאבד ננעל על מטרה", "Kamikaze drone locked on a target", "Дрон-камикадзе навёлся на цель"],
-["רחפן מתאבד ממריא ומחפש מטרה", "Kamikaze drone climbing to look for a target", "Дрон-камикадзе взлетает и ищет цель"],
 ["אין מטרה בטווח לטיל המונחה", "No target in range for the guided missile", "Нет цели в радиусе для управляемой ракеты"],
 ["טיל מונחה ננעל על המטרה", "Guided missile locked on the target", "Управляемая ракета навелась на цель"],
 ["נשק: מקלע", "Weapon: machine gun", "Оружие: пулемёт"],
@@ -443,6 +442,7 @@ const TEXT=[
 ["עדכן עכשיו","Update now","Обновить сейчас"],
 ["קליק ימני","Right click","Правый клик"],
 ["נשק שני: פגז בטנק (ואז הקליק השמאלי הוא המקלע), רקטות במסוק, רחפן בנגמ\"ש, רימון בג'יפ","Second weapon: shell in the tank (the left click is then the machine gun), rockets in the helicopter, drone in the APC, grenade in the jeep","Второе оружие: снаряд у танка (левый клик тогда – пулемёт), ракеты у вертолёта, дрон у БТР, граната у джипа"],
+["רחפן מתאבד ממריא ומלווה את הנגמ\"ש עד שימצא מטרה","Suicide drone up – it follows the APC until it finds a target","Дрон-камикадзе взлетел – он сопровождает БТР, пока не найдёт цель"]
 ];
 const TRM=new Map(TEXT.map(([h,e,r])=>[h,LANG==='en'?e:r]));
 function TT(s,...a){const r=LANG==='he'?s:(TRM.get(s)??s);return a.length?r.replace(/\{(\d)\}/g,(_,i)=>a[i]):r}

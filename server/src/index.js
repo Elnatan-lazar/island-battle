@@ -13,6 +13,10 @@ import { DurableObject } from 'cloudflare:workers';
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I look-alikes
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => ALPHA[b % ALPHA.length]).join('');
 const WAIT_MS = 120_000; // a random-match room older than this is not offered any more
+// messages players may send each other, how many a second, and who may send them
+// (the game sends its state 15 times a second; see src/game/net/online.js)
+const MSG = { s: { per: 20 }, shot: { per: 30 }, sd: { per: 5 }, sr: { per: 5 }, cfg: { side: 'A', once: true }, end: { once: true } };
+const BAD_MAX = 200; // broken rules before a player is disconnected
 const IDLE_MS = 15 * 60_000; // a room still waiting for its second player after this is closed
 const MATCH_MS = 2 * 3600_000; // a match still open after this is closed
 
@@ -33,6 +37,11 @@ export default {
     if (url.pathname !== '/play') return new Response('not found', { status: 404 });
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('expected a websocket', { status: 426 });
     if (!originOk(req, env)) return new Response('origin not allowed', { status: 403 });
+    // new connections per address and minute (CONNECT_LIMIT in wrangler.toml), before any room is touched
+    if (env.CONNECT_LIMIT) {
+      const { success } = await env.CONNECT_LIMIT.limit({ key: req.headers.get('CF-Connecting-IP') || 'local' });
+      if (!success) return new Response('too many connections, try again in a minute', { status: 429 });
+    }
     const mode = url.searchParams.get('mode');
     let code;
     if (mode === 'random') {
@@ -66,7 +75,7 @@ export class Lobby extends DurableObject {
 export class Room extends DurableObject {
   async fetch(req) {
     const url = new URL(req.url), mode = url.searchParams.get('mode'), code = url.searchParams.get('code');
-    const socks = this.ctx.getWebSockets(), started = await this.ctx.storage.get('started');
+    const socks = this.ctx.getWebSockets().filter((w) => this.ctx.getTags(w)[0] !== 'x'), started = await this.ctx.storage.get('started');
     const pair = new WebSocketPair(), [client, server] = Object.values(pair);
     const fail = (m) => { this.ctx.acceptWebSocket(server, ['x']); server.send(JSON.stringify({ t: 'err', m })); server.close(4000, m); return new Response(null, { status: 101, webSocket: client }); };
     if (mode === 'join' && socks.length === 0) return fail('nogame');
@@ -103,14 +112,33 @@ export class Room extends DurableObject {
   }
   lobby() { return this.env.LOBBY.get(this.env.LOBBY.idFromName('main')); }
   others(ws) { return this.ctx.getWebSockets().filter((o) => o !== ws && this.ctx.getTags(o)[0] !== 'x'); }
+  // The server does not run the game, but it checks the envelope of every message before relaying it:
+  // a known type, sent by a player allowed to send it, no faster than the game ever sends it.
+  // A client that keeps breaking these rules is disconnected.
   async webSocketMessage(ws, msg) {
-    if (typeof msg !== 'string' || msg.length > 4096) return;
-    // a player sends about 20 messages a second; more than 80 in a second is dropped, so one
-    // client can't flood the other or run up the server's usage
-    const now = Date.now(), b = (this.rate ||= new Map()), r = b.get(ws) || { t: now, n: 0 };
-    if (now - r.t >= 1000) { r.t = now; r.n = 0; }
-    if (++r.n > 80) return;
+    const side = this.ctx.getTags(ws)[0];
+    if (side !== 'A' && side !== 'B') return;
+    const bad = () => {
+      const a = ws.deserializeAttachment() || {};
+      a.bad = (a.bad || 0) + 1; ws.serializeAttachment(a);
+      if (a.bad > BAD_MAX) { try { ws.close(4002, 'rules'); } catch { /* gone */ } }
+    };
+    if (typeof msg !== 'string' || msg.length > 4096) return bad();
+    let m;
+    try { m = JSON.parse(msg); } catch { return bad(); }
+    const rule = m && typeof m === 'object' && !Array.isArray(m) && typeof m.t === 'string' && Object.hasOwn(MSG, m.t) ? MSG[m.t] : null;
+    if (!rule || (rule.side && rule.side !== side)) return bad();
+    if (rule.once) { // kept on the socket, so it survives the room going to sleep
+      const a = ws.deserializeAttachment() || {};
+      if (a[m.t]) return bad();
+      a[m.t] = 1; ws.serializeAttachment(a);
+    }
+    // per type and in all, per second
+    const now = Date.now(), b = (this.rate ||= new Map()), r = b.get(ws) || { t: now, all: 0 };
+    if (now - r.t >= 1000) { for (const k in r) r[k] = 0; r.t = now; }
+    r[m.t] = (r[m.t] || 0) + 1; r.all++;
     b.set(ws, r);
+    if (r.all > 80 || (rule.per && r[m.t] > rule.per)) return bad();
     for (const o of this.others(ws)) { try { o.send(msg); } catch { /* gone */ } }
   }
   async webSocketClose(ws) { await this.gone(ws); }

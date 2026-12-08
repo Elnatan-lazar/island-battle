@@ -70,7 +70,9 @@ function netShot(o){if(!NET.on||o.from!=='p')return;const v=o.vel,p=o.pos,m={t:'
  if(o.drone)m.dr=1;if(o.homing&&o.tgt===NET.tg){m.h=1;m.tu=o.turn;m.spd=o.speed}netSend(m)}
 // incoming damage is also limited per second: more than any vehicle can fire is dropped
 function netDmg(d){const room=Math.max(0,NET_MAX.dmgPerSec-NET.dmgN),x=Math.min(d,room);NET.dmgN+=x;return x}
-function netRemoteShot(m){if(++NET.shotN>NET_MAX.shotsPerSec)return;const g=m.dr?'':m.g;if(!m.dr&&(typeof g!=='string'||!Object.hasOwn(PG,g)))return;
+function netRemoteShot(m){if(++NET.shotN>NET_MAX.shotsPerSec)return;
+ // at most this many of the opponent's projectiles (and drones) alive here at once
+ let live=0,drones=0;for(const q of projs)if(q.from==='r'){live++;if(q.drone)drones++}if(live>=60||(m.dr&&drones>=4))return;const g=m.dr?'':m.g;if(!m.dr&&(typeof g!=='string'||!Object.hasOwn(PG,g)))return;
  const vec=(a,lim)=>Array.isArray(a)&&a.length===3?a.map(v=>num(v,-lim,lim)):null,p=vec(m.p,NET_MAX.xy),v=vec(m.v,120),r=NET.rs;
  if(!p||p.includes(null)||!v||v.includes(null))return;
  // a shot starts at the opponent's vehicle

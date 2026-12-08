@@ -8,6 +8,12 @@ compatibility_date = "2025-06-01"
 [vars]
 ALLOWED_ORIGINS = "https://elnatan-lazar.github.io,https://localhost,capacitor://localhost"
 
+# new connections allowed per IP address per minute (a school or family behind one address shares it)
+[[ratelimits]]
+name = "CONNECT_LIMIT"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
+
 [[durable_objects.bindings]]
 name = "LOBBY"
 class_name = "Lobby"

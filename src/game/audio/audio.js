@@ -60,6 +60,9 @@ const sfx=(()=>{let ac=null,master,mus,fx,nb,step=0,next=0,loop=0,mv=.28,fv=.7;
    if(gap>0){gap--;next+=st;continue}
    const t=next,s=step%64,bar=(s/16)|0,b=s%16;T.p(t,s,b,bar,loop);
    next+=st;step++;if(step%64===0){loop++;if(loop*64*st>=Math.max(MUS_MIN,T.n*64*st)){loop=0;step=0;ti=(ti+1)%TRACKS.length;gap=8}}}}
+ // a rocket launch: the ignition crack and thump, then the motor's roar going away
+ function whoosh(t,v){tone('sine',110,t,.16,.55*v,fx,42);noise(t,.07,.5*v,fx,900,'lowpass');
+  noise(t+.02,.35,.32*v,fx,1300,'bandpass',3800);noise(t+.02,1.1,.45*v,fx,2600,'lowpass',260);tone('sawtooth',95,t+.02,.6,.05*v,fx,60)}
  const vol=d=>clamp(1-(d||0)/55,0,1);
  const ok=()=>!!ac&&!paused;
  return{suspend(){if(ac&&ac.state==='running')ac.suspend().catch(()=>{})},resume(){if(ac&&ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})},
@@ -71,12 +74,16 @@ const sfx=(()=>{let ac=null,master,mus,fx,nb,step=0,next=0,loop=0,mv=.28,fv=.7;
   mg(){if(ok())noise(ac.currentTime,.06,.3,fx,2500,'bandpass')},
   emg(d){if(ok()&&vol(d)>0)noise(ac.currentTime,.05,.2*vol(d),fx,1600,'bandpass')},
   rifle(d){if(ok()&&vol(d)>0)noise(ac.currentTime,.07,.15*vol(d),fx,3000,'bandpass')},
-  rocket(){if(!ok())return;const t=ac.currentTime;noise(t,.4,.35,fx,3000,'highpass',600);tone('sawtooth',500,t,.25,.08,fx,120)},
+  // the heli's salvo: two launches a moment apart
+  rocket(){if(!ok())return;const t=ac.currentTime;whoosh(t,1);whoosh(t+.13,.85)},
   boom(s,d){if(!ok())return;const t=ac.currentTime,v=vol(d)*clamp(s/2,.3,1);if(v<=0)return;noise(t,.4+s*.3,.9*v,fx,900,'lowpass',80);tone('sine',90,t,.4,.6*v,fx,30)},
-  launch(d){if(!ok()||vol(d)<=0)return;const t=ac.currentTime;tone('sawtooth',180,t,.5,.15*vol(d),fx,900);noise(t,.6,.3*vol(d),fx,2000,'bandpass',500)},
+  launch(d){if(!ok()||vol(d)<=0)return;whoosh(ac.currentTime,.75*vol(d))},
   alarm(){if(ok())tone('square',880,ac.currentTime,.15,.12,fx)},
   sonar(){if(ok())tone('sine',1200,ac.currentTime,1.2,.25,fx,1100)},
-  flare(){if(ok())noise(ac.currentTime,.3,.3,fx,4000,'highpass')},
+  // flares: a pop, then the hot burning hiss with random crackles
+  flare(){if(!ok())return;const t=ac.currentTime;tone('square',260,t,.06,.12,fx,120);noise(t,.05,.3,fx,2000);
+   noise(t+.03,1.5,.2,fx,3200,'bandpass',1800);noise(t+.03,1.2,.1,fx,700,'lowpass',300);
+   for(let i=0;i<16;i++){const r=.05+Math.random()*1.35;noise(t+r,.012+Math.random()*.02,.07+Math.random()*.16*(1-r/1.6),fx,3500+Math.random()*4000,'highpass')}},
   pop(){if(!ok())return;const t=ac.currentTime;tone('square',300,t,.12,.15,fx,120);noise(t,.15,.25,fx,1500)},
   thud(c){if(!ok())return;const t=ac.currentTime;noise(t,.12,.3,fx,500);if(c)tone('sine',120,t,.1,.3,fx,60)},
   lift(){if(!ok())return;const t=ac.currentTime;tone('sawtooth',70,t,1.5,.08,fx,55);noise(t,1.5,.08,fx,400)},

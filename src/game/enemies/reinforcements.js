@@ -18,7 +18,7 @@ function updateBoats(dt){
   const tg=foeTarget(b.x,b.z,17*VIS(),true),t=b.g.userData.t;if(!tg){t.rotation.y+=dt*.5;continue}
   t.rotation.y=wrap(Math.atan2(tg.x-b.x,tg.z-b.z)-b.hd);b.cool-=dt*D.rate;if(b.cool>0)continue;b.shots++;b.cool=b.shots%5===0?1.8:.2;
   const o=new V3(b.x,1.3,b.z),dir=new V3(tg.x,tg.y,tg.z).sub(o).normalize().add(rv(.06*D.acc)).normalize();o.addScaledVector(dir,1.2);
-  shoot({geo:'tracer',mat:PJM.etr,pos:o,vel:dir.multiplyScalar(38),life:.6,dmg:2*D.dmg,from:'e'});sfx.emg(Math.hypot(player.x-b.x,player.z-b.z))}}
+  shoot({geo:'tracer',mat:'etr',pos:o,vel:dir.multiplyScalar(38),life:.6,dmg:2*D.dmg,from:'e'});sfx.emg(Math.hypot(player.x-b.x,player.z-b.z))}}
 // reinforcements: one small wave at a time, by parachute or landing craft
 function redSideTile(){const[ri,rj]=MD.rc,[bi,bj]=MD.bc;for(let t=0;t<200;t++){const p=patrolPts[(rnd()*patrolPts.length)|0],x=p.x+(rnd()-.5)*10,z=p.z+(rnd()-.5)*10,i=ti(x),j=ti(z);
   if(isLand(x,z)&&(i-bi)**2+(j-bj)**2>30*30&&!blocked(x,z,.8))return{x,z,p}}return null}

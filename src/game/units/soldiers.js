@@ -36,7 +36,7 @@ function updateSoldiers(dt){const air=VEH[player.type].air,S=VEH[player.type];
    else{s.wt-=dt;const ex=s.tx-s.x,ez=s.tz-s.z,el=Math.hypot(ex,ez);if(el<.6||s.wt<=0){const a=rnd()*6.28;s.tx=p.x+Math.cos(a)*(2.8+rnd()*2.5);s.tz=p.z+Math.sin(a)*(2.8+rnd()*2.5);s.wt=5+rnd()*4}else{mx=ex/el*.6;mz=ez/el*.6;s.h=Math.atan2(mx,mz)}}}
   if(tg){const dx=tg.x-s.x,dz=tg.z-s.z,dd=Math.hypot(dx,dz);s.h=Math.atan2(dx,dz);if(dd>9){mx=dx/dd;mz=dz/dd}s.cool-=dt*D.rate;
    if(s.cool<=0){s.cool=1.3+rnd()*.8;const o=new V3(s.x,G+1.1,s.z),dir=new V3(tg.x,tg.y,tg.z).sub(o).normalize().add(rv(.1*D.acc)).normalize();o.addScaledVector(dir,.6);
-    shoot({geo:'tracer',mat:PJM.etr,pos:o,vel:dir.multiplyScalar(26),life:.8,dmg:1.5*D.dmg,from:'e'});sfx.rifle(d)}}
+    shoot({geo:'tracer',mat:'etr',pos:o,vel:dir.multiplyScalar(26),life:.8,dmg:1.5*D.dmg,from:'e'});sfx.rifle(d)}}
   else if(!s.worker&&!s.dummy){s.wt-=dt;const ex=s.tx-s.x,ez=s.tz-s.z,el=Math.hypot(ex,ez);if(el<.6||s.wt<=0){s.tx=s.home.x+(rnd()-.5)*12;s.tz=s.home.z+(rnd()-.5)*12;s.wt=6+rnd()*4}else{mx=ex/el;mz=ez/el;s.h=Math.atan2(mx,mz)}}
   if(mx||mz){const nx=s.x+mx*2.2*dt,nz=s.z+mz*2.2*dt;if(walkable(nx,nz)&&!structs.some(t=>t.alive&&(t.x-nx)**2+(t.z-nz)**2<(t.r+.3)**2)){s.x=nx;s.z=nz}else s.wt=0;
    s.walk+=dt*10;s.L[0].rotation.x=Math.sin(s.walk)*.6;s.L[1].rotation.x=-Math.sin(s.walk)*.6}else{s.L[0].rotation.x=s.L[1].rotation.x=0}

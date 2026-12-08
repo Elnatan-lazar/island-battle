@@ -15,10 +15,10 @@ function hurtAlly(a,d){if(!a.alive)return;a.hp-=d;if(a.hp<=0)killAlly(a)}
 function killAlly(a,crushed){if(!a.alive)return;a.alive=false;a.g.rotation.x=-Math.PI/2;a.g.position.y=G+.18;for(let i=0;i<6;i++)emit(PM.dust,new V3(a.x,G+.4,a.z),rv(1.5).add(new V3(0,1,0)),.8,.35,0,1);
  sfx.thud(crushed);if(crushed)toast(TT('קומנדו נדרס!'))}
 function allyFire(a,tg,d){const o=new V3(a.x,G+1.15,a.z),dir=new V3(tg.x,tg.y,tg.z).sub(o).normalize().add(rv(.1)).normalize(),pd=Math.hypot(player.x-a.x,player.z-a.z);o.addScaledVector(dir,.5);
- if(a.role==='rifle'){a.cool=1.5+rnd()*.5;shoot({geo:'tracer',mat:PJM.ptr,pos:o,vel:dir.multiplyScalar(40),life:.55,dmg:1.6,from:'a'});sfx.rifle(pd)}
- else if(a.role==='mg'){if(a.burst>0){a.burst--;a.cool=.11;shoot({geo:'tracer',mat:PJM.ptr,pos:o,vel:dir.add(rv(.04)).normalize().multiplyScalar(40),life:.5,dmg:.7,from:'a'});sfx.emg(pd)}else{a.burst=5;a.cool=3}}
- else if(a.role==='rocket'){a.cool=8+rnd()*2;o.y+=.3;shoot({geo:'rocket',mat:PJM.rocket,pos:o,vel:dir.multiplyScalar(24),life:1.3,dmg:14,splash:1.5,size:1,from:'a'});sfx.launch(pd+8)}
- else{a.cool=7+rnd()*2;const t=.9,vh=Math.min(d,14)/t;shoot({geo:'gren',mat:PJM.gren,pos:new V3(a.x,G+1.5,a.z),vel:new V3((tg.x-a.x)/d*vh,8,(tg.z-a.z)/d*vh),grav:16,life:4,dmg:10,splash:2,size:1,from:'a'});sfx.pop()}}
+ if(a.role==='rifle'){a.cool=1.5+rnd()*.5;shoot({geo:'tracer',mat:'ptr',pos:o,vel:dir.multiplyScalar(40),life:.55,dmg:1.6,from:'a'});sfx.rifle(pd)}
+ else if(a.role==='mg'){if(a.burst>0){a.burst--;a.cool=.11;shoot({geo:'tracer',mat:'ptr',pos:o,vel:dir.add(rv(.04)).normalize().multiplyScalar(40),life:.5,dmg:.7,from:'a'});sfx.emg(pd)}else{a.burst=5;a.cool=3}}
+ else if(a.role==='rocket'){a.cool=8+rnd()*2;o.y+=.3;shoot({geo:'rocket',mat:'rocket',pos:o,vel:dir.multiplyScalar(24),life:1.3,dmg:14,splash:1.5,size:1,from:'a'});sfx.launch(pd+8)}
+ else{a.cool=7+rnd()*2;const t=.9,vh=Math.min(d,14)/t;shoot({geo:'gren',mat:'gren',pos:new V3(a.x,G+1.5,a.z),vel:new V3((tg.x-a.x)/d*vh,8,(tg.z-a.z)/d*vh),grav:16,life:4,dmg:10,splash:2,size:1,from:'a'});sfx.pop()}}
 let guardT=0;
 function spawnGuards(n){const[bi,bj]=MD.bc;for(let k=0;k<n;k++){for(let t=0;t<30;t++){const x=wx(bi+(rnd()-.3)*16),z=wx(bj+(rnd()-.3)*16);if(!isLand(x,z)||blocked(x,z,.6))continue;
   spawnAlly(ROLES[k%4],x,z,G,'ground');const a=allies[allies.length-1];a.guard={x,z};break}}}

@@ -11,18 +11,18 @@ function playerFire(mg){const t=player.type,S=VEH[t],fp=camMode===2;revealT=1.2;
  if(t==='tank'){if(mg||player.wpn==='mg'){player.cool=.1;tankMG();return}player.cool=S.fire;tankShell()}
  else if(t==='heli'){player.cool=S.fire;const y=player.tYaw,o=new V3(player.x+Math.sin(player.h)*1.8,player.y+.3,player.z+Math.cos(player.h)*1.8);let d;
   if(fp){const pc=camCfg[2].pitch-.27;d=new V3(Math.sin(y)*Math.cos(pc),Math.sin(pc),Math.cos(y)*Math.cos(pc))}else{const ae=nearAir(28,.25,y);d=(ae?new V3(ae.x,ae.y+1,ae.z):new V3(player.x+Math.sin(y)*player.aimDist,G+.7,player.z+Math.cos(y)*player.aimDist)).sub(o).normalize()}
-  d.add(rv(.025)).normalize();shoot({geo:'tracer',mat:PJM.ptr,pos:o.clone().addScaledVector(d,.5),vel:d.multiplyScalar(55),life:1.1,dmg:4,from:'p'});emit(PM.spark,o,rv(1),.05,.25);sfx.mg();player.flashK='mg'}
+  d.add(rv(.025)).normalize();shoot({geo:'tracer',mat:'ptr',pos:o.clone().addScaledVector(d,.5),vel:d.multiplyScalar(55),life:1.1,dmg:4,from:'p'});emit(PM.spark,o,rv(1),.05,.25);sfx.mg();player.flashK='mg'}
  else{player.cool=S.fire;const yaw=player.tYaw+(rnd()-.5)*.07,d=new V3(Math.sin(yaw),0,Math.cos(yaw));
   const base=t==='apc'?new V3(0,1.8,-.3):new V3(0,1.5,-.9);base.applyAxisAngle(new V3(0,1,0),player.h);const o=new V3(player.x,player.y,player.z).add(base).addScaledVector(d,t==='apc'?1.5:1.1);
   const sd=nearSoldier(16,.12,yaw);if(sd)d.y=(G+.9-o.y)/Math.max(1,Math.hypot(sd.x-o.x,sd.z-o.z));else aimUp(d,o,yaw,24);
-  shoot({geo:'tracer',mat:PJM.ptr,pos:o,vel:d.normalize().multiplyScalar(48),life:.45,dmg:t==='apc'?7:5,from:'p'});emit(PM.spark,o,rv(1),.06,.3);sfx.mg()}}
+  shoot({geo:'tracer',mat:'ptr',pos:o,vel:d.normalize().multiplyScalar(48),life:.45,dmg:t==='apc'?7:5,from:'p'});emit(PM.spark,o,rv(1),.06,.3);sfx.mg()}}
 // the tank's shell: the trigger when the cannon is chosen, or the right mouse button
 function tankShell(){const S=VEH.tank;player.shc=S.fire;revealT=1.2;player.flashT=.06;player.flashK='main';
   // arcing shell: lands at the aimed range (max 18, inside enemy machine-gun range)
   const y=player.tYaw+(rnd()-.5)*.02,dx=Math.sin(y),dz=Math.cos(y),o=new V3(player.x+dx*3.5,player.y+1.36,player.z+dz*3.5),vh=20,gr=14,tt=Math.max(.06,(player.aimDist-3.5)/vh),vy=(gr*tt*tt/2-(o.y-G-.3))/tt;
-  shoot({geo:'shell',mat:PJM.shell,pos:o,vel:new V3(dx*vh,vy,dz*vh),grav:gr,arc:true,life:4,dmg:45,splash:2,size:1,from:'p'});for(let i=0;i<5;i++)emit(PM.fire,o,rv(2),.18,.4);emit(PM.lsmoke,o,new V3(0,1,0),.8,.6,0,1);sfx.cannon()}
+  shoot({geo:'shell',mat:'shell',pos:o,vel:new V3(dx*vh,vy,dz*vh),grav:gr,arc:true,life:4,dmg:45,splash:2,size:1,from:'p'});for(let i=0;i<5;i++)emit(PM.fire,o,rv(2),.18,.4);emit(PM.lsmoke,o,new V3(0,1,0),.8,.6,0,1);sfx.cannon()}
 function heliRockets(){if(!active()||player.type!=='heli'||player.rcool>0||player.rs<.9)return;revealT=1.5;player.rcool=1.5;const h=player.h,f=new V3(Math.sin(h),0,Math.cos(h)),side=new V3(Math.cos(h),0,-Math.sin(h));
- for(const s of[-1,1]){const o=new V3(player.x,player.y+.5,player.z).addScaledVector(side,1.25*s).addScaledVector(f,.6);shoot({geo:'rocket',mat:PJM.rocket,pos:o,vel:f.clone().multiplyScalar(20).add(new V3(0,-5,0)),grav:8,arc:true,life:5,dmg:34,splash:2.4,size:1,from:'p'})}
+ for(const s of[-1,1]){const o=new V3(player.x,player.y+.5,player.z).addScaledVector(side,1.25*s).addScaledVector(f,.6);shoot({geo:'rocket',mat:'rocket',pos:o,vel:f.clone().multiplyScalar(20).add(new V3(0,-5,0)),grav:8,arc:true,life:5,dmg:34,splash:2.4,size:1,from:'p'})}
  sfx.rocket();tutEv('rockets');player.flashT=.06;player.flashK='main'}
 // right mouse button: the second weapon of each vehicle (keys and touch buttons work as before)
 function mouseAlt(){if(!active())return;const t=player.type;
@@ -41,15 +41,15 @@ function computeAim(dt){const S=VEH[player.type],t=player.type,maxR=t==='tank'?1
  player.aimYaw=yaw;if(dist!==null)player.aimDist=clamp(dist,4,maxR)}
 function special(){if(!active()||player.scool>0)return;const t=player.type,S=VEH[t];if(player.ammo<=0){toast(TT('נגמר: ')+S.spec+TT(' · חזור לבונקר או אסוף ארגז תחמושת'));return}
  const fx=Math.sin(player.h),fz=Math.cos(player.h);
- if(t==='tank'){for(const a of[-.5,-.17,.17,.5]){const y=player.tYaw+a,sp=4.6+rnd()*.8,d=new V3(Math.sin(y)*sp,6,Math.cos(y)*sp);shoot({geo:'can',mat:PJM.can,kind:'can',pos:new V3(player.x+Math.sin(player.tYaw)*.6,player.y+1.8,player.z+Math.cos(player.tYaw)*.6),vel:d,grav:16,life:9,from:'p'})}
+ if(t==='tank'){for(const a of[-.5,-.17,.17,.5]){const y=player.tYaw+a,sp=4.6+rnd()*.8,d=new V3(Math.sin(y)*sp,6,Math.cos(y)*sp);shoot({geo:'can',mat:'can',kind:'can',pos:new V3(player.x+Math.sin(player.tYaw)*.6,player.y+1.8,player.z+Math.cos(player.tYaw)*.6),vel:d,grav:16,life:9,from:'p'})}
   player.scool=1.5;sfx.pop();tutEv('spec_tank');toast(TT('מסך עשן! האויב לא רואה אותך בתוך העשן'))}
  else if(t==='apc'){const o=new V3(player.x,G+2.4,player.z);
   // the drone climbs straight up first, then picks its own target (droneTarget), whichever way the APC faces
-  shoot({mesh:droneMesh(),pos:o,vel:new V3(0,9,0),life:9,dmg:65,splash:2.4,size:1.2,homing:false,tgt:null,seek:true,climb:.6,retry:0,turn:2.4,speed:16,drone:true,from:'p'});
+  shoot({pos:o,vel:new V3(0,9,0),life:9,dmg:65,splash:2.4,size:1.2,homing:false,tgt:null,seek:true,climb:.6,retry:0,turn:2.4,speed:16,drone:true,from:'p'});
   player.scool=1.2;sfx.drone();tutEv('spec_apc');toast(droneTarget('p',o)?TT('רחפן מתאבד ננעל על מטרה'):TT('רחפן מתאבד ממריא ומלווה את הנגמ"ש עד שימצא מטרה'))}
- else if(t==='jeep'){const sp=11+Math.max(0,player.v)*.5;shoot({geo:'gren',mat:PJM.gren,pos:new V3(player.x,G+1.6,player.z),vel:new V3(fx*sp,6.5,fz*sp),grav:16,life:9,dmg:55,splash:3,size:1.2,from:'p'});player.scool=.7;sfx.pop()}
+ else if(t==='jeep'){const sp=11+Math.max(0,player.v)*.5;shoot({geo:'gren',mat:'gren',pos:new V3(player.x,G+1.6,player.z),vel:new V3(fx*sp,6.5,fz*sp),grav:16,life:9,dmg:55,splash:3,size:1.2,from:'p'});player.scool=.7;sfx.pop()}
  else{const tg=findTarget(42,.8,player.h);if(!tg){toast(TT('אין מטרה בטווח לטיל המונחה'));return}const o=new V3(player.x,player.y+.3,player.z);
-  shoot({geo:'missile',mat:PJM.rocket,pos:o,vel:new V3(fx*12,-2,fz*12),life:5,dmg:170,splash:2.5,size:1.6,homing:true,tgt:tg,turn:4,speed:24,from:'p'});player.scool=1;sfx.launch(0);tutEv('spec_heli');toast(TT('טיל מונחה ננעל על המטרה'))}
+  shoot({geo:'missile',mat:'rocket',pos:o,vel:new V3(fx*12,-2,fz*12),life:5,dmg:170,splash:2.5,size:1.6,homing:true,tgt:tg,turn:4,speed:24,from:'p'});player.scool=1;sfx.launch(0);tutEv('spec_heli');toast(TT('טיל מונחה ננעל על המטרה'))}
  player.ammo--}
 function droneMesh(){const g=new THREE.Group(),r=[];const b=new THREE.Mesh(BG(.5,.16,.5),M('#3d4228'));g.add(b);
  for(const[a,c]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const arm=new THREE.Mesh(BG(.06,.05,.7),M('#222'));arm.position.set(a*.2,.04,c*.2);arm.rotation.y=a*c>0?Math.PI/4:-Math.PI/4;g.add(arm);
@@ -66,10 +66,10 @@ function secondary(){if(!active())return;const t=player.type,S=VEH[t];
  player.squads--;player.deploy={t:0,n:0};tutEv('squad');toast(t==='heli'?TT('מנחית חוליית קומנדו'):TT('פורק חוליית קומנדו'))}
 function tankMG(){player.mcool=.1;let y=player.tYaw;const sd=nearSoldier(18,.12,y);y+=(rnd()-.5)*.06;
  const d=new V3(Math.sin(y),0,Math.cos(y)),o=new V3(player.x,player.y+1.35,player.z).addScaledVector(d,1.4).add(new V3(Math.cos(player.tYaw)*.35,0,-Math.sin(player.tYaw)*.35));if(sd)d.y=(G+.9-o.y)/Math.max(1,Math.hypot(sd.x-o.x,sd.z-o.z));else aimUp(d,o,y,22);
- shoot({geo:'tracer',mat:PJM.ptr,pos:o,vel:d.normalize().multiplyScalar(48),life:.45,dmg:5,from:'p'});emit(PM.spark,o,rv(1),.05,.25);sfx.mg();player.flashT=.05;player.flashK='mg'}
+ shoot({geo:'tracer',mat:'ptr',pos:o,vel:d.normalize().multiplyScalar(48),life:.45,dmg:5,from:'p'});emit(PM.spark,o,rv(1),.05,.25);sfx.mg();player.flashT=.05;player.flashK='mg'}
 const ropes=[0,1].map(()=>{const m=new THREE.Mesh(BG(.06,1,.06),M('#3a3020'));m.visible=false;scene.add(m);return m});
 function dropFlares(){if(player.type!=='heli'||!active()||player.flares<=0||player.fcool>0)return;player.flares--;player.fcool=.8;tutEv('flare');
- for(let i=0;i<3;i++){const m=new THREE.Mesh(PG.flare,PJM.flare);scene.add(m);flares.push({m,pos:new V3(player.x,player.y+.5,player.z),v:new V3((rnd()-.5)*8,1+rnd()*2,(rnd()-.5)*8).addScaledVector(new V3(Math.sin(player.h),0,Math.cos(player.h)),-4),life:2.6})}
+ for(let i=0;i<3;i++)addFlare(new V3(player.x,player.y+.5,player.z),new V3((rnd()-.5)*8,1+rnd()*2,(rnd()-.5)*8).addScaledVector(new V3(Math.sin(player.h),0,Math.cos(player.h)),-4))
  for(const p of projs)if(p.homing&&p.tgt==='player'&&!p.sub&&rnd()<.8)p.tgt=flares[flares.length-1-((rnd()*3)|0)];sfx.flare()}
 let hpFlash=0;
 function hurt(d){if(!active())return;if(player.shield>0&&d<9000)return;hpFlash=.25;if(TUT.on)d=Math.min(d*.5,60);

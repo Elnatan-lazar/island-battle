@@ -78,18 +78,19 @@ function netStruct(s,t){if(NET.on&&s.team==='red')netSend({t,x:r2(s.x),z:r2(s.z)
 function netShot(o){if(!NET.on||o.from!=='p')return;const v=o.vel,p=o.pos,m={t:'shot',g:o.geo||'',k:o.kind||'',p:[r2(p.x),r2(p.y),r2(p.z)],v:[r2(v.x),r2(v.y),r2(v.z)],
  gr:o.grav||0,arc:o.arc?1:0,d:o.dmg||0,sp:o.splash||0,sz:o.size||0,l:o.life};
  if(o.drone)m.dr=1;if(o.homing&&o.tgt===NET.tg){m.h=1;m.tu=o.turn;m.spd=o.speed}netSend(m)}
+EV.on('shot',netShot);
 // incoming damage is also limited per second: more than any vehicle can fire is dropped
 function netDmg(d){const room=Math.max(0,NET_MAX.dmgPerSec-NET.dmgN),x=Math.min(d,room);NET.dmgN+=x;return x}
 function netRemoteShot(m){if(++NET.shotN>NET_MAX.shotsPerSec)return;
  // at most this many of the opponent's projectiles (and drones) alive here at once
- let live=0,drones=0;for(const q of projs)if(q.from==='r'){live++;if(q.drone)drones++}if(live>=60||(m.dr&&drones>=4))return;const g=m.dr?'':m.g;if(!m.dr&&(typeof g!=='string'||!Object.hasOwn(PG,g)))return;
+ let live=0,drones=0;for(const q of projs)if(q.from==='r'){live++;if(q.drone)drones++}if(live>=60||(m.dr&&drones>=4))return;const g=m.dr?'':m.g;if(!m.dr&&(typeof g!=='string'||!PROJ_KINDS.includes(g)))return;
  const vec=(a,lim)=>Array.isArray(a)&&a.length===3?a.map(v=>num(v,-lim,lim)):null,p=vec(m.p,NET_MAX.xy),v=vec(m.v,120),r=NET.rs;
  if(!p||p.includes(null)||!v||v.includes(null))return;
  // a shot starts at the opponent's vehicle
  if(!r||Math.hypot(-p[0]+r.x,-p[2]+r.z)>NET_MAX.shotFrom)return;
  const o={pos:new V3(-p[0],p[1],-p[2]),vel:new V3(-v[0],v[1],-v[2]),grav:num(m.gr,-60,60)||0,arc:!!m.arc,life:num(m.l,.05,12)||2,
   dmg:netDmg(num(m.d,0,NET_DMG[m.dr?'drone':g]||0)||0)*NET_K,splash:num(m.sp,0,6)||0,size:num(m.sz,0,2.5)||0,from:'r'};
- if(m.dr){o.mesh=droneMesh();o.drone=true;o.seek=true;o.climb=.6;o.retry=0;o.turn=2.4;o.speed=16}else{o.geo=g;o.mat=g==='tracer'?PJM.etr:PJM[g]||PJM.rocket}
+ if(m.dr){o.drone=true;o.seek=true;o.climb=.6;o.retry=0;o.turn=2.4;o.speed=16}else{o.geo=g;o.mat=g==='tracer'?'etr':g}
  if(m.k==='can')o.kind='can';if(m.h){o.homing=true;o.tgt='player';o.turn=num(m.tu,0,6)||3;o.speed=num(m.spd,1,40)||20}shoot(o);
  const d=Math.hypot(o.pos.x-player.x,o.pos.z-player.z);if(g==='tracer')sfx.emg(d);else if(g==='shell')sfx.ecannon(d);else if(g==='rocket'||g==='missile')sfx.launch(d)}
 // a projectile that reaches the opponent's vehicle
@@ -116,10 +117,10 @@ function netUpdate0(dt){const now=performance.now();NET.shotT=(NET.shotT||0)+dt;
  for(const s of blueGuns()){if(!s.alive||!s.piv)continue;const d=Math.hypot(t.x-s.x,t.z-s.z);
   const mo=s.type==='mortar';if(!t.alive||d>(mo?34:19)*VIS()||(mo&&(air||d<6))||(s.type==='sam'&&(!air||(s.pw&&!s.pw.alive)))){s.piv.rotation.y+=dt*.3;continue}
   s.piv.rotation.y=wrap(Math.atan2(t.x-s.x,t.z-s.z)-s.g.rotation.y);s.cool-=dt;if(s.cool>0)continue;
-  if(s.type==='sam'){s.cool=4.2+rnd();const o=new V3(s.x,G+1.8,s.z);shoot({geo:'missile',mat:PJM.missile,pos:o,vel:new V3(0,10,0),life:5,dmg:0,size:1.2,homing:true,tgt:t,turn:1.9,speed:14,from:'v'});sfx.launch(Math.hypot(player.x-s.x,player.z-s.z));continue}
+  if(s.type==='sam'){s.cool=4.2+rnd();const o=new V3(s.x,G+1.8,s.z);shoot({geo:'missile',mat:'missile',pos:o,vel:new V3(0,10,0),life:5,dmg:0,size:1.2,homing:true,tgt:t,turn:1.9,speed:14,from:'v'});sfx.launch(Math.hypot(player.x-s.x,player.z-s.z));continue}
   if(mo){s.cool=6.5+rnd()*2.5;mortarShot(s,t.x+(rnd()-.5)*2,t.z+(rnd()-.5)*2,'v');continue}
   if(s.burst>0){s.burst--;s.cool=.14;const o=new V3(s.x,G+5.95,s.z),dir=t.pos.clone().sub(o).normalize().add(rv(.05)).normalize();o.addScaledVector(dir,1.8);
-   shoot({geo:'tracer',mat:PJM.ptr,pos:o,vel:dir.multiplyScalar(34),life:.9,dmg:0,from:'v'});sfx.emg(Math.hypot(player.x-s.x,player.z-s.z))}else{s.burst=5;s.cool=1.5+rnd()*.7}}}
+   shoot({geo:'tracer',mat:'ptr',pos:o,vel:dir.multiplyScalar(34),life:.9,dmg:0,from:'v'});sfx.emg(Math.hypot(player.x-s.x,player.z-s.z))}else{s.burst=5;s.cool=1.5+rnd()*.7}}}
 let _bg=null,_bgW=null;const blueGuns=()=>{if(_bgW!==world){_bgW=world;_bg=structs.filter(s=>s.team==='blue'&&(s.type==='tower'||s.type==='sam'||s.type==='mortar'))}return _bg};
 // leaving the app for more than 12 seconds loses an online battle (the other player's game ends it too)
 platform.on('pause',()=>{NET.hidAt=performance.now()});

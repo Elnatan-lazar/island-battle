@@ -70,6 +70,7 @@ function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=i
 addEventListener('resize',resize);
 loadMap(0);applyQuality();
 if(location.search.includes('debug'))window.IB={flag:()=>({revealed,carrying,flagPos,flagHome,redDrop,blueState,blueDrop,hut:flagHut&&{x:flagHut.x,z:flagHut.z,alive:flagHut.alive},hunters:evs.filter(e=>e.alive&&e.hunt>0).map(e=>[e.type,Math.round(Math.hypot(e.x-player.x,e.z-player.z))]),beam:[redBeam.visible,blueBeam.visible],arrow:document.getElementById('tutArr').style.display,score:document.getElementById('score').textContent,msg:document.getElementById('msg')&&document.getElementById('msg').textContent}),flagGoal,genMap,TUT,tutGo,STEPS,TRAIN_MAP,W,H,player,allies,evs,structs,soldiers,fleet,projs,MAPS,secondary,special,camCfg,gRefresh,GAME,MISSIONS,boats:()=>boats,drops:()=>drops,startReinforce,spawnRaider,smokeBlocks,clouds,GR_anim:()=>GR.anim,S:()=>structs,hurt,hitStruct,MD:()=>MD,tileDist,powers:()=>powers,setNight:n=>{GAME.tod=n},N1:()=>{GAME.tod='night';NIGHT=1},tp:(x,z)=>{player.x=x;player.z=z},rev:n=>{revives=n},revs:()=>revives,lifts:()=>({liftG,liftH}),dock:()=>[dockT,dockArm],symmetrize,NET,playerFire,st:()=>({started,carrying,blueState,revealed,flagPos,LIFT,paused,map:mapIdx}),step:(dt,n)=>{for(let i=0;i<n;i++){time+=dt;update(dt)}},efleet:()=>efleet,hurtEV,endGame,STATS:()=>STATS,D:()=>D,blueS:()=>blueS,fleetP:fleet};
+if(window.IB)IB.pv=()=>[projs.length,projView.size,flares.length,flareView.size,flares.map(f=>+f.life.toFixed(2)).join('|')];
 let last=performance.now();
 let fpsT=0,fpsN=0,fpsSlow=0;
 function watchFps(raw){if(!SET.qAuto||SET.q===0||!started||paused||document.hidden)return;fpsT+=raw;fpsN++;if(fpsT<4)return;
@@ -83,7 +84,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);watchFps(Math.min(.5,
   else if(st==='sinking'){player.rs=Math.max(0,player.rs-dt*1.5);if(player.rs<.05)player.fold=Math.min(1,player.fold+dt*1.4)}
   setFold(player.P,player.fold);player.P.rotor.rotation.y+=dt*25*player.rs;player.P.trot.rotation.x+=dt*30*player.rs}
  if(shMat)shMat.color.setScalar(.96+Math.sin(time*1.3)*.04);updateLighting(paused?0:dt);
- if(!paused){updateParts(dt);if(started)updateWeather(dt);if(!started)for(const c of crates)c.g.rotation.y+=dt}
+ drawProjs(paused?0:dt);if(!paused){updateParts(dt);if(started)updateWeather(dt);if(!started)for(const c of crates)c.g.rotation.y+=dt}
  const inGar=player.state==='garage'||player.state==='gout'||player.state==='gin';
  if(inGar){updateGarage(paused?0:dt);renderer.render(GR.scene,GR.cam)}else{updateCam(paused?0:dt);renderer.render(scene,camera)}updateHUD(dt);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);

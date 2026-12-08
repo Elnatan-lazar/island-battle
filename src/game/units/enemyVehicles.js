@@ -51,10 +51,10 @@ function updateEVs(dt){const air=VEH[player.type].air,ctf=isCTF();
   if(e.P.turret){const wt=engage?Math.atan2(tg.x-e.x,tg.z-e.z):e.hd;e.tYaw=wrap(e.tYaw+clamp(wrap(wt-e.tYaw),-2*dt,2*dt));e.P.turret.rotation.y=wrap(e.tYaw-e.hd)}
   e.cool-=dt*D.rate;
   if(engage&&e.cool<=0){const tdx=tg.x-e.x,tdz=tg.z-e.z;if(e.type==='tank'){if(Math.abs(wrap(Math.atan2(tdx,tdz)-e.tYaw))<.15){e.cool=2.8;const y=e.tYaw+(rnd()-.5)*.05*D.acc,dv=new V3(Math.sin(y),0,Math.cos(y)),o=new V3(e.x,G+1.25,e.z).addScaledVector(dv,2.9);
-     if(tg.pl&&air)dv.y=(player.y+1-o.y)/Math.max(1,d);shoot({geo:'shell',mat:PJM.shell,pos:o,vel:dv.normalize().multiplyScalar(30),life:1,dmg:22*D.dmg,size:1,from:'e'});for(let i=0;i<4;i++)emit(PM.fire,o,rv(2),.18,.4);sfx.ecannon(d)}}
+     if(tg.pl&&air)dv.y=(player.y+1-o.y)/Math.max(1,d);shoot({geo:'shell',mat:'shell',pos:o,vel:dv.normalize().multiplyScalar(30),life:1,dmg:22*D.dmg,size:1,from:'e'});for(let i=0;i<4;i++)emit(PM.fire,o,rv(2),.18,.4);sfx.ecannon(d)}}
    else{if(e.air){e.rcool-=dt;if(e.rcool<=0){e.rcool=6+rnd()*2;for(const sd of[-1,1]){const o=new V3(e.x+Math.cos(e.hd)*sd,e.y+.6,e.z-Math.sin(e.hd)*sd),dir=new V3(tg.x,tg.y,tg.z).sub(o).normalize().add(rv(.05*D.acc)).normalize();
-     shoot({geo:'rocket',mat:PJM.rocket,pos:o,vel:dir.multiplyScalar(26),life:1.6,dmg:12*D.dmg,size:1,from:'e'})}sfx.launch(d)}}
+     shoot({geo:'rocket',mat:'rocket',pos:o,vel:dir.multiplyScalar(26),life:1.6,dmg:12*D.dmg,size:1,from:'e'})}sfx.launch(d)}}
     e.shots++;e.cool=e.shots%6===0?1.6:e.type==='apc'?.16:.22;const o=new V3(e.x,(e.air?e.y-.2:G+1.5),e.z),dir=new V3(tg.x,tg.y,tg.z).sub(o).normalize().add(rv(.06*D.acc)).normalize();o.addScaledVector(dir,1.2);
-    shoot({geo:'tracer',mat:PJM.etr,pos:o,vel:dir.multiplyScalar(40),life:e.air?.9:.6,dmg:(e.type==='apc'?2.6:2)*D.dmg,from:'e'});sfx.emg(d)}}
+    shoot({geo:'tracer',mat:'etr',pos:o,vel:dir.multiplyScalar(40),life:e.air?.9:.6,dmg:(e.type==='apc'?2.6:2)*D.dmg,from:'e'});sfx.emg(d)}}
   e.g.position.set(e.x,e.y,e.z);e.g.rotation.y=e.hd;e.pos.set(e.x,e.y+1,e.z);if(e.air){e.g.rotation.x=clamp(e.v/S.speed,0,1)*.2}if(e.P.hl)e.P.hl.visible=NIGHT>.3;if(!e.air&&Math.abs(e.v)>3&&rnd()<dt*8)emit(PM.dust,new V3(e.x,G+.3,e.z),new V3(0,.6,0),.7,.4,0,1)}}
 

@@ -27,7 +27,7 @@ function endGame(won,why='jeep'){if(!started)return;carrying=false;started=false
 function resetGame(){tutStop();document.body.classList.remove('inmenu');GAME.mission=GAME.mode==='story'?MISSIONS[selMission]:null;if(GAME.mission){selMap=GAME.mission.map;D=DIFF[GAME.mission.d]}if(isTrain()){selMap=TRAIN_MAP;D=TRAIN_D}
  if(NET.on){GAME.mode='online';D=NET_D}
  GAME.regenOn=NET.on?NET.regen:GAME.regen&&isCTF();
- loadMap(selMap);applyWeather();guardT=50;tKills=sKills=0;totalSams=structs.filter(s=>s.type==='sam'&&s.team==='red').length;for(const p of projs)scene.remove(p.m);projs.length=0;
+ loadMap(selMap);applyWeather();guardT=50;tKills=sKills=0;totalSams=structs.filter(s=>s.type==='sam'&&s.team==='red').length;clearProjs();
  for(const t of ORDER)fleet[t]={alive:true,note:''};kills=skills=vkills=0;carrying=false;revealed=false;blueState='base';blueDrop=null;flagHome=null;redDrop=null;thiefWarned=false;flagMsg=null;raidT=40;gTime=0;dangerT=0;sub.state='idle';sub.g.visible=false;
  flagHut=huts[(rnd()*huts.length)|0];spawnInitialSoldiers();if(isCTF())spawnGuards(6);initFleet();if(NET.on){revealed=true;flagPos={...MD.redFlag};redFlag.visible=true}else if(!TH.space&&!isTrain())spawnBoats((DIFF.indexOf(D)+1)+(W>96?1:0));reinT=60;evT=45;crateT=0;if(!isTrain()){for(let i=0;i<6;i++)makeCrate();makeCrate('revive')}revives=0;
  startTime=performance.now();started=true;lastNightMsg=-1;NIGHT=nightTarget();paused=false;openGarage();if(isTrain()){tutStart();chooseVeh('tank')}}

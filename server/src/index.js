@@ -13,6 +13,18 @@ import { DurableObject } from 'cloudflare:workers';
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I look-alikes
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => ALPHA[b % ALPHA.length]).join('');
 const WAIT_MS = 120_000; // a random-match room older than this is not offered any more
+const IDLE_MS = 15 * 60_000; // a room still waiting for its second player after this is closed
+const MATCH_MS = 2 * 3600_000; // a match still open after this is closed
+
+// Browser pages may connect only from the game's own website and apps (ALLOWED_ORIGINS in wrangler.toml),
+// or from this computer while developing. Other websites can't use the server as a free relay.
+// (A non-browser client can send any Origin it likes: this check is only against other web pages.)
+function originOk(req, env) {
+  const o = req.headers.get('Origin');
+  if (!o) return true;
+  if ((env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean).includes(o)) return true;
+  try { return /^(localhost|127\.0\.0\.1)$/.test(new URL(o).hostname); } catch { return false; }
+}
 
 export default {
   async fetch(req, env) {
@@ -20,6 +32,7 @@ export default {
     if (url.pathname === '/') return new Response('island-battle server: ok');
     if (url.pathname !== '/play') return new Response('not found', { status: 404 });
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('expected a websocket', { status: 426 });
+    if (!originOk(req, env)) return new Response('origin not allowed', { status: 403 });
     const mode = url.searchParams.get('mode');
     let code;
     if (mode === 'random') {
@@ -63,11 +76,16 @@ export class Room extends DurableObject {
       await this.ctx.storage.put('meta', { mode, code });
       this.ctx.acceptWebSocket(server, ['A']);
       server.send(JSON.stringify({ t: 'wait', code }));
+      await this.ctx.storage.setAlarm(Date.now() + IDLE_MS);
       // a random room re-offered after its first player left: tell the lobby it is waiting again
       if (mode === 'random') await this.lobby().fetch(`https://lobby/wait?code=${code}`);
     } else { // second player: the match starts
       this.ctx.acceptWebSocket(server, ['B']);
       await this.ctx.storage.put('started', true);
+      await this.ctx.storage.setAlarm(Date.now() + MATCH_MS);
+      // a random room that starts is never offered again (the lobby may still hold its code if
+      // this player arrived before the one the lobby first gave it to)
+      if (mode === 'random') await this.lobby().fetch(`https://lobby/cancel?code=${code}`);
       const r = crypto.getRandomValues(new Uint32Array(1))[0];
       for (const ws of this.ctx.getWebSockets()) {
         const side = this.ctx.getTags(ws)[0];
@@ -75,6 +93,13 @@ export class Room extends DurableObject {
       }
     }
     return new Response(null, { status: 101, webSocket: client });
+  }
+  // too long waiting for a second player, or a match left open: close it
+  async alarm() {
+    const meta = await this.ctx.storage.get('meta');
+    for (const ws of this.ctx.getWebSockets()) { try { ws.send(JSON.stringify({ t: 'err', m: 'timeout' })); ws.close(4001, 'timeout'); } catch { /* gone */ } }
+    if (meta && meta.mode === 'random' && !(await this.ctx.storage.get('started'))) await this.lobby().fetch(`https://lobby/cancel?code=${meta.code}`);
+    await this.ctx.storage.deleteAll();
   }
   lobby() { return this.env.LOBBY.get(this.env.LOBBY.idFromName('main')); }
   others(ws) { return this.ctx.getWebSockets().filter((o) => o !== ws && this.ctx.getTags(o)[0] !== 'x'); }
@@ -97,6 +122,7 @@ export class Room extends DurableObject {
     for (const o of rest) { try { o.send(JSON.stringify({ t: 'left' })); o.close(1000, 'left'); } catch { /* gone */ } }
     const meta = await this.ctx.storage.get('meta');
     if (meta && meta.mode === 'random' && !(await this.ctx.storage.get('started'))) await this.lobby().fetch(`https://lobby/cancel?code=${meta.code}`);
+    await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll(); // the room is finished; a new match never reuses it
   }
 }

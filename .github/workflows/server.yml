@@ -13,13 +13,13 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
       - name: Check the Cloudflare secrets
         id: check
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::warning::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID are not set: the server was not deployed"
@@ -29,9 +29,15 @@ jobs:
         if: steps.check.outputs.ok == 'true'
         with:
           node-version: 24
+      # install without the Cloudflare token in the environment: package install scripts never see it
+      - name: Install
+        if: steps.check.outputs.ok == 'true'
+        working-directory: server
+        run: npm ci --no-audit --no-fund --ignore-scripts
       - name: Deploy
         if: steps.check.outputs.ok == 'true'
         working-directory: server
-        run: |
-          npm ci --no-audit --no-fund
-          npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy

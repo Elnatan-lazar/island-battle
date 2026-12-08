@@ -424,6 +424,7 @@ const TEXT=[
 ["איך משחקים?", "How to play?", "Как играть?"],
 ["חזרה", "Back", "Назад"],
 ["טנק · נגמ\"ש · ג'יפ · מסוק", "Tank · APC · Jeep · Helicopter", "Танк · БТР · Джип · Вертолёт"],
+["המשחק נסגר כי עבר יותר מדי זמן. פתח משחק חדש.", "The match was closed because too much time passed. Start a new one.", "Матч закрыт: прошло слишком много времени. Начните новый."],
 ];
 const TRM=new Map(TEXT.map(([h,e,r])=>[h,LANG==='en'?e:r]));
 function TT(s,...a){const r=LANG==='he'?s:(TRM.get(s)??s);return a.length?r.replace(/\{(\d)\}/g,(_,i)=>a[i]):r}

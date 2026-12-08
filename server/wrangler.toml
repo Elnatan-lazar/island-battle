@@ -4,6 +4,10 @@ name = "island-battle-server"
 main = "src/index.js"
 compatibility_date = "2025-06-01"
 
+# web pages allowed to connect (the apps: https://localhost on Android, capacitor://localhost on iOS)
+[vars]
+ALLOWED_ORIGINS = "https://elnatan-lazar.github.io,https://localhost,capacitor://localhost"
+
 [[durable_objects.bindings]]
 name = "LOBBY"
 class_name = "Lobby"

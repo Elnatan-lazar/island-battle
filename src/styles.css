@@ -99,6 +99,7 @@ details summary{cursor:pointer;font-weight:600;margin-top:10px;min-height:28px}
 #fpv svg{position:absolute;left:50%;top:50%;width:min(46vmin,300px);height:min(46vmin,300px);transform:translate(-50%,-50%);overflow:visible}
 #fpvTape{position:absolute;top:12px;left:50%;transform:translateX(-50%);font:600 15px Rubik,monospace;background:rgba(0,0,0,.45);padding:3px 14px;border-radius:8px;direction:ltr;letter-spacing:1px}
 #fpvInfo{position:absolute;bottom:22%;left:50%;transform:translateX(-50%);font:600 13px Rubik,sans-serif;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}
+#fpv.heli #fpvInfo{bottom:29%}
 #fpv.heli #fpvTape,#fpv.heli #fpvInfo{color:#7dff8a;background:none;text-shadow:0 0 4px #0a3}
 #win,#lose,#settings{display:none}
 
@@ -214,3 +215,4 @@ body.inmenu .hud,body.inmenu #touch{display:none!important}
 
 /* reload after a language change: a plain cover instead of the poster until the menu is ready */
 .quick #splash .spin,.quick #splash .spbg{display:none}
+#langFade{position:fixed;inset:0;z-index:60;background:#123a7a;opacity:0;pointer-events:none;transition:opacity .26s ease-in}#langFade.on{opacity:1}

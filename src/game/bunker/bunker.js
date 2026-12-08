@@ -32,7 +32,7 @@ function gBay(t){let b=GR.bays[t];if(b)return b;const[x,z]=GPOS[t],ang=Math.atan
  grp.traverse(o=>{o.castShadow=false});b={t,grp,dolly,ring,veh:m,wreck,el:null,hook,ch,stack,ang,x,z,sup:3};GR.bays[t]=b;return b}
 function gRefresh(){const out=player.state==='gout'||player.state==='gin'?player.type:null;
  for(const t of ORDER){const b=gBay(t),f=fleet[t];b.veh.g.visible=f.alive;b.dolly.visible=f.alive;b.wreck.visible=!f.alive;if(t!==out)gPose(b,0,0)}
- $('gLabels').innerHTML=ORDER.map((t,n)=>{const f=fleet[t],S=VEH[t];return `<button class="gb${f.alive?'':reviveOK(t)?' dead rev':' dead'}" data-t="${t}" ${f.alive||reviveOK(t)?'':'disabled'}><b>${S.name}</b><small>${f.alive?(f.note||TT('מוכן לקרב')):reviveOK(t)?TT('גע כדי להחיות (ארגז החייאה)'):GAME.regenOn?TT('בתיקון · עוד {0}',mmss(f.rt||RT[t])):revives>0?TT("קודם מחיים את הג'יפ"):TT('הושמד – מנסים לשקם')}</small><kbd class="only-desk">${TT('מקש {0}',n+1)}</kbd></button>`}).join('');
+ $('gLabels').innerHTML=ORDER.map((t,n)=>{const f=fleet[t],S=VEH[t];return `<button class="gb${f.alive?'':reviveOK(t)?' dead rev':' dead'}" data-t="${t}" ${f.alive||reviveOK(t)?'':'disabled'}><b>${S.name}</b><small>${f.alive?(f.note||TT('מוכן לקרב')):reviveOK(t)?TT('גע כדי להחיות (ארגז החייאה)'):GAME.regenOn?TT('בתיקון · עוד {0}',mmss(f.rt||RT[t])):revives>0?TT("קודם מחיים את הג'יפ"):crates.some(c=>c.type==='revive')?TT('הושמד – השג ארגז החייאה'):TT('כלי מושבת')}</small><kbd class="only-desk">${TT('מקש {0}',n+1)}</kbd></button>`}).join('');
  $('gLabels').querySelectorAll('.gb').forEach(el=>{GR.bays[el.dataset.t].el=el;el.onclick=()=>chooseVeh(el.dataset.t);el.onpointerenter=()=>gHover(el.dataset.t)});gHover(null)}
 function gHover(t){GR.hov=t;for(const k of ORDER){const b=GR.bays[k];if(!b)continue;b.ring.material.opacity=k===t?.5:0;b.el&&b.el.classList.toggle('hov',k===t)}
  $('gInfo').textContent=t?VEH[t].name+': '+VEH[t].role:(isTouch?TT('גע בכלי כדי לצאת לקרב'):TT('לחץ על כלי (או מקשים 1-4) כדי לצאת לקרב'))}
@@ -136,12 +136,14 @@ function gPlaceLabels(sc){const W=innerWidth,H=innerHeight,pads={},obst=[],place
  const over=(a,c)=>Math.max(0,Math.min(a[2],c[2])-Math.max(a[0],c[0]))*Math.max(0,Math.min(a[3],c[3])-Math.max(a[1],c[1]));
  for(const t of ORDER){const b=GR.bays[t];if(!b||!b.el)continue;const el=b.el,w=el.offsetWidth||90,h=el.offsetHeight||50,P=pads[t],g=6;
   const cx=(P[0]+P[2])/2,cy=(P[1]+P[3])/2,up=cy<H/2,left=cx<W/2;
-  const above=[cx-w/2,P[1]-h-g],below=[cx-w/2,P[3]+g],side=left?[P[0]-w-g,cy-h/2]:[P[2]+g,cy-h/2],inner=left?[P[2]+g,cy-h/2]:[P[0]-w-g,cy-h/2];
-  let best=null,bs=1e18;
-  for(const[x,y]of up?[above,side,below,inner]:[below,side,above,inner]){
-   const r=[x,y,x+w,y+h],out=Math.max(0,-x)+Math.max(0,x+w-W)+Math.max(0,-y)+Math.max(0,y+h-H);
-   let cost=out*w*4;for(const k in pads)cost+=over(r,pads[k])*(k===t?3:2);for(const o of obst)cost+=over(r,o)*2;for(const o of placed)cost+=over(r,o)*3;
-   if(cost<bs-1){bs=cost;best=r}if(cost===0)break}
+  // every label on the outer side of its pad (away from the lift in the middle); above or below only
+  // when there is no room there, and the last choice is kept unless it stops fitting (no jumping)
+  const C={side:left?[P[0]-w-g,cy-h/2]:[P[2]+g,cy-h/2],out:up?[cx-w/2,P[1]-h-g]:[cx-w/2,P[3]+g],in:up?[cx-w/2,P[3]+g]:[cx-w/2,P[1]-h-g],inner:left?[P[2]+g,cy-h/2]:[P[0]-w-g,cy-h/2]};
+  const costOf=([x,y])=>{const r=[x,y,x+w,y+h],out=Math.max(0,-x)+Math.max(0,x+w-W)+Math.max(0,-y)+Math.max(0,y+h-H);
+   let c=out*w*4;for(const k in pads)c+=over(r,pads[k])*(k===t?3:2);for(const o of obst)c+=over(r,o)*2;for(const o of placed)c+=over(r,o)*3;return c};
+  let bk=null,bs=1e18;for(const k of['side','out','in','inner']){const c=costOf(C[k]);if(c<bs-1){bs=c;bk=k}if(c===0)break}
+  if(b.lk&&b.lk!==bk&&costOf(C[b.lk])<=bs+w*h*.15)bk=b.lk;b.lk=bk;
+  const best=[C[bk][0],C[bk][1]];
   const x=clamp(best[0],4,W-w-4),y=clamp(best[1],4,H-h-4);placed.push([x,y,x+w,y+h]);
   // .gb is centred on its left value by its own transform
   el.style.left=(x+w/2)+'px';el.style.top=y+'px'}}

@@ -19,7 +19,9 @@ let lastFleet='';
 function updateFPV(on){const f=$('fpv'),show=camMode===2&&on;f.style.display=show?'block':'none';if(!show)return;
  const deg=((Math.round(-((player.type==='tank'||player.type==='apc'?player.tYaw:player.h+camCfg[2].yaw))*180/Math.PI)%360)+450)%360,dirs=['N','NE','E','SE','S','SW','W','NW'];
  $('fpvTape').textContent=dirs[Math.round(deg/45)%8]+' '+String(deg).padStart(3,'0')+'°';
- const S=VEH[player.type];$('fpvInfo').textContent=TT('{0} קמ"ש',Math.round(Math.abs(player.v)*3.6))+(S.air?TT(" · גובה {0} מ'",Math.max(0,Math.round((player.y-G)*3))):'')+` · ${S.spec}: ${player.ammo}`}
+ const S=VEH[player.type];$('fpvInfo').textContent=TT('{0} קמ"ש',Math.round(Math.abs(player.v)*3.6))+(S.air?TT(" · גובה {0} מ'",Math.max(0,Math.round((player.y-G)*3))):'')+` · ${S.spec}: ${player.ammo}`
+ if(S.air){const l=$('hLad'),pt=(camCfg[2].pitch-.22)*110,roll=player.turnIn*.16*57.3,set=(id,f)=>{const r=$(id);if(r){const hgt=100*clamp(f,0,1);r.setAttribute('y',50-hgt);r.setAttribute('height',hgt)}};
+  if(l)l.setAttribute('transform',`rotate(${roll.toFixed(1)}) translate(0 ${clamp(pt,-70,70).toFixed(1)})`);set('hAltF',(player.y-G)/14);set('hSpdF',Math.abs(player.v)/(S.speed||10))}}
 function updateHUD(dt){updateClock();const S=VEH[player.type],on=!!player.g&&player.state!=='dead'&&player.state!=='garage';
  $('vname').textContent=on?S.name+(carrying?TT(' · דגל!'):''):started?TT('בבונקר'):TT('תפוס את הדגל');const f=on?clamp(player.hp/S.hp,0,1):0;const hb=$('hpbar');hb.style.width=(f*100)+'%';$('rbar').style.width=(on&&player.crip?clamp(player.rhp/60,0,1)*100:0)+'%';
  hb.style.background=hpFlash>0?'#fff':player.shield>0?'#6fb8ff':f>.5?'#7bd34a':f>.25?'#f0c03a':'#e5432f';

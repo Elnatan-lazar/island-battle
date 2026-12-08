@@ -16,10 +16,12 @@ function camTurn(dyaw,dpitch){if(camLocked)return;const c=camCfg[camMode];c.yaw=
 function camZoom(f){if(camMode===2)return;const c=camCfg[camMode];c.dist=clamp(c.dist*f,...DL[camMode]);zoomLbl()}
 function zoomLbl(){const z=camMode===2?1:camCfg[camMode].dist/camDef[camMode].dist;$('bZoom').innerHTML='🔍<small>'+(camMode===2?'—':'x'+z.toFixed(1).replace('.0',''))+'</small>'}
 function zoomStep(){if(camMode===2){toast(TT('זום זמין במבט מלמעלה ומאחור'));return}const L=ZL[camMode],c=camCfg[camMode],i=L.findIndex(v=>v>c.dist+.5);c.dist=i<0?L[0]:L[i];zoomLbl();toast(c.dist>L[0]?TT('זום החוצה – רואים רחוק יותר'):TT('זום רגיל'))}
-canvas.addEventListener('pointerdown',e=>{if(player.state==='garage'&&!paused){const t=gPick(e);if(t)chooseVeh(t);return}if(e.pointerType==='mouse'&&e.button===0){mdown=true;return}canvas.setPointerCapture(e.pointerId);drags.set(e.pointerId,{x:e.clientX,y:e.clientY});if(drags.size===2){const[a,b]=[...drags.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
+canvas.addEventListener('pointerdown',e=>{if(player.state==='garage'&&!paused){const t=gPick(e);if(t)chooseVeh(t);return}if(e.pointerType==='mouse'&&e.button===0){mdown=true;return}if(e.pointerType==='mouse'&&e.button===2)rclick={x:e.clientX,y:e.clientY,t:performance.now()};canvas.setPointerCapture(e.pointerId);drags.set(e.pointerId,{x:e.clientX,y:e.clientY});if(drags.size===2){const[a,b]=[...drags.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
 canvas.addEventListener('pointermove',e=>{if(player.state==='garage'&&e.pointerType==='mouse'){const t=gPick(e);if(t!==GR.hov)gHover(t)}const d=drags.get(e.pointerId);if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;
  if(drags.size===1)camTurn(-dx*.007,(camMode===2?-1:1)*dy*.005);else if(drags.size===2){const[a,b]=[...drags.values()],n=Math.hypot(a.x-b.x,a.y-b.y);if(pinch>0&&n>0)camZoom(pinch/n);pinch=n}});
-const endDrag=e=>{drags.delete(e.pointerId);pinch=0};canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
+// a short right click (no drag) fires the second weapon; a right drag still turns the camera
+let rclick=null;
+const endDrag=e=>{drags.delete(e.pointerId);pinch=0;if(e.pointerType==='mouse'&&e.button===2&&rclick){if(Math.hypot(e.clientX-rclick.x,e.clientY-rclick.y)<8&&performance.now()-rclick.t<450&&started&&!paused)mouseAlt();rclick=null}};canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
 addEventListener('mouseup',e=>{if(e.button===0)mdown=false});
 canvas.addEventListener('wheel',e=>{e.preventDefault();camZoom(e.deltaY>0?1.1:1/1.1)},{passive:false});
 function toggleLock(){camLocked=!camLocked;$('bLock').textContent=camLocked?'🔒':'🔓';$('bLock').classList.toggle('on',camLocked);toast(camLocked?TT('הזווית ננעלה במצב הנוכחי'):TT('הזווית שוחררה'))}

@@ -9,7 +9,8 @@ const TEXT=[
 ["גע כדי להחיות (ארגז החייאה)", "Tap to revive (revive crate)", "Нажми, чтобы оживить (ящик оживления)"],
 ["בתיקון · עוד {0}", "Repairing · {0} left", "В ремонте · ещё {0}"],
 ["קודם מחיים את הג'יפ", "Revive the jeep first", "Сначала оживи джип"],
-["הושמד – מנסים לשקם", "Destroyed – trying to restore", "Уничтожен – пытаемся восстановить"],
+["הושמד – השג ארגז החייאה","Destroyed – get a revive crate","Уничтожен – найди ящик оживления"],
+["כלי מושבת","Out of action","Выведен из строя"],
 ["מקש {0}", "Key {0}", "Клавиша {0}"],
 ["גע בכלי כדי לצאת לקרב", "Tap a vehicle to head out", "Нажми на машину, чтобы выехать в бой"],
 ["לחץ על כלי (או מקשים 1-4) כדי לצאת לקרב", "Click a vehicle (or keys 1-4) to head out", "Нажми на машину (или клавиши 1-4), чтобы выехать в бой"],
@@ -268,7 +269,7 @@ const TEXT=[
 ["עף מעל חומות. מקלע מסתובב, רקטות קדימה (V). מיוחד: טיל מונחה. T: חוליה. F: נורים", "Flies over walls. Turret machine gun, forward rockets (V). Special: guided missile. T: squad. F: flares", "Летает над стенами. Пулемёт в башне, ракеты вперёд (V). Особое: управляемая ракета. T: отряд. F: ловушки"],
 ["טיל מונחה", "Guided missile", "Упр. ракета"],
 ["בסיס", "Base", "База"],
-["WASD נהיגה · העכבר מכוון · קליק/רווח ירי · G מיוחד · T משני (תותח⇄מקלע/חוליה/טורבו) · V רקטות · F נורים · E בונקר · C מצלמה · קליק ימני+גרירה או Q/R/Z/X זווית · גלגלת זום · L נעילה · O איפוס · Esc הגדרות", "WASD drive · mouse aims · click/space fire · G special · T secondary (cannon⇄MG/squad/turbo) · V rockets · F flares · E bunker · C camera · right-click+drag or Q/R/Z/X angle · wheel zoom · L lock · O reset · Esc settings", "WASD езда · мышь целится · клик/пробел огонь · G особое · T второе (пушка⇄пулемёт/отряд/турбо) · V ракеты · F ловушки · E бункер · C камера · правый клик+перетаскивание или Q/R/Z/X угол · колесо зум · L фиксация · O сброс · Esc настройки"],
+["WASD נהיגה · העכבר מכוון · קליק שמאלי/רווח ירי · קליק ימני נשק שני · G מיוחד · T משני (תותח⇄מקלע/חוליה/טורבו) · V רקטות · F נורים · E בונקר · C מצלמה · קליק ימני+גרירה או Q/R/Z/X זווית · גלגלת זום · L נעילה · O איפוס · Esc הגדרות", "WASD drive · mouse aims · left click/space fire · right click second weapon · G special · T secondary (cannon⇄MG/squad/turbo) · V rockets · F flares · E bunker · C camera · right-click+drag or Q/R/Z/X angle · wheel zoom · L lock · O reset · Esc settings", "WASD езда · мышь целится · левый клик/пробел огонь · правый клик второе оружие · G особое · T второе (пушка⇄пулемёт/отряд/турбо) · V ракеты · F ловушки · E бункер · C камера · правый клик+перетаскивание или Q/R/Z/X угол · колесо зум · L фиксация · O сброс · Esc настройки"],
 ["מיוחד", "Special", "Особое"],
 ["משני", "Secondary", "Второе"],
 ["רקטות", "Rockets", "Ракеты"],
@@ -440,6 +441,8 @@ const TEXT=[
 ["כדי לשחק אונליין צריך את הגרסה האחרונה של המשחק. לחץ \"עדכן עכשיו\", הורד והתקן את הגרסה החדשה – ההתקדמות נשמרת. משחק נגד המחשב פתוח גם בלי עדכון.","Online play needs the latest version of the game. Tap \"Update now\", then download and install the new version – your progress is kept. Games against the computer work without updating.","Для игры онлайн нужна последняя версия игры. Нажмите «Обновить сейчас», скачайте и установите новую версию – прогресс сохранится. Игра против компьютера доступна и без обновления."],
 ["כדי לשחק אונליין צריך את הגרסה האחרונה של המשחק. לחץ \"עדכן עכשיו\" – ההגדרות וההתקדמות נשמרות. משחק נגד המחשב פתוח גם בלי עדכון.","Online play needs the latest version of the game. Tap \"Update now\" – settings and progress are kept. Games against the computer work without updating.","Для игры онлайн нужна последняя версия игры. Нажмите «Обновить сейчас» – настройки и прогресс сохранятся. Игра против компьютера доступна и без обновления."],
 ["עדכן עכשיו","Update now","Обновить сейчас"],
+["קליק ימני","Right click","Правый клик"],
+["נשק שני: פגז בטנק (ואז הקליק השמאלי הוא המקלע), רקטות במסוק, רחפן בנגמ\"ש, רימון בג'יפ","Second weapon: shell in the tank (the left click is then the machine gun), rockets in the helicopter, drone in the APC, grenade in the jeep","Второе оружие: снаряд у танка (левый клик тогда – пулемёт), ракеты у вертолёта, дрон у БТР, граната у джипа"],
 ];
 const TRM=new Map(TEXT.map(([h,e,r])=>[h,LANG==='en'?e:r]));
 function TT(s,...a){const r=LANG==='he'?s:(TRM.get(s)??s);return a.length?r.replace(/\{(\d)\}/g,(_,i)=>a[i]):r}
@@ -447,7 +450,11 @@ function TT(s,...a){const r=LANG==='he'?s:(TRM.get(s)??s);return a.length?r.repl
 // skips the opening poster and comes back to the same menu screen (see ui/menu.js)
 function setLang(l){if(!LANGS.includes(l)||l===LANG)return;try{localStorage.setItem('ib-lang',l)}catch(e){}
  try{const st=document.getElementById('start');sessionStorage.setItem('ib-quick',JSON.stringify({step:st.dataset.step,mode:GAME.mode}))}catch(e){}
- location.reload()}
+ fadeOut(()=>location.reload())}
+// a soft page change (language, update): the screen fades to the opening poster's blue, the page reloads,
+// and the blue fades out again (ui/menu.js)
+function fadeOut(then){const f=document.createElement('div');f.id='langFade';document.body.appendChild(f);void f.offsetWidth;f.classList.add('on');
+ let done=false;const go=()=>{if(!done){done=true;then()}};f.addEventListener('transitionend',go);setTimeout(go,700)}// a slow device: at most 0.7 s
 (function applyLang(){const de=document.documentElement;de.lang=LANG;de.dir=LANG==='he'?'rtl':'ltr';document.title=TT('תפוס את הדגל');
  if(LANG!=='he'){const heb=/[\u0590-\u05FF]/,w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   for(let n;(n=w.nextNode());){if(!heb.test(n.nodeValue)||n.parentElement.closest('[translate="no"]'))continue;const v=n.nodeValue,k=v.replace(/\s+/g,' ').trim(),m=v.match(/^\s*/)[0],e=v.match(/\s*$/)[0];n.nodeValue=m+TT(k)+e}

@@ -14,7 +14,8 @@ let QUICK_MODE=null;
  let quick=null;try{quick=JSON.parse(sessionStorage.getItem('ib-quick'));sessionStorage.removeItem('ib-quick')}catch(e){}
  document.documentElement.classList.remove('quick');
  if(quick&&quick.step==='setup'&&$('mode').querySelector(`[data-m="${String(quick.mode).replace(/\W/g,'')}"]`))QUICK_MODE=quick.mode
- if(quick||location.search.includes('debug'))sp.remove();
+ if(quick){sp.style.transition='opacity .45s ease-out';sp.style.pointerEvents='none';requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(hide,80)))}// after the first frames are drawn// back from a language change or an update: the blue fades out
+ else if(location.search.includes('debug'))sp.remove();
  else{sp.onclick=hide;setTimeout(hide,Math.max(400,3000-performance.now()))}}
 $('tod').querySelectorAll('button').forEach(b=>b.onclick=()=>{GAME.tod=b.dataset.t;$('tod').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(!started){NIGHT=nightTarget();if(GAME.tod==='night')NIGHT=1}});
 $('regen').querySelectorAll('button').forEach(b=>b.onclick=()=>{GAME.regen=b.dataset.r==='1';$('regen').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
@@ -43,7 +44,7 @@ function closeSettings(){paused=false;$('settings').style.display='none'}
 // a new website version: offered here in the menu only, so a match is never cut off. Saved data is kept;
 // the reload comes back to the same menu screen (like a language change).
 {const show=()=>{$('bUpd').style.display=''};if(platform.updateReady)show();platform.on('update',show);
- $('bUpd').onclick=()=>{if(started)return;try{sessionStorage.setItem('ib-quick',JSON.stringify({step:$('start').dataset.step,mode:GAME.mode}))}catch(e){}platform.applyUpdate()}}
+ $('bUpd').onclick=()=>{if(started)return;try{sessionStorage.setItem('ib-quick',JSON.stringify({step:$('start').dataset.step,mode:GAME.mode}))}catch(e){}fadeOut(platform.applyUpdate)}}
 platform.on('pause',()=>{if(started&&!paused)openSettings();sfx.suspend()});
 platform.on('resume',()=>sfx.resume());
 platform.on('back',()=>{if(paused)closeSettings();else if(started)openSettings();else if($('start').dataset.step==='setup')$('bBack').click();else platform.exitApp()});

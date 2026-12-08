@@ -23,7 +23,7 @@ function update(dt){
   computeAim(dt);{const rate={tank:1.8,apc:5,jeep:6,heli:6}[player.type];let want=player.aimYaw;if(S.air)want=player.h+clamp(wrap(want-player.h),-1.9,1.9);
    player.tYaw=wrap(player.tYaw+clamp(wrap(want-player.tYaw),-rate*dt,rate*dt));if(player.P.turret)player.P.turret.rotation.y=wrap(player.tYaw-player.h)}
   placePlayer(turn,dt);
-  player.cool-=dt;player.scool-=dt;player.fcool-=dt;player.mcool-=dt;player.rcool-=dt;player.shield=Math.max(0,player.shield-dt);if(fireHeld&&player.cool<=0)playerFire();
+  player.cool-=dt;player.scool-=dt;player.fcool-=dt;player.mcool-=dt;player.rcool-=dt;player.shield=Math.max(0,player.shield-dt);if(fireHeld&&player.cool<=0)playerFire(mdown&&!keys.Space&&!tfire);player.shc=(player.shc||0)-dt;
   if(player.turbo>0&&rnd()<dt*30)emit(rnd()<.5?PM.fire:PM.hot,new V3(player.x,G+.7,player.z).addScaledVector(new V3(fx,0,fz),-1.5),new V3(-fx*3,1,-fz*3),.25,.3);
   ropes.forEach(r=>r.visible=false);
   if(player.deploy){const dp=player.deploy,heli=!!S.air,t0=heli?.9:.25;dp.t+=dt;const side=new V3(Math.cos(player.h),0,-Math.sin(player.h));
@@ -59,8 +59,8 @@ function updateCam(dt){const asp=innerWidth/innerHeight,fx=Math.sin(player.h),fz
   pos=p.clone().add(new V3(fx*bf,e+(S.air?.6:0),fz*bf));look=pos.clone().add(new V3(Math.sin(base)*Math.cos(pt)*20,Math.sin(pt)*20,Math.cos(base)*Math.cos(pt)*20));rate=60}
  if(camSnap){camPos.copy(pos);camLook.copy(look);camSnap=false}else{const a=1-Math.exp(-dt*rate);camPos.lerp(pos,a);camLook.lerp(look,a)}
  camera.position.copy(camPos);if(shake>0){camera.position.add(rv(shake));shake=Math.max(0,shake-dt*1.5)}camera.lookAt(camLook);
- if(camMode===2&&player.g&&active()){camera.rotateZ(player.turnIn*(S.air?.16:.03));if(!S.air)camera.position.y+=Math.sin(time*17)*.014*Math.min(1,Math.abs(player.v)/6)}
- if(cockpit){player.flashT-=dt;cockpit.userData.fl.forEach((m,i)=>{m.visible=player.flashT>0&&(i===0?player.flashK!=='mg':player.flashK==='mg'||cockpit.userData.fl.length===1);m.rotation.z+=1.3});if(cockpit.userData.wheel)cockpit.userData.wheel.rotation.z=player.turnIn*1.6}
+ if(camMode===2&&player.g&&active()){camera.rotateZ(player.turnIn*(S.air?.16:.03));if(!S.air)camera.position.y+=Math.sin(time*17)*.014*Math.min(1,Math.abs(player.v)/6);else{camera.position.y+=Math.sin(time*43)*.006;camera.position.x+=Math.sin(time*37)*.004}}
+ if(cockpit){player.flashT-=dt;cockpit.userData.fl.forEach((m,i)=>{m.visible=player.flashT>0&&(i===0?player.flashK!=='mg':player.flashK==='mg'||cockpit.userData.fl.length===1);m.rotation.z+=1.3});if(cockpit.userData.wheel)cockpit.userData.wheel.rotation.z=player.turnIn*1.6;cockpitTick(dt)}
  const sp=player.state==='off'?camLook:p;sun.position.set(sp.x+22,60,sp.z+28);sun.target.position.set(sp.x,0,sp.z);
  if(player.g&&player.state!=='dead'&&!S.air&&NIGHT>.02&&!nvOn){const y=player.y+1.3;headL.position.set(player.x+fx*1.7,y,player.z+fz*1.7);headL.target.position.set(player.x+fx*16,G,player.z+fz*16);headL.intensity=5*NIGHT}else headL.intensity=0;
  if(player.g&&player.state!=='dead'&&NIGHT>.02&&!nvOn&&camMode<2){glowL.position.set(player.x,player.y+4.5,player.z);glowL.intensity=1.3*NIGHT}else glowL.intensity=0;if(player.P&&player.P.hl)player.P.hl.visible=NIGHT>.3&&camMode<2&&!nvOn&&player.state!=='dead';

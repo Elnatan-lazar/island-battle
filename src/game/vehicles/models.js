@@ -63,7 +63,7 @@ const RET={
  tank:'<g stroke="#ffd34a" fill="none" stroke-width="1.6"><path d="M-12 9 L0 0 L12 9"/><line x1="-80" y1="0" x2="-22" y2="0"/><line x1="22" y1="0" x2="80" y2="0"/><line x1="0" y1="16" x2="0" y2="70"/><line x1="-8" y1="28" x2="8" y2="28"/><line x1="-6" y1="42" x2="6" y2="42"/><line x1="-4" y1="56" x2="4" y2="56"/><line x1="-80" y1="-6" x2="-80" y2="6"/><line x1="80" y1="-6" x2="80" y2="6"/></g><g fill="#ffd34a" font-size="9" font-family="sans-serif"><text x="11" y="31">4</text><text x="9" y="45">8</text><text x="7" y="59">12</text></g>',
  apc:'<g stroke="#e8f0e0" fill="none" stroke-width="1.6"><path d="M-26 -18 V-26 H-18 M18 -26 H26 V-18 M26 18 V26 H18 M-18 26 H-26 V18"/><circle r="2.5" fill="#e8f0e0"/><line x1="-60" y1="0" x2="-34" y2="0"/><line x1="34" y1="0" x2="60" y2="0"/></g>',
  jeep:'<g stroke="#ffffff" fill="none" stroke-width="1.6" opacity=".85"><circle r="9"/><circle r="1.5" fill="#fff"/></g>',
- heli:'<g stroke="#7dff8a" fill="none" stroke-width="1.6"><circle r="6"/><line x1="-16" y1="0" x2="-6" y2="0"/><line x1="6" y1="0" x2="16" y2="0"/><line x1="0" y1="-6" x2="0" y2="-12"/><path d="M-70 -40 H-30 V-34 M30 -34 V-40 H70"/><path d="M-70 40 H-30 V34 M30 34 V40 H70" stroke-dasharray="6 4"/><path d="M-90 0 H-74 M74 0 H90"/></g>'};
+ heli:'<g stroke="#7dff8a" fill="none" stroke-width="1.6"><circle r="6"/><line x1="-16" y1="0" x2="-6" y2="0"/><line x1="6" y1="0" x2="16" y2="0"/><line x1="0" y1="-6" x2="0" y2="-12"/><path d="M-70 -40 H-30 V-34 M30 -34 V-40 H70"/><path d="M-70 40 H-30 V34 M30 34 V40 H70" stroke-dasharray="6 4"/><path d="M-90 0 H-74 M74 0 H90"/></g><g id="hLad" stroke="#7dff8a" fill="none" stroke-width="1.2" opacity=".75"><path d="M-60 0 H-22 M22 0 H60"/><path d="M-30 -30 H-12 M12 -30 H30 M-30 -60 H-12 M12 -60 H30"/><path d="M-30 30 H-12 M12 30 H30 M-30 60 H-12 M12 60 H30" stroke-dasharray="4 3"/></g><g stroke="#7dff8a" fill="none" stroke-width="1.2"><rect x="96" y="-50" width="7" height="100"/><rect x="-103" y="-50" width="7" height="100"/></g><rect id="hAltF" x="97.5" y="0" width="4" height="0" fill="#7dff8a"/><rect id="hSpdF" x="-101.5" y="0" width="4" height="0" fill="#7dff8a"/><g fill="#7dff8a" font-size="8" font-family="monospace"><text x="93" y="-55">ALT</text><text x="-106" y="-55">SPD</text></g>'};
 function buildCockpit(){if(cockpit){camera.remove(cockpit);cockpit=null}
  const ok=camMode===2&&!!player.g&&!['garage','gout','gin','dead'].includes(player.state),t=player.type;
  $('fpv').className='hud '+(ok?t:'');$('fpvRet').innerHTML=ok?RET[t]:'';if(!ok)return;
@@ -84,11 +84,41 @@ function buildCockpit(){if(cockpit){camera.remove(cockpit);cockpit=null}
   q(2*hw*.8,.18,.3,k,0,-.5,-.62);for(const x of[-.12,.02,.16]){const g=new THREE.Mesh(new THREE.CircleGeometry(.035,12),M('#cfd8c0'));g.position.set(x,-.43,-.465);c.add(g)}
   const w=new THREE.Mesh(new THREE.TorusGeometry(.17,.022,6,18),M('#1d1d1d'));w.position.set(-.3,-.46,-.55);w.scale.setScalar(.8);w.rotation.set(-1.05,0,0);c.add(w);q(.3,.02,.02,'#1d1d1d',0,0,0).parent=w;
   for(const s of[-1,1]){q(.03,1.6,.03,k,s*.82,.1,-.95,-.15,0,s*-.08);q(.16,.1,.04,'#888',s*.92,-.18,-1.0)}q(1.7,.05,.05,k,0,.82,-.85);c.userData.wheel=w}
- else{const k='#2f2c26';
-  for(const s of[-1,1]){q(.045,2.4,.045,k,s*hw*.62,0,-1,0,0,s*.3);q(.04,2,.04,k,s*hw*.95,0,-.8,0,0,s*.12)}q(2*hw,.05,.04,k,0,hh*.82,-1);q(.04,.04,1.2,k,0,hh*.85,-.6);
-  q(2*hw*1.1,hh*.42,.12,'#232321',0,-hh*.82,-1);for(const[x,cc]of[[-.34,'#1d6b2a'],[-.12,'#1d4f6b'],[.12,'#1d6b2a'],[.34,'#6b5a1d']]){const m=new THREE.Mesh(BG(.16,.11,.02),new THREE.MeshBasicMaterial({color:cc}));m.position.set(x*hw,-hh*.73,-.93);c.add(m)}
-  q(.5,.04,.3,'#3a3a36',0,-hh*.6,-.85,-.4)}
+ else{const k='#2b2a25',pn='#34352c';
+  // canopy: arched frame, centre post, side door frames, the rotor's shadow passing over the glass
+  for(const s of[-1,1]){q(.05,2.6,.05,k,s*hw*.55,.15,-1.05,-.2,0,s*.34);q(.05,2.2,.05,k,s*hw*1.02,0,-.75,0,0,s*.1);q(.04,.04,1.1,k,s*hw*.98,hh*.25,-.5)}
+  q(2*hw*1.05,.06,.05,k,0,hh*.86,-1);q(2*hw*.7,.05,.05,k,0,hh*.98,-.9);q(.05,.05,1.2,k,0,hh*.9,-.6);
+  const rot=new THREE.Group();rot.position.set(0,hh*1.6,-.35);for(let i=0;i<4;i++){const b=new THREE.Mesh(BG(.09,.01,6),new THREE.MeshBasicMaterial({color:'#0b0d0a',transparent:true,opacity:.28,depthWrite:false}));b.rotation.y=i*Math.PI/2;b.position.set(Math.sin(i*Math.PI/2)*3,0,Math.cos(i*Math.PI/2)*3);rot.add(b)}c.add(rot);
+  // glare shield and instrument panel with live screens
+  q(2*hw*1.1,hh*.5,.12,'#22221f',0,-hh*.72,-1);q(2*hw*.92,.05,.1,'#1a1a17',0,-hh*.47,-1.02);
+  const scr=(x,w,h)=>{const cv=document.createElement('canvas');cv.width=cv.height=128;const tx=new THREE.CanvasTexture(cv);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,fog:false}));m.position.set(x*hw,-hh*.617,-.935);c.add(m);q(w+.03,h+.03,.015,'#111',x*hw,-hh*.617,-.945);return{cv,tx}};
+  const sw=Math.min(.2,hw*.17),sh=Math.min(.17,hh*.33);
+  c.userData.mfd={radar:scr(-.42,sw,sh),adi:scr(0,sw*.8,sh),eng:scr(.42,sw,sh),t:0,sweep:0};
+  for(const x of[-.7,-.62,.62,.7])q(.025,.025,.02,x<0?'#d24a2a':'#e0c040',x*hw,-hh*.82,-.94);
+  // collective lever beside the seat
+  q(.05,.05,.5,pn,-hw*.55,-hh*.95,-.6,-.5);q(.08,.09,.1,'#1d1d1d',-hw*.55,-hh*.86,-.8);
+  c.userData.heli={rot}}
  c.userData.fl=fl;c.traverse(o=>{o.castShadow=o.receiveShadow=false});camera.add(c);cockpit=c}
+
+// live parts of the helicopter cockpit: rotor shadow, stick, and the three screens (radar, horizon, engine)
+function cockpitTick(dt){const h=cockpit&&cockpit.userData.heli;if(!h)return;const u=cockpit.userData.mfd;
+ h.rot.rotation.y+=dt*(player.state==='active'?26:8);
+ u.sweep+=dt*2.4;u.t-=dt;if(u.t>0)return;u.t=.08;const G_='#7dff8a';
+ {const g=u.radar.cv.getContext('2d');g.fillStyle='#04140a';g.fillRect(0,0,128,128);g.strokeStyle='#1f6b33';g.lineWidth=1;
+  for(const r of[20,40,60]){g.beginPath();g.arc(64,64,r,0,7);g.stroke()}g.beginPath();g.moveTo(64,4);g.lineTo(64,124);g.moveTo(4,64);g.lineTo(124,64);g.stroke();
+  g.strokeStyle=G_;g.lineWidth=2;g.beginPath();g.moveTo(64,64);g.lineTo(64+Math.sin(u.sweep)*60,64-Math.cos(u.sweep)*60);g.stroke();
+  const ch=Math.cos(player.h),sh=Math.sin(player.h),R=60/70,dot=(x,z,col,sz)=>{const dx=x-player.x,dz=z-player.z,rx=-(dx*ch-dz*sh),rz=dx*sh+dz*ch;
+   const px=64+rx*R,py=64-rz*R;if(Math.hypot(px-64,py-64)<60){g.fillStyle=col;g.fillRect(px-sz/2,py-sz/2,sz,sz)}};
+  for(const e of evs)if(e.alive)dot(e.x,e.z,e.air?'#ffd34a':'#ff4a3a',5);for(const a of allies)if(a.alive)dot(a.x,a.z,'#6fb8ff',3);
+  g.fillStyle=G_;g.beginPath();g.moveTo(64,58);g.lineTo(60,68);g.lineTo(68,68);g.fill();g.font='bold 11px monospace';g.fillText('RDR',4,13);u.radar.tx.needsUpdate=true}
+ {const g=u.adi.cv.getContext('2d'),roll=player.turnIn*.16,pt=(camCfg[2].pitch-.22)*60;g.save();g.fillStyle='#111';g.fillRect(0,0,128,128);
+  g.translate(64,64);g.rotate(roll);g.fillStyle='#2f78c4';g.fillRect(-100,-200+pt,200,200);g.fillStyle='#7a5228';g.fillRect(-100,pt,200,200);
+  g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(-90,pt);g.lineTo(90,pt);for(const k of[-30,-15,15,30]){g.moveTo(-14,pt+k);g.lineTo(14,pt+k)}g.stroke();g.restore();
+  g.strokeStyle='#ffd34a';g.lineWidth=3;g.beginPath();g.moveTo(30,64);g.lineTo(54,64);g.lineTo(64,72);g.lineTo(74,64);g.lineTo(98,64);g.stroke();u.adi.tx.needsUpdate=true}
+ {const g=u.eng.cv.getContext('2d'),S=VEH[player.type],trq=clamp(.55+Math.abs(player.v)/(S.speed||10)*.35+.05*Math.sin(time*7),0,1),hp=clamp(player.hp/S.hp,0,1);
+  g.fillStyle='#0a0f14';g.fillRect(0,0,128,128);g.font='bold 11px monospace';g.fillStyle=G_;g.fillText('TRQ',8,14);g.fillText('HP',52,14);g.fillText('ALT',92,14);
+  const bar=(x,f,col)=>{g.strokeStyle='#3a4a40';g.strokeRect(x,22,24,96);g.fillStyle=col;g.fillRect(x+2,22+94*(1-f),20,94*f)};
+  bar(10,trq,trq>.9?'#ff4a3a':G_);bar(52,hp,hp<.3?'#ff4a3a':hp<.6?'#ffd34a':G_);bar(94,clamp((player.y-G)/14,0,1),'#6fb8ff');u.eng.tx.needsUpdate=true}}
 
 const player={type:'tank',state:'off',x:0,z:0,y:G,h:Math.PI/2,v:0,hp:1,cool:0,scool:0,fcool:0,ammo:0,flares:0,shield:0,tYaw:Math.PI/2,g:null,P:null,pod:1,t:0,lift:null,squads:0,mcool:0,turbo:0,tcool:0,deploy:null,fold:0,rs:1,turnIn:0,flashT:0,wpn:'shell',rcool:0,aimYaw:0,aimDist:12,aimIdle:9,wet:0,sinkT:0};
 const fleet={};let carrying=false,revealed=false,flagHut=null,flagPos={x:0,z:0},kills=0,skills=0,vkills=0,startTime=0,D=DIFF[1];

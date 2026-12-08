@@ -93,5 +93,5 @@ $('olIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('olJoin').click()}
 $('olCancel').onclick=()=>{netClose();netStatus('')};
 $('olCopy').onclick=()=>{const l=inviteLink(NET.code);if(navigator.share&&isTouch)navigator.share({title:TT('תפוס את הדגל'),text:TT('בוא לשחק נגדי ב"תפוס את הדגל"! קוד: ')+NET.code,url:platform.siteUrl?l:undefined}).catch(()=>{});
  else navigator.clipboard?.writeText(l).then(()=>toast(TT('הקישור הועתק')),()=>{})};
-{const j=new URLSearchParams(location.search).get('join');if(j){setTimeout(()=>{setMode('online');$('olIn').value=j.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);netConnect('join',$('olIn').value)},50);
+{const j=new URLSearchParams(location.search).get('join');if(j){setTimeout(()=>{setMode('online');menuStep('setup');$('olIn').value=j.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);netConnect('join',$('olIn').value)},50);
  try{const u=new URL(location.href);u.searchParams.delete('join');history.replaceState(null,'',u.pathname+u.search)}catch(e){}}}

@@ -12,7 +12,7 @@
 <title>תפוס את הדגל</title>
 <link rel="stylesheet" href="./src/styles.css">
 </head>
-<body>
+<body class="inmenu">
 <canvas id="c"></canvas>
 
 <div class="hud pnl" id="vpanel" title="הקש להצגת פרטים"><div id="vname">בסיס</div><div class="bar"><i id="hpbar"></i><i id="rbar"></i></div><div id="extra"></div><div id="score"></div><div id="fleet"></div></div>
@@ -48,34 +48,21 @@
   <div id="abase"><span>אש</span><div id="aknob"></div></div>
 </div>
 
-<div class="ov" id="start"><div class="card wide">
-  <h1>תפוס את הדגל</h1>
-  <div class="sub">גרסה 0.10 · נגד המחשב או אונליין</div>
-  <div class="seg" id="lang" translate="no"><button data-l="he">עברית</button><button data-l="en">English</button><button data-l="ru">Русский</button></div>
-  <p>הדגל האדום מוחבא באחד המחסנים בבסיס האויב. פוצץ מחסנים עד שתמצא אותו, והבא אותו עם הג'יפ לבונקר הכחול. לכל כלי חיים אחד, ואם הג'יפ מושמד – המשחק נגמר. ארגזים על האי נותנים תיקון, תחמושת או מגן – ויש ארגז זהב אחד שמחזיר לחיים כלי שהושמד.</p>
-  <h2>מצב משחק</h2>
-  <div class="seg" id="mode"><button data-m="train">🎓 אימון</button><button data-m="raid" class="on">פשיטה</button><button data-m="ctf">שני דגלים · מפות ענק</button><button data-m="story">מסע סיפור</button><button data-m="online">אונליין · מול שחקן</button></div>
-  <p id="modeDesc" style="font-size:14px"></p>
-  <h2 id="mapsH">בחר אי</h2>
-  <div class="maps" id="maps"></div>
-  <div class="story" id="story"></div>
-  <div class="online" id="online" style="display:none">
-    <div class="olrow"><button class="go olb" id="olRandom">חפש יריב אקראי</button><button class="go olb" id="olCreate">צור משחק והזמן חבר</button></div>
-    <div class="olrow"><input id="olIn" maxlength="5" placeholder="קוד הזמנה" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="olj" id="olJoin">הצטרף</button></div>
-    <div id="olCode" style="display:none"><div>קוד המשחק: <b id="olCodeV" class="olcode"></b></div><input id="olLink" readonly><button class="olj" id="olCopy">העתק / שתף קישור</button></div>
-    <p id="olStatus" class="olst"></p><button class="linkb" id="olCancel" style="display:none">ביטול</button>
+<div class="ov" id="start" data-step="home"><div class="card wide menu">
+ <div class="mtop"><div class="seg mini" id="lang" translate="no"><button data-l="he">עברית</button><button data-l="en">English</button><button data-l="ru">Русский</button></div><button class="gear" id="bSet2" title="הגדרות קול וגרפיקה">⚙️</button></div>
+ <div class="mHome">
+  <div class="mhead"><img class="mlogo" src="./icon.svg" alt=""><div><h1>תפוס את הדגל</h1><div class="sub">גרסה 0.11 · נגד המחשב או אונליין</div></div></div>
+  <div class="tiles" id="mode">
+   <button data-m="train" class="tile t-train"><i>🎓</i><b>אימון</b><small>מדריך צעד אחר צעד · מומלץ להתחלה</small></button>
+   <button data-m="raid" class="tile on"><i>⚔️</i><b>פשיטה</b><small>גנוב את הדגל האדום מבסיס האויב</small></button>
+   <button data-m="ctf" class="tile"><i>🚩</i><b>שני דגלים</b><small>מפות ענק · תקוף והגן על הדגל שלך</small></button>
+   <button data-m="story" class="tile"><i>📖</i><b>מסע סיפור</b><small>10 משימות ברצף</small></button>
+   <button data-m="online" class="tile"><i>🌐</i><b>אונליין</b><small>קרב מול שחקן אמיתי</small></button>
   </div>
-  <h2 id="diffH">רמת קושי</h2>
-  <div class="seg" id="diff"><button data-d="0">קל</button><button data-d="1" class="on">בינוני</button><button data-d="2">קשה</button></div>
-  <h2 id="wxH">מזג אוויר</h2>
-  <div class="seg" id="wx"><button data-w="rand" class="on">אקראי</button><button data-w="clear">בהיר</button><button data-w="storm">סוער</button></div>
-  <h2 id="todH">שעה</h2>
-  <div class="seg" id="tod"><button data-t="day" class="on">יום</button><button data-t="night">לילה</button><button data-t="cycle">יום ולילה (5 דק' יום, 2 דק' לילה)</button></div>
-  <h2 id="regenH">כלים</h2>
-  <div class="seg" id="regen"><button data-r="0" class="on">מוגבלים – כל כלי חי פעם אחת</button><button data-r="1">מתחדשים – כלי שהושמד חוזר אחרי זמן</button></div>
-  <p id="regenDesc" style="font-size:13px">במצב מתחדש, גם אצלך וגם אצל היריב: ג'יפ חוזר אחרי 20 שניות, נגמ"ש 35, מסוק 45 וטנק 60.</p>
-  <p id="todDesc" style="font-size:13px">בלילה רואים רק באור הפנסים. במסוק ובגוף ראשון – ראיית לילה ירוקה עם טווח קצר. למגדלים זרקורים שננעלים עליך.</p>
-  <details class="only-desk"><summary>מקשים</summary><div class="keys">
+  <details class="howto"><summary>איך משחקים?</summary>
+   <p>הדגל האדום מוחבא באחד המחסנים בבסיס האויב. פוצץ מחסנים עד שתמצא אותו, והבא אותו עם הג'יפ לבונקר הכחול. לכל כלי חיים אחד, ואם הג'יפ מושמד – המשחק נגמר. ארגזים על האי נותנים תיקון, תחמושת או מגן – ויש ארגז זהב אחד שמחזיר לחיים כלי שהושמד.</p>
+   <p class="only-touch">ג'ויסטיק נסיעה משמאל, ג'ויסטיק אש מימין: גוררים לכיוון שרוצים לירות (רחוק יותר = טווח ארוך יותר). גרירה באצבע מסובבת את המצלמה, צביטה לזום.</p>
+   <div class="only-desk"><div class="keys">
     <b>W A S D</b><span>נהיגה</span>
     <b>עכבר</b><span>כיוון הצריח (במסוק: המקלע). הטבעת על הקרקע מראה לאן תיפול הפגז</span>
     <b>רווח / קליק</b><span>ירי</span>
@@ -88,11 +75,32 @@
     <b>קליק ימני + גרירה</b><span>זווית (גם Q/R סיבוב, Z/X הטיה), גלגלת לזום</span>
     <b>L / O</b><span>נעילת הזווית / איפוס</span>
     <b>Esc</b><span>הגדרות ועצירה</span>
-  </div></details>
-  <p class="only-touch">ג'ויסטיק נסיעה משמאל, ג'ויסטיק אש מימין: גוררים לכיוון שרוצים לירות (רחוק יותר = טווח ארוך יותר). גרירה באצבע מסובבת את המצלמה, צביטה לזום.</p>
-  <button class="go" id="bStart">התחל</button>
-  <button class="linkb" id="bSet2">הגדרות קול וגרפיקה</button>
+  </div></div>
+  </details>
+ </div>
+ <div class="mSetup">
+  <div class="shead"><button class="back" id="bBack">חזרה</button><b id="modeName"></b></div>
+  <p id="modeDesc"></p>
+  <h2 id="mapsH">בחר אי</h2>
+  <div class="maps" id="maps"></div>
+  <div class="story" id="story"></div>
+  <div class="online" id="online" style="display:none">
+    <div class="olrow"><button class="go olb" id="olRandom">חפש יריב אקראי</button><button class="go olb" id="olCreate">צור משחק והזמן חבר</button></div>
+    <div class="olrow"><input id="olIn" maxlength="5" placeholder="קוד הזמנה" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="olj" id="olJoin">הצטרף</button></div>
+    <div id="olCode" style="display:none"><div>קוד המשחק: <b id="olCodeV" class="olcode"></b></div><input id="olLink" readonly><button class="olj" id="olCopy">העתק / שתף קישור</button></div>
+    <p id="olStatus" class="olst"></p><button class="linkb" id="olCancel" style="display:none">ביטול</button>
+  </div>
+  <div class="opts">
+   <div class="opt" id="oDiff"><h2 id="diffH">רמת קושי</h2><div class="seg" id="diff"><button data-d="0">קל</button><button data-d="1" class="on">בינוני</button><button data-d="2">קשה</button></div></div>
+   <div class="opt" id="oWx"><h2 id="wxH">מזג אוויר</h2><div class="seg" id="wx"><button data-w="rand" class="on">אקראי</button><button data-w="clear">בהיר</button><button data-w="storm">סוער</button></div></div>
+   <div class="opt" id="oTod"><h2 id="todH">שעה</h2><div class="seg" id="tod"><button data-t="day" class="on">יום</button><button data-t="night">לילה</button><button data-t="cycle">יום ולילה (5 דק' יום, 2 דק' לילה)</button></div><p id="todDesc">בלילה רואים רק באור הפנסים. במסוק ובגוף ראשון – ראיית לילה ירוקה עם טווח קצר. למגדלים זרקורים שננעלים עליך.</p></div>
+   <div class="opt" id="oRegen"><h2 id="regenH">כלים</h2><div class="seg" id="regen"><button data-r="0" class="on">מוגבלים – כל כלי חי פעם אחת</button><button data-r="1">מתחדשים – כלי שהושמד חוזר אחרי זמן</button></div><p id="regenDesc">במצב מתחדש, גם אצלך וגם אצל היריב: ג'יפ חוזר אחרי 20 שניות, נגמ"ש 35, מסוק 45 וטנק 60.</p></div>
+  </div>
+  <div class="gobar"><button class="go" id="bStart">התחל</button></div>
+ </div>
 </div></div>
+
+<div id="splash"><div class="spbg" style="background-image:url(./icon.svg)"></div><div class="spin"><img src="./icon.svg" alt=""><h1>תפוס את הדגל</h1><div class="spsub">טנק · נגמ"ש · ג'יפ · מסוק</div><div class="spbar"><i></i></div></div></div>
 
 <div class="ov" id="settings"><div class="card">
   <h1 style="font-size:34px">הגדרות</h1>

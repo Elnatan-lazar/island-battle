@@ -4,7 +4,13 @@ let selMap=0,paused=false;
 {const box=$('maps');MAPS.forEach((m,i)=>{const c=document.createElement('canvas'),md=genMap(m);c.width=c.height=W;drawMapTo(c,md,THEMES[m.theme],1);
  const b=document.createElement('button');b.className='mc'+(i===0?' on':'');b.dataset.m=i;const img=document.createElement('img');img.src=c.toDataURL();img.alt='';const nb=document.createElement('b');nb.textContent=m.name;const sm=document.createElement('small');sm.textContent=m.desc;
  b.append(img,nb,sm);b.dataset.mode=m.mode||'raid';b.onclick=()=>{selMap=i;box.querySelectorAll('.mc').forEach(x=>x.classList.toggle('on',x===b));if(!started)loadMap(i)};box.append(b)})}
-$('mode').querySelectorAll('button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+// the start menu has two screens: the mode tiles, then the options for the chosen mode
+const menuStep=s=>{$('start').dataset.step=s;$('start').querySelector('.card').scrollTop=0};
+$('mode').querySelectorAll('button').forEach(b=>b.onclick=()=>{setMode(b.dataset.m);menuStep('setup')});
+$('bBack').onclick=()=>{netClose();netStatus('');menuStep('home')};
+// opening poster: about 3 seconds from launch, a tap skips it
+{const sp=$('splash'),hide=()=>{if(!sp.isConnected||sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(()=>sp.remove(),600)};
+ if(location.search.includes('debug'))sp.remove();else{sp.onclick=hide;setTimeout(hide,Math.max(400,3000-performance.now()))}}
 $('tod').querySelectorAll('button').forEach(b=>b.onclick=()=>{GAME.tod=b.dataset.t;$('tod').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(!started){NIGHT=nightTarget();if(GAME.tod==='night')NIGHT=1}});
 $('regen').querySelectorAll('button').forEach(b=>b.onclick=()=>{GAME.regen=b.dataset.r==='1';$('regen').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 $('wx').querySelectorAll('button').forEach(b=>b.onclick=()=>{GAME.wx=b.dataset.w;$('wx').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
@@ -30,7 +36,7 @@ function closeSettings(){paused=false;$('settings').style.display='none'}
 // app hidden (home button, call, switching apps): pause and silence; Android back: settings / back / leave
 platform.on('pause',()=>{if(started&&!paused)openSettings();sfx.suspend()});
 platform.on('resume',()=>sfx.resume());
-platform.on('back',()=>{if(paused)closeSettings();else if(started)openSettings();else platform.exitApp()});
+platform.on('back',()=>{if(paused)closeSettings();else if(started)openSettings();else if($('start').dataset.step==='setup')$('bBack').click();else platform.exitApp()});
 $('bSet').onclick=openSettings;$('bSet2').onclick=openSettings;$('bResume').onclick=closeSettings;$('bMenu').onclick=toMenu;$('bMenu2').onclick=toMenu;$('bMenu3').onclick=toMenu;
 $('bStart').addEventListener('click',()=>{sfx.init();sfx.vol(SET.music,SET.fx);$('start').style.display='none';try{if(isTouch&&platform.canFullscreen)document.documentElement.requestFullscreen().then(applyOr).catch(()=>{})}catch(e){}resetGame()});
 $('bAgain').addEventListener('click',()=>{$('win').style.display='none';resetGame()});$('bAgain2').addEventListener('click',()=>{$('lose').style.display='none';resetGame()});

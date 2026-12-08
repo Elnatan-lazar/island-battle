@@ -275,7 +275,7 @@ const TEXT=[
 ["בונקר", "Bunker", "Бункер"],
 ["נורים", "Flares", "Ловушки"],
 ["אש", "Fire", "Огонь"],
-["גרסה 0.10 · נגד המחשב או אונליין", "Version 0.10 · vs the computer or online", "Версия 0.10 · против компьютера или онлайн"],
+["גרסה 0.11 · נגד המחשב או אונליין", "Version 0.11 · vs the computer or online", "Версия 0.11 · против компьютера или онлайн"],
 ["הדגל האדום מוחבא באחד המחסנים בבסיס האויב. פוצץ מחסנים עד שתמצא אותו, והבא אותו עם הג'יפ לבונקר הכחול. לכל כלי חיים אחד, ואם הג'יפ מושמד – המשחק נגמר. ארגזים על האי נותנים תיקון, תחמושת או מגן – ויש ארגז זהב אחד שמחזיר לחיים כלי שהושמד.", "The red flag is hidden in one of the depots at the enemy base. Blow up depots until you find it, and bring it to the blue bunker with the jeep. Each vehicle has one life, and if the jeep is destroyed – game over. Crates on the island give repair, ammo or a shield – and there's one gold crate that brings a destroyed vehicle back to life.", "Красный флаг спрятан на одном из складов вражеской базы. Взрывай склады, пока не найдёшь его, и доставь джипом в синий бункер. У каждой машины одна жизнь, и если джип уничтожен – игра окончена. Ящики на острове дают ремонт, боеприпасы или щит – а один золотой ящик возвращает к жизни уничтоженную машину."],
 ["מצב משחק", "Game mode", "Режим игры"],
 ["פשיטה", "Raid", "Рейд"],
@@ -415,6 +415,15 @@ const TEXT=[
 ["לרוחב", "Landscape", "Горизонтально"],
 ["לאורך", "Portrait", "Вертикально"],
 ["כיוון: אוטומטי", "Aim: auto", "Прицел: авто"],
+["מדריך צעד אחר צעד · מומלץ להתחלה", "Step-by-step guide · best to start with", "Пошаговый урок · лучше начать с него"],
+["גנוב את הדגל האדום מבסיס האויב", "Steal the red flag from the enemy base", "Укради красный флаг с вражеской базы"],
+["שני דגלים", "Two flags", "Два флага"],
+["מפות ענק · תקוף והגן על הדגל שלך", "Giant maps · attack and defend your flag", "Огромные карты · атакуй и защищай свой флаг"],
+["10 משימות ברצף", "10 missions in a row", "10 миссий подряд"],
+["קרב מול שחקן אמיתי", "Battle a real player", "Бой с настоящим игроком"],
+["איך משחקים?", "How to play?", "Как играть?"],
+["חזרה", "Back", "Назад"],
+["טנק · נגמ\"ש · ג'יפ · מסוק", "Tank · APC · Jeep · Helicopter", "Танк · БТР · Джип · Вертолёт"],
 ];
 const TRM=new Map(TEXT.map(([h,e,r])=>[h,LANG==='en'?e:r]));
 function TT(s,...a){const r=LANG==='he'?s:(TRM.get(s)??s);return a.length?r.replace(/\{(\d)\}/g,(_,i)=>a[i]):r}

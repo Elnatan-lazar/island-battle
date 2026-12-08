@@ -38,8 +38,8 @@ button:focus-visible{outline:3px solid #fff3a0;outline-offset:2px}
 #touch{display:none}
 .touch #touch{display:block}.touch #hint{display:none}
 /* the drive stick lives in the bottom-left corner only: touching there places it under the finger; the rest of the screen is for the camera */
-#jz{position:fixed;left:var(--sl);bottom:var(--sb);width:min(40vw,290px);height:min(52vh,230px);z-index:2;border-radius:0 26px 0 0;border:1.5px dashed rgba(255,255,255,0);transition:border-color .3s}
-body.touch #jz{border-color:rgba(255,255,255,.1)}body.touch #jz.hint{border-color:rgba(255,255,255,.25)}
+#jz{position:fixed;left:var(--sl);bottom:var(--sb);width:min(40vw,290px);height:min(52vh,230px);z-index:2;border-radius:0 26px 0 0;}
+
 #jbase{position:fixed;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);left:calc(28px + var(--sl));bottom:calc(28px + var(--sb));z-index:2;pointer-events:none}
 #jknob{position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.45);left:33px;top:33px}
 #abase{position:fixed;right:20px;bottom:20px;margin:0 var(--sr) var(--sb) 0;width:136px;height:136px;border-radius:50%;background:rgba(216,58,46,.28);border:2px solid rgba(255,255,255,.45);z-index:3;touch-action:none}
@@ -141,3 +141,66 @@ details summary{cursor:pointer;font-weight:600;margin-top:10px;min-height:28px}
 body.train #msg{top:auto;bottom:34%}
 @media(max-aspect-ratio:1/1){#tut{left:calc(8px + var(--sl));right:calc(8px + var(--sr));transform:none;width:auto;min-width:0;top:calc(196px + var(--st));margin-top:0;font-size:13px}}
 #tut.gar #tutB,#tut.gar #tutK{display:none}
+
+/* ===== start menu: mode tiles first, then the options of the chosen mode ===== */
+#start .menu{position:relative;padding-top:clamp(12px,3vw,20px);background:linear-gradient(180deg,#f2cb78 0,#ecbc62 220px)}
+#start[data-step=home] .mSetup,#start[data-step=setup] .mHome{display:none}
+.mtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.seg.mini button{min-height:32px;padding:4px 11px;font-size:13px;box-shadow:0 2px 0 #26301a}.seg.mini button.on{box-shadow:0 2px 0 #8e2119}
+.gear{width:42px;height:42px;border-radius:50%;background:#3d4a26;font-size:20px;box-shadow:0 3px 0 #26301a;display:flex;align-items:center;justify-content:center;padding:0}
+.mhead{display:flex;align-items:center;gap:clamp(10px,3vw,20px);margin:4px 0 14px}
+.mlogo{width:clamp(64px,14vw,104px);aspect-ratio:1;border-radius:22%;box-shadow:0 6px 0 #b8862f,0 10px 24px rgba(0,0,0,.25);flex:none}
+.mhead h1{text-shadow:0 3px 0 rgba(255,255,255,.35)}.mhead .sub{margin:2px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{position:relative;background:linear-gradient(160deg,#4e5f33,#3d4a26);color:#f4e2b0;border-radius:16px;padding:14px 12px 12px;text-align:start;display:flex;flex-direction:column;gap:3px;box-shadow:0 5px 0 #26301a;border:3px solid transparent;min-height:118px;transition:transform .12s}
+.tile:hover{transform:translateY(-2px)}.tile:active{transform:translateY(3px);box-shadow:0 2px 0 #26301a}
+.tile i{font-style:normal;font-size:34px;line-height:1.1}
+.tile b{font:21px 'Secular One',Rubik,sans-serif;color:#fff}
+.tile small{font-size:12.5px;line-height:1.3;font-weight:400;opacity:.92}
+.tile.on{border-color:transparent}
+.tile.t-train{background:linear-gradient(160deg,#d8513f,#b8352a);box-shadow:0 5px 0 #7e1f17}.tile.t-train small{opacity:1}
+.howto{margin-top:14px;background:rgba(255,250,235,.45);border-radius:12px;padding:2px 14px 8px}
+.howto summary{font:17px 'Secular One',Rubik,sans-serif;color:#3d4a26;padding:8px 0}
+.shead{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.shead b{font:clamp(26px,6vw,36px)/1.1 'Secular One',Rubik,sans-serif;color:#3d4a26}
+.back{background:#3d4a26;color:#f4e2b0;border-radius:20px;padding:6px 16px 6px 14px;min-height:38px;font-weight:600;box-shadow:0 3px 0 #26301a;flex:none}
+html[dir=rtl] .back:before{content:'→ '}html[dir=ltr] .back:before{content:'← '}
+#modeDesc{font-size:14px;margin:4px 0 6px;opacity:.9}
+.menu .maps{display:flex;overflow-x:auto;gap:8px;padding:2px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.menu .maps .mc{flex:0 0 clamp(120px,22vw,150px);scroll-snap-align:start}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px;margin-top:10px}
+.opt{background:rgba(255,250,235,.5);border-radius:12px;padding:6px 12px 10px}
+.opt h2{margin:4px 0 6px!important;font-size:16px!important}
+.opt .seg button{min-height:38px;padding:6px 12px;font-size:14px}
+.opt p{font-size:12.5px;margin:6px 0 0;opacity:.85}
+.gobar{position:sticky;bottom:calc(-1*clamp(16px,4vw,28px));margin:12px calc(-1*clamp(16px,4vw,28px)) calc(-1*clamp(16px,4vw,28px));padding:10px clamp(16px,4vw,28px) clamp(14px,3vw,22px);background:linear-gradient(180deg,rgba(236,188,98,0),#ecbc62 30%)}
+.gobar .go{margin:0}
+/* ===== opening poster ===== */
+#splash{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#123a7a;overflow:hidden;cursor:pointer;transition:opacity .55s}
+#splash.out{opacity:0;pointer-events:none}
+.spbg{position:absolute;inset:-40px;background:center/cover;filter:blur(26px) saturate(1.3) brightness(.75);transform:scale(1.1)}
+.spin{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px;animation:spIn .9s cubic-bezier(.2,.9,.3,1.2) both}
+.spin img{width:min(62vmin,420px);aspect-ratio:1;border-radius:18%;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 4px rgba(255,255,255,.25);animation:spZoom 3.2s ease-out both}
+.spin h1{margin:6px 0 0;font:clamp(36px,8vmin,64px)/1 'Secular One',Rubik,sans-serif;color:#fff;text-shadow:0 4px 0 #8e2119,0 8px 24px rgba(0,0,0,.5);letter-spacing:.5px}
+.spsub{color:#ffe7a8;font:600 clamp(14px,3vmin,18px) Rubik,sans-serif;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.spbar{width:min(50vmin,300px);height:6px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:6px}
+.spbar i{display:block;height:100%;background:#ecbc62;animation:spBar 3s linear both}
+@keyframes spIn{from{opacity:0;transform:translateY(24px) scale(.92)}}
+@keyframes spZoom{from{transform:scale(1.06)}to{transform:none}}
+@keyframes spBar{from{width:0}to{width:100%}}
+@media(max-height:480px){.spin{gap:6px;padding:10px}.spin img{width:52vh}}
+/* short screens (a phone held sideways): everything smaller, the five modes in one row */
+@media(max-height:500px){
+ #start .card{max-height:96vh;padding:10px 16px 14px}
+ .mtop{margin-bottom:2px}.seg.mini button{min-height:28px;padding:2px 9px;font-size:12px}.gear{width:34px;height:34px;font-size:16px}
+ .mhead{margin:0 0 8px;gap:10px}.mlogo{width:52px}.mhead h1{font-size:30px}.mhead .sub{font-size:13px}
+ .tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.tile{min-height:0;padding:8px 9px;border-radius:12px}.tile i{font-size:22px}.tile b{font-size:16px}.tile small{font-size:11px}
+ .howto{margin-top:8px}.howto summary{font-size:15px;padding:4px 0}
+ .shead b{font-size:24px}.back{min-height:32px;padding:3px 12px}#modeDesc{font-size:12.5px;margin:2px 0}
+ .menu h2{margin:4px 0!important;font-size:15px!important}
+ .menu .maps{padding-bottom:6px}.menu .maps .mc{flex-basis:92px;padding:4px;gap:2px}.menu .maps .mc img{height:62px;width:62px;align-self:center}.menu .maps .mc b{font-size:12.5px;line-height:1.15}.menu .maps .mc small{display:none}
+ .menu #mapsH,#modeDesc{display:none}
+ .opts{gap:7px;margin-top:6px}.opt{padding:4px 10px 7px}.opt .seg button{min-height:32px;padding:3px 10px;font-size:13px}.opt p{display:none}
+ .gobar{bottom:-14px;margin:8px -16px -14px;padding:8px 16px 10px}.go{min-height:44px;font-size:20px;padding:6px}
+}
+body.inmenu .hud,body.inmenu #touch{display:none!important}

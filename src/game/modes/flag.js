@@ -14,12 +14,14 @@ function updateFlag(dt){hintT-=dt;flagOps(dt);redFlag.userData.f.rotation.y=Math
  if(active()&&Math.hypot(player.x-LIFT.x,player.z-LIFT.z)<6){if(TUT.on){carrying=false;revealed=false;redFlag.visible=false;sfx.pick();tutEv('flag')}else if(objFlag())endGame(true,'flag');else if(hintT<=0){hintT=4;toast(TT('הדגל לא הוא המטרה במשימה הזו'))}}}}
 const fmtT=()=>{const s=Math.round((performance.now()-startTime)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const LOSE={jeep:[TT("הג'יפ הושמד"),TT("בלי ג'יפ אי אפשר להביא את הדגל. המשחק נגמר.")],flag:[TT('הדגל שלך נגנב'),TT('האויב הביא את הדגל הכחול לבסיס שלו.')],time:[TT('נגמר הזמן'),TT('המשימה לא הושלמה בזמן.')],gone:[TT('התנתקת מהקרב'),TT('היית מחוץ למשחק יותר מדי זמן – היריב ניצח.')],quit:[TT('פרשת מהקרב'),TT('היריב ניצח.')]};
+LOSE.conn=[TT('החיבור לשרת נותק'),TT('הקרב הסתיים כי החיבור לאינטרנט נקטע.')];
 LOSE.flag2=[TT('הדגל שלך נגנב'),TT('היריב הביא את הדגל הכחול לבונקר שלו.')];
 function endGame(won,why='jeep'){if(!started)return;carrying=false;started=false;if(!won){const l=LOSE[NET.on&&why==='flag'?'flag2':why]||LOSE.jeep;$('loseH').textContent=l[0];$('loseSub').textContent=l[1]}if(GAME.mission&&!won)$('loseSub').textContent+=' · '+GAME.mission.n;const st=MAPS[mapIdx].name+' · '+D.n+TT(' · זמן: {0} · מגדלים ומשגרים: {1}/{2} · חיילים: {3} · כלי אויב: {4}',fmtT(),kills,totalTargets,skills,vkills);
  if(won&&GAME.mission){const mi=MISSIONS.indexOf(GAME.mission);storyDone=Math.max(storyDone,mi+1);try{localStorage.setItem('ib-story',storyDone)}catch(e){}
   $('winH').textContent=TT('משימה הושלמה!');$('winSub').textContent=GAME.mission.n+(mi===MISSIONS.length-1?TT(' · סיימת את כל המסע! כל הכבוד, מפקד.'):'');$('bNext').style.display=mi<MISSIONS.length-1?'block':'none'}
  else if(won&&why==='train'){$('winH').textContent=TT('האימון הושלם!');$('winSub').textContent=TT('עכשיו אתה יודע להפעיל את כל הכלים ומכיר את האויבים. מומלץ להתחיל בפשיטה ברמה קלה, או במסע הסיפור.');$('bNext').style.display='none'}
  else if(won){$('winH').textContent=TT('ניצחון!');$('winSub').textContent=TT('הדגל האדום הגיע לבונקר הכחול.');$('bNext').style.display='none'}
+ recordGame(NET.on?'online':GAME.mission?'story':TUT.on||why==='train'?'train':isCTF()?'ctf':'raid',won,(performance.now()-startTime)/1000,{structs:kills,soldiers:skills,vehicles:vkills});
  if(NET.on)netEnd(won,why);
  if(won){$('winStats').textContent=st;$('win').style.display='flex';sfx.win()}else{$('loseStats').textContent=st;$('lose').style.display='flex'}}
 function resetGame(){tutStop();document.body.classList.remove('inmenu');GAME.mission=GAME.mode==='story'?MISSIONS[selMission]:null;if(GAME.mission){selMap=GAME.mission.map;D=DIFF[GAME.mission.d]}if(isTrain()){selMap=TRAIN_MAP;D=TRAIN_D}

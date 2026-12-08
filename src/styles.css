@@ -216,3 +216,5 @@ body.inmenu .hud,body.inmenu #touch{display:none!important}
 /* reload after a language change: a plain cover instead of the poster until the menu is ready */
 .quick #splash .spin,.quick #splash .spbg{display:none}
 #langFade{position:fixed;inset:0;z-index:60;background:#123a7a;opacity:0;pointer-events:none;transition:opacity .26s ease-in}#langFade.on{opacity:1}
+
+#statsBody{display:grid;gap:4px;font-size:13px}#statsBody .srow{display:flex;gap:8px;justify-content:space-between}#statsBody .srow b{font-weight:600}

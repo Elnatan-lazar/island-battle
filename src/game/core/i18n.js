@@ -442,7 +442,20 @@ const TEXT=[
 ["עדכן עכשיו","Update now","Обновить сейчас"],
 ["קליק ימני","Right click","Правый клик"],
 ["נשק שני: פגז בטנק (ואז הקליק השמאלי הוא המקלע), רקטות במסוק, רחפן בנגמ\"ש, רימון בג'יפ","Second weapon: shell in the tank (the left click is then the machine gun), rockets in the helicopter, drone in the APC, grenade in the jeep","Второе оружие: снаряд у танка (левый клик тогда – пулемёт), ракеты у вертолёта, дрон у БТР, граната у джипа"],
-["רחפן מתאבד ממריא ומלווה את הנגמ\"ש עד שימצא מטרה","Suicide drone up – it follows the APC until it finds a target","Дрон-камикадзе взлетел – он сопровождает БТР, пока не найдёт цель"]
+["רחפן מתאבד ממריא ומלווה את הנגמ\"ש עד שימצא מטרה","Suicide drone up – it follows the APC until it finds a target","Дрон-камикадзе взлетел – он сопровождает БТР, пока не найдёт цель"],
+["החיבור לשרת נותק","Connection to the server lost","Связь с сервером потеряна"],["הקרב הסתיים כי החיבור לאינטרנט נקטע.","The battle ended because the internet connection dropped.","Бой окончен: пропало подключение к интернету."],
+["ההתקדמות שלי", "My progress", "Мой прогресс"],
+["עוד לא שיחקת. הקרב הראשון שלך יופיע כאן.", "You haven't played yet. Your first battle will show up here.", "Вы ещё не играли. Здесь появится ваш первый бой."],
+["קרבות", "Battles", "Бои"],
+["{0} · ניצחונות {1} ({2}%)", "{0} · {1} won ({2}%)", "{0} · побед {1} ({2}%)"],
+["זמן משחק", "Time played", "Время в игре"],
+["השמדת", "Destroyed", "Уничтожено"],
+["{0} מבנים · {1} חיילים · {2} כלים", "{0} buildings · {1} soldiers · {2} vehicles", "{0} построек · {1} солдат · {2} машин"],
+["{0} קרבות · {1} ניצחונות", "{0} battles · {1} won", "{0} боёв · {1} побед"],
+[" · שיא {0}", " · best {0}", " · рекорд {0}"],
+["{0} שעות", "{0} hours", "{0} ч"],
+["{0} דקות", "{0} minutes", "{0} мин"],
+["{0} שניות", "{0} seconds", "{0} с"]
 ];
 const TRM=new Map(TEXT.map(([h,e,r])=>[h,LANG==='en'?e:r]));
 function TT(s,...a){const r=LANG==='he'?s:(TRM.get(s)??s);return a.length?r.replace(/\{(\d)\}/g,(_,i)=>a[i]):r}

@@ -2,6 +2,7 @@
  "core/save.js",
  "core/i18n.js",
  "core/utils.js",
+ "core/stats.js",
  "maps/data.js",
  "maps/generate.js",
  "render/renderer.js",

@@ -10,6 +10,7 @@
 //   &v=<n> on any of these: the game's network protocol version (NET_PROTO in src/game/net/online.js).
 //   Players are matched only with the same version; below PROTO_MIN the server asks for an update.
 // Messages the server sends:  {t:'wait', code}  {t:'start', side:'A'|'B', r}  {t:'left'}  {t:'err', m}
+// {"t":"ping"} (exactly that text) is answered with {"t":"pong"} and never relayed.
 // Everything else a player sends is relayed as-is to the other player.
 import { DurableObject } from 'cloudflare:workers';
 
@@ -86,6 +87,9 @@ export class Lobby extends DurableObject {
 }
 
 export class Room extends DurableObject {
+  // a player's connection check: the platform answers this exact message itself, without waking the room
+  // (so it costs nothing). A client that hears no answer knows its own connection is down; see PING in online.js.
+  constructor(ctx, env) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"t":"ping"}', '{"t":"pong"}')); }
   async fetch(req) {
     const url = new URL(req.url), mode = url.searchParams.get('mode'), code = url.searchParams.get('code'), v = parseInt(url.searchParams.get('v'), 10) || 0;
     const socks = this.ctx.getWebSockets().filter((w) => this.ctx.getTags(w)[0] !== 'x'), started = await this.ctx.storage.get('started');
@@ -161,6 +165,7 @@ export class Room extends DurableObject {
   async webSocketError(ws) { await this.gone(ws); }
   async gone(ws) {
     this.rate?.delete(ws);
+    try { ws.close(1000, 'bye'); } catch { /* already closed */ } // completes the close, so the player's game hears it at once
     if (this.ctx.getTags(ws)[0] === 'x') return;
     const rest = this.others(ws);
     for (const o of rest) { try { o.send(JSON.stringify({ t: 'left' })); o.close(1000, 'left'); } catch { /* gone */ } }

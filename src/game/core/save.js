@@ -3,6 +3,7 @@
 //   ib-settings settings object, read through loadSettings() so that bad values fall back to defaults
 //   ib-story    number of story missions completed
 //   ib-lang     'he' | 'en' | 'ru'
+//   ib-stats    the player's progress: battles, wins, time, kills, best times (core/stats.js)
 // To change the format: raise SAVE_V and add a step to SAVE_STEPS that turns version n-1 into n.
 // Old saves are upgraded once at start; nothing is deleted. A value that cannot be read is copied
 // to ib-bad-<key> before the default replaces it, so it can still be recovered by hand.

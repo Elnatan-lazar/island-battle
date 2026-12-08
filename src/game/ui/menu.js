@@ -22,7 +22,7 @@ $('regen').querySelectorAll('button').forEach(b=>b.onclick=()=>{GAME.regen=b.dat
 $('wx').querySelectorAll('button').forEach(b=>b.onclick=()=>{GAME.wx=b.dataset.w;$('wx').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 $('bNext').onclick=()=>{$('win').style.display='none';selMission=Math.min(selMission+1,MISSIONS.length-1);resetGame()};
 // after the whole game has loaded; a language reload comes back to the same mode's setup screen
-$('appVer').textContent=__APP_VERSION__;
+$('appVer').textContent=__APP_VERSION__;renderStats();
 setTimeout(()=>{setMode(QUICK_MODE||'raid');if(QUICK_MODE)menuStep('setup')});
 $('diff').querySelectorAll('button').forEach(b=>b.onclick=()=>{D=DIFF[+b.dataset.d];$('diff').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 let SET={music:70,fx:80,q:platform.qualityTier(),qAuto:true,aim:'manual',or:'auto'};SET=loadSettings(SET);

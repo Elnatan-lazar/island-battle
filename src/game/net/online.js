@@ -7,6 +7,9 @@
 const NET_PROTO=1;
 const NET={on:false,ws:null,mode:'',code:'',over:false,rx:false,last:0,sendT:0,hidAt:0,rs:null,g:null,gty:'',gst:'',
  gp:new V3(),gh:0,carry:null,sdT:[],shotN:0,shotT:0,dmgN:0,cfgSeen:false,tg:{type:'ghost',x:0,z:0,hd:0,r:1.5,h:2,alive:false,pos:new V3(),life:0}};
+// connection check during a battle: a ping every PING.every seconds, answered by the server itself.
+// When the opponent goes quiet, the answers tell whose connection failed: no answer = mine (a loss here).
+const PING={every:2,dead:8000};
 const NET_D={n:TT('אונליין'),dmg:1,rate:1,acc:1,sold:0,ev:[],fl:[]},NET_K=.7;
 const netSend=o=>{if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(o))};
 const r2=v=>Math.round(v*100)/100;
@@ -39,14 +42,17 @@ function netConnect(mode,code){
  try{ws=new WebSocket(platform.mpUrl.replace(/\/$/,'')+'/play?mode='+mode+(code?'&code='+code:'')+'&v='+NET_PROTO+'&app='+__APP_VERSION__)}catch(e){netStatus(TT('אין חיבור לשרת. נסה שוב.'));return}
  NET.ws=ws;netStatus(mode==='random'?TT('מתחבר…'):mode==='create'?TT('יוצר משחק…'):TT('מצטרף למשחק ')+code+'…');
  ws.onmessage=e=>{if(NET.ws!==ws)return;let m;try{m=JSON.parse(e.data)}catch(er){return}if(!m||typeof m!=='object'||typeof m.t!=='string')return;try{netMsg(m)}catch(er){console.warn('net message',er)}};
- ws.onclose=()=>{if(NET.ws!==ws)return;NET.ws=null;if(NET.on&&started&&!NET.over){NET.rx=true;endGame(true,'gone');NET.rx=false}else if(!NET.on)netStatus(TT('החיבור לשרת נסגר. נסה שוב.'))};
+ // a socket that closes during a battle without the server's 'left' first is this player's own connection going down
+ // (when the opponent leaves, the server sends 'left' before closing): it ends the battle as a loss here, the opponent wins
+ ws.onclose=()=>{if(NET.ws!==ws)return;NET.ws=null;if(NET.on&&started&&!NET.over){NET.rx=true;endGame(false,'conn');NET.rx=false}else if(!NET.on)netStatus(TT('החיבור לשרת נסגר. נסה שוב.'))};
  ws.onerror=()=>{if(NET.ws===ws&&!NET.on)netStatus(TT('אין חיבור לשרת. בדוק את האינטרנט ונסה שוב.'))}}
 const NET_ERR={old:platform.native?TT('כדי לשחק אונליין צריך את הגרסה האחרונה של המשחק. לחץ "עדכן עכשיו", הורד והתקן את הגרסה החדשה – ההתקדמות נשמרת. משחק נגד המחשב פתוח גם בלי עדכון.'):TT('כדי לשחק אונליין צריך את הגרסה האחרונה של המשחק. לחץ "עדכן עכשיו" – ההגדרות וההתקדמות נשמרות. משחק נגד המחשב פתוח גם בלי עדכון.'),version:TT('לחבר יש גרסה אחרת של המשחק. עדכנו שניכם לגרסה האחרונה ונסו שוב.'),nogame:TT('אין משחק פתוח עם הקוד הזה. בקש מהחבר קוד חדש.'),full:TT('המשחק הזה כבר מלא.'),busy:TT('השרת עסוק, נסה שוב.'),timeout:TT('המשחק נסגר כי עבר יותר מדי זמן. פתח משחק חדש.')};
 function netMsg(m){const t=m.t;
  if(t==='wait'){NET.code=m.code;if(NET.mode==='create')netStatus(TT('שלח לחבר את הקוד או את הקישור. המשחק יתחיל כשיצטרף.'),m.code);else netStatus(TT('מחפש יריב… ממתין לשחקן נוסף'))}
  else if(t==='err'){netClose();netStatus(NET_ERR[m.m]||TT('שגיאה בחיבור'));if(m.m==='old'||m.m==='version')$('olUpd').style.display=''}
- else if(t==='start'){NET.on=true;NET.over=false;NET.rs=null;NET.carry=null;NET.sdT=[];NET.shotN=0;NET.dmgN=0;NET.cfgSeen=false;NET.last=performance.now();NET.gst='';selMap=10+(m.r%3);netStatus('');NET.regen=m.side==='A'&&GAME.regen;if(m.side==='A')netSend({t:'cfg',regen:NET.regen});
+ else if(t==='start'){NET.on=true;NET.over=false;NET.rs=null;NET.carry=null;NET.sdT=[];NET.shotN=0;NET.dmgN=0;NET.cfgSeen=false;NET.last=NET.pong=performance.now();NET.gst='';selMap=10+(m.r%3);netStatus('');NET.regen=m.side==='A'&&GAME.regen;if(m.side==='A')netSend({t:'cfg',regen:NET.regen});
   sfx.init();sfx.vol(SET.music,SET.fx);$('start').style.display='none';try{if(isTouch&&platform.canFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}resetGame();toast(TT('הקרב התחיל! הבא את הדגל האדום לבונקר שלך'))}
+ else if(t==='pong'){NET.pong=performance.now()}
  else if(!NET.on||NET.over)return;
  else if(t==='left'){if(started){NET.rx=true;endGame(true,'left');NET.rx=false}}
  else if(t==='end'){if(!started)return;const won=m.won===true,why=typeof m.why==='string'?m.why:'';
@@ -95,7 +101,8 @@ function netUpdate(dt){try{netUpdate0(dt)}catch(e){console.warn('online update',
 function netUpdate0(dt){const now=performance.now();NET.shotT=(NET.shotT||0)+dt;if(NET.shotT>=1){NET.shotT=0;NET.shotN=0;NET.dmgN=0}
  NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=1/15;
   netSend({t:'s',ty:player.type,x:r2(player.x),y:r2(player.y),z:r2(player.z),h:r2(player.h),ty2:r2(player.tYaw),st:player.state,hp:r2(player.hp),rs:r2(player.rs||0),f:r2(player.fold||0),c:carrying?1:0})}
- if(now-NET.last>12000&&!NET.over){endGame(true,'gone');return}
+ NET.pingT=(NET.pingT||0)-dt;if(NET.pingT<=0){NET.pingT=PING.every;if(NET.ws&&NET.ws.readyState===1)NET.ws.send('{"t":"ping"}')}
+ if(now-NET.last>12000&&!NET.over){if(now-NET.pong>PING.dead)endGame(false,'conn');else endGame(true,'gone');return}
  const m=NET.rs;if(!m)return;if(!NET.g||NET.gty!==m.ty)ghostBuild(m.ty);
  const g=NET.g.g,P=NET.g.P,show=m.st==='active'||m.st==='docking'||m.st==='sinking'||m.st==='rising',air=VEH[m.ty].air;
  if(m.st==='dead'&&NET.gst!=='dead'&&g.visible)explode(new V3(NET.gp.x,NET.gp.y+1,NET.gp.z),2.2);

@@ -23,9 +23,18 @@ const sfx=(()=>{let ac=null,master,mus,fx,nb,step=0,next=0,loop=0,mv=.28,fv=.7;
  // 5 night: an 80s synth arpeggio over four-on-the-floor drums in F minor
  const N_ROOT=[41,37,39,36],N_Q=[[0,3,7],[0,4,7],[0,4,7],[0,4,7]],N_ARP=[0,1,2,1,0,1,2,3];
  const N_LEAD=P([72,_,_,_,_,_,75,_,_,_,77,_,_,_,_,_],[77,_,_,_,_,_,80,_,_,_,79,_,77,_,_,_],[75,_,_,_,_,_,79,_,_,_,82,_,_,_,_,_],[79,_,_,_,_,_,76,_,_,_,74,_,72,_,_,_]);
+ // 6 operation: cinematic military in C minor, a marching snare with ghost notes, heavy drums, low string ostinato, horn call
+ const O_ROOT=[36,32,34,31],O_SN=[3,0,1,1,3,0,1,0,3,0,1,1,3,1,2,1];
+ const O_LEAD=P([60,_,_,_,_,_,63,_,67,_,_,_,_,_,_,_],[68,_,_,_,_,_,67,_,65,_,_,_,63,_,_,_],[65,_,_,_,_,_,67,_,70,_,_,_,_,_,68,_],[67,_,_,_,_,_,_,_,62,_,_,_,59,_,_,_]);
+ // 7 recon: a heartbeat, radar pings, a low string that swells bar by bar, a building snare roll and a bugle call in E minor
+ const R_ROOT=[40,40,41,39],R_LEAD=new Array(64).fill(_);[[0,64],[3,67],[6,71],[8,76],[20,71],[24,67],[28,64],[32,65],[35,69],[38,72],[40,77],[52,75],[56,71],[60,66]].forEach(([i,m])=>R_LEAD[i]=m);
  const TRACKS=[
   {bpm:150,n:4,p(t,s,b,bar,lp){const r=A_ROOT[bar];if(b%2===0)tone('triangle',mf(r+(b%4?12:0)),t,.2,.5,mo);tone('square',mf(A_CH[bar][b%3]+12),t,.07,.05,mo);
    const l=A_LEAD[s];if(l&&lp%2===1)tone('square',mf(l),t,.2,.12,mo);if(b===0||b===8||b===10)kick(t);if(b===4||b===12)snare(t);if(b%2)hat(t)}},
+  {bpm:100,n:3,g:.9,p(t,s,b,bar,lp){const r=O_ROOT[bar],st=60/100/4,v=O_SN[b];
+   tone('sawtooth',mf(r+(b%4===3?7:0)),t,.09,.13,mo);if(b===0){tone('sawtooth',mf(r+12),t,st*16,.03,mo);tone('triangle',mf(r-12),t,st*8,.25,mo)}
+   if(v)snare(t,v===3?.3:v===2?.18:.08,.07);if(b===0||b===6||(bar===3&&b===12))tone('sine',90,t,.6,.8,mo,32);
+   const l=O_LEAD[s];if(l&&lp%2===1){tone('square',mf(l),t,.55,.08,mo);tone('triangle',mf(l-12),t,.55,.12,mo)}}},
   {bpm:132,n:4,g:1.3,p(t,s,b,bar,lp){const r=S_ROOT[bar],w=S_WALK[b];if(w!==_)tone('triangle',mf(r+w),t,.16,.5,mo);
    if(b%4===2)for(const k of bar===3?[3,6,10]:[3,7,10])tone('square',mf(r+12+k),t,.08,.03,mo);
    const l=S_LEAD[s];if(l&&lp%2===1){tone('sawtooth',mf(l),t,.18,.07,mo);tone('sawtooth',mf(l)*1.006,t+.02,.14,.04,mo)}
@@ -36,6 +45,11 @@ const sfx=(()=>{let ac=null,master,mus,fx,nb,step=0,next=0,loop=0,mv=.28,fv=.7;
   {bpm:112,n:3,g:1.5,p(t,s,b,bar,lp){const r=M_ROOT[bar];if(b%8===0)tone('triangle',mf(r),t,.25,.5,mo);if(b%8===4)tone('triangle',mf(r+7),t,.2,.4,mo);
    if(M_SN[b]||(bar===3&&b>=12))snare(t,b%4===0?.3:.16,.07);if(b===0||b===8)kick(t,.55);
    const l=M_LEAD[s];if(l&&lp%2===1){tone('square',mf(l),t,.3,.1,mo);tone('square',mf(l-4),t,.3,.04,mo)}else if(l&&lp%2===0&&b%8===0)tone('square',mf(l-12),t,.25,.05,mo)}},
+  {bpm:88,n:3,g:1.4,p(t,s,b,bar,lp){const r=R_ROOT[bar],st=60/88/4;hat(t,b%4===0?.08:.03);
+   if(b===0||b===2)kick(t,b?.4:.65);if(b===8||b===10)kick(t,b===8?.5:.3);if(b===0)tone('sine',1250,t,.9,.06,mo,1180);
+   if(b%4===0){tone('triangle',mf(r),t,.3,.4,mo);tone('sawtooth',mf(r+12),t,st*4,.012+bar*.008,mo)}
+   if(bar===3&&b>=8)snare(t,.06+(b-8)*.03,.06);
+   const l=R_LEAD[s];if(l&&lp%2===1){tone('square',mf(l),t,.4,.07,mo);tone('triangle',mf(l),t,.5,.1,mo)}}},
   {bpm:116,n:4,g:1.15,p(t,s,b,bar,lp){const r=N_ROOT[bar],q=N_Q[bar],k=N_ARP[b%8];tone('sawtooth',mf(r+24+(k===3?12:q[k])),t,.09,.04,mo);
    if(b%2===0)tone('triangle',mf(r+(b%4===2?12:0)),t,.14,.45,mo);if(b%4===0)kick(t,.65);if(b===4||b===12)noise(t,.28,.28,mo,1400,'bandpass',500);if(b%4===2)hat(t,.1);
    const l=N_LEAD[s];if(l&&lp%2===1){tone('triangle',mf(l),t,.45,.16,mo);tone('sine',mf(l+12),t,.3,.03,mo)}}}];

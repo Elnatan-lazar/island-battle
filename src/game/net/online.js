@@ -79,7 +79,7 @@ function netRemoteShot(m){if(++NET.shotN>NET_MAX.shotsPerSec)return;
  if(!r||Math.hypot(-p[0]+r.x,-p[2]+r.z)>NET_MAX.shotFrom)return;
  const o={pos:new V3(-p[0],p[1],-p[2]),vel:new V3(-v[0],v[1],-v[2]),grav:num(m.gr,-60,60)||0,arc:!!m.arc,life:num(m.l,.05,12)||2,
   dmg:netDmg(num(m.d,0,NET_DMG[m.dr?'drone':g]||0)||0)*NET_K,splash:num(m.sp,0,6)||0,size:num(m.sz,0,2.5)||0,from:'r'};
- if(m.dr){o.mesh=droneMesh();o.drone=true}else{o.geo=g;o.mat=g==='tracer'?PJM.etr:PJM[g]||PJM.rocket}
+ if(m.dr){o.mesh=droneMesh();o.drone=true;o.seek=true;o.climb=.6;o.retry=0;o.turn=2.4;o.speed=16}else{o.geo=g;o.mat=g==='tracer'?PJM.etr:PJM[g]||PJM.rocket}
  if(m.k==='can')o.kind='can';if(m.h){o.homing=true;o.tgt='player';o.turn=num(m.tu,0,6)||3;o.speed=num(m.spd,1,40)||20}shoot(o);
  const d=Math.hypot(o.pos.x-player.x,o.pos.z-player.z);if(g==='tracer')sfx.emg(d);else if(g==='shell')sfx.ecannon(d);else if(g==='rocket'||g==='missile')sfx.launch(d)}
 // a projectile that reaches the opponent's vehicle

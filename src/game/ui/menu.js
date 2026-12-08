@@ -8,14 +8,20 @@ let selMap=0,paused=false;
 const menuStep=s=>{$('start').dataset.step=s;$('start').querySelector('.card').scrollTop=0};
 $('mode').querySelectorAll('button').forEach(b=>b.onclick=()=>{setMode(b.dataset.m);menuStep('setup')});
 $('bBack').onclick=()=>{netClose();netStatus('');menuStep('home')};
+let QUICK_MODE=null;
 // opening poster: about 3 seconds from launch, a tap skips it
 {const sp=$('splash'),hide=()=>{if(!sp.isConnected||sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(()=>sp.remove(),600)};
- if(location.search.includes('debug'))sp.remove();else{sp.onclick=hide;setTimeout(hide,Math.max(400,3000-performance.now()))}}
+ let quick=null;try{quick=JSON.parse(sessionStorage.getItem('ib-quick'));sessionStorage.removeItem('ib-quick')}catch(e){}
+ document.documentElement.classList.remove('quick');
+ if(quick&&quick.step==='setup'&&$('mode').querySelector(`[data-m="${String(quick.mode).replace(/\W/g,'')}"]`))QUICK_MODE=quick.mode
+ if(quick||location.search.includes('debug'))sp.remove();
+ else{sp.onclick=hide;setTimeout(hide,Math.max(400,3000-performance.now()))}}
 $('tod').querySelectorAll('button').forEach(b=>b.onclick=()=>{GAME.tod=b.dataset.t;$('tod').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(!started){NIGHT=nightTarget();if(GAME.tod==='night')NIGHT=1}});
 $('regen').querySelectorAll('button').forEach(b=>b.onclick=()=>{GAME.regen=b.dataset.r==='1';$('regen').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 $('wx').querySelectorAll('button').forEach(b=>b.onclick=()=>{GAME.wx=b.dataset.w;$('wx').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 $('bNext').onclick=()=>{$('win').style.display='none';selMission=Math.min(selMission+1,MISSIONS.length-1);resetGame()};
-setTimeout(()=>setMode('raid'));
+// after the whole game has loaded; a language reload comes back to the same mode's setup screen
+setTimeout(()=>{setMode(QUICK_MODE||'raid');if(QUICK_MODE)menuStep('setup')});
 $('diff').querySelectorAll('button').forEach(b=>b.onclick=()=>{D=DIFF[+b.dataset.d];$('diff').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 let SET={music:70,fx:80,q:platform.qualityTier(),qAuto:true,aim:'manual',or:'auto'};try{Object.assign(SET,JSON.parse(localStorage.getItem('ib-settings')||'{}'))}catch(e){}
 const saveSet=()=>{try{localStorage.setItem('ib-settings',JSON.stringify(SET))}catch(e){}};

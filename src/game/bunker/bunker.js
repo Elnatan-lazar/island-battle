@@ -99,9 +99,7 @@ function updateGarage(dt){updateCrew(dt);updateForks(dt);const asp=innerWidth/in
  if(port){const dp=Math.max(19.5/tn,15/(tn*asp))*.98,dir=new V3(.5,.86,0).normalize().multiplyScalar(dp*(1-zoom*.22));c.position.set(dir.x+1.5,dir.y,Math.sin(time*.15)*1.2);c.aspect=asp;c.lookAt(1.5,zoom*3,0)}
  else{const dir=new V3(0,.84,.54).normalize().multiplyScalar(d*(1-zoom*.22));c.position.set(dir.x+Math.sin(time*.15)*1.5,dir.y,dir.z+1);c.aspect=asp;c.lookAt(0,zoom*3,1)}c.updateProjectionMatrix();
  if(player.state==='garage'){const v=new V3(),sc=(x,z)=>{v.set(x,0,z).project(c);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]};
-  for(const t of ORDER){const b=GR.bays[t];if(!b||!b.el)continue;const[cx,cy0]=sc(b.x,b.z),up=cy0<innerHeight/2;let best=null,bs=-1e9;
-   for(const[ox,oz]of[[0,4.5],[0,-4.5],[4.5,0],[-4.5,0]]){const[px,py]=sc(b.x+ox,b.z+oz),sco=(up?cy0-py:py-cy0)-Math.abs(px-cx)*.8;if(sco>bs){bs=sco;best=[px,py]}}
-   const h=b.el.offsetHeight||50;b.el.style.left=clamp(best[0],60,innerWidth-60)+'px';b.el.style.top=clamp(up?best[1]-h:best[1],48,innerHeight-h-6)+'px'}}}
+  gPlaceLabels(sc)}}
 function openGarage(back){player.state='garage';if(player.g){world.remove(player.g);player.g=null}player.x=LIFT.x;player.z=LIFT.z;player.y=G;player.shield=0;player.deploy=null;buildCockpit();
  $('garage').style.display='block';$('gLabels').style.display='block';
  if(back&&fleet[back].alive){player.type=back;player.state='gin';GR.anim={type:back,t:0};$('gLabels').style.display='none'}
@@ -128,4 +126,22 @@ function updateLift(dt){const L=player.lift;player.t+=dt;const S=VEH[player.type
   if(k>=1){L.pad.position.y=G;const wasHurt=player.hp<S.hp;fleet[player.type].note=wasHurt?TT('תוקן וחומש'):TT('חומש');if(wasHurt)toast(S.name+TT(' תוקן'));if(carrying){carrying=false}openGarage(player.type)}}
  else if(player.state==='rising'){const k=Math.min(1,player.t/1.6);L.pad.position.y=G-5+k*5;player.y=L.pad.position.y+off;if(k>=1){L.pad.position.y=G;player.state='active';player.y=G+off}}
  placePlayer(0,dt)}
-
+// Vehicle labels in the bunker: each goes next to its own pad (above, beside or below it), in the first
+// spot that covers no pad, no other label and no panel on the screen (title, hint, tutorial, map, buttons).
+function gPlaceLabels(sc){const W=innerWidth,H=innerHeight,pads={},obst=[],placed=[];
+ for(const id of['gTitle','gInfo','tut','mini','topbtns','vpanel']){const e=$(id),r=e&&e.getBoundingClientRect();if(r&&r.width&&r.height)obst.push([r.left,r.top,r.right,r.bottom])}
+ for(const t of ORDER){const b=GR.bays[t];if(!b)continue;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const[dx,dz]of[[-4,-4],[4,-4],[-4,4],[4,4]]){const[px,py]=sc(b.x+dx,b.z+dz);x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
+  pads[t]=[x0,y0,x1,y1]}
+ const over=(a,c)=>Math.max(0,Math.min(a[2],c[2])-Math.max(a[0],c[0]))*Math.max(0,Math.min(a[3],c[3])-Math.max(a[1],c[1]));
+ for(const t of ORDER){const b=GR.bays[t];if(!b||!b.el)continue;const el=b.el,w=el.offsetWidth||90,h=el.offsetHeight||50,P=pads[t],g=6;
+  const cx=(P[0]+P[2])/2,cy=(P[1]+P[3])/2,up=cy<H/2,left=cx<W/2;
+  const above=[cx-w/2,P[1]-h-g],below=[cx-w/2,P[3]+g],side=left?[P[0]-w-g,cy-h/2]:[P[2]+g,cy-h/2],inner=left?[P[2]+g,cy-h/2]:[P[0]-w-g,cy-h/2];
+  let best=null,bs=1e18;
+  for(const[x,y]of up?[above,side,below,inner]:[below,side,above,inner]){
+   const r=[x,y,x+w,y+h],out=Math.max(0,-x)+Math.max(0,x+w-W)+Math.max(0,-y)+Math.max(0,y+h-H);
+   let cost=out*w*4;for(const k in pads)cost+=over(r,pads[k])*(k===t?3:2);for(const o of obst)cost+=over(r,o)*2;for(const o of placed)cost+=over(r,o)*3;
+   if(cost<bs-1){bs=cost;best=r}if(cost===0)break}
+  const x=clamp(best[0],4,W-w-4),y=clamp(best[1],4,H-h-4);placed.push([x,y,x+w,y+h]);
+  // .gb is centred on its left value by its own transform
+  el.style.left=(x+w/2)+'px';el.style.top=y+'px'}}

@@ -33,12 +33,16 @@ function projBoom(p){explode(p.pos,p.size||.5);
  for(const e of evs)if(e.alive&&e!==p.hit&&Math.hypot(e.x-p.pos.x,e.z-p.pos.z)<e.r+p.splash&&Math.abs(e.y+1-p.pos.y)<p.splash+1.5)hurtEV(e,p.dmg*.5);
  for(const b of boats)if(b.alive&&b!==p.hit&&Math.hypot(b.x-p.pos.x,b.z-p.pos.z)<1.4+p.splash)hurtBoat(b,p.dmg*.5);
  for(const s of soldiers)if(s.alive&&Math.hypot(s.x-p.pos.x,s.z-p.pos.z)<p.splash+.5)hitSoldier(s,p.dmg*.6)}
-function tgtPos(t){if(t==='player')return active()&&!playerHidden()?new V3(player.x,player.y+1,player.z):null;if(!t)return null;if(t.pos)return t.life>0?t.pos:null;return t.alive?new V3(t.x,G+t.h*.5,t.z):null}
+function tgtPos(t){if(t==='player')return active()&&!playerHidden()?new V3(player.x,player.y+1,player.z):null;if(!t)return null;if(t.pos)return t.life>0?t.pos:null;if(!t.alive)return null;
+ // soldiers keep their heading in h, so they get a fixed body height
+ return new V3(t.x,G+(t.walk!==undefined?.9:t.h*.5),t.z)}
 function updateProjs(dt){MARK_M.opacity=.35+.3*Math.sin(time*12);
  for(let n=projs.length-1;n>=0;n--){const p=projs[n];p.life-=dt;
-  if(p.homing){const tp=tgtPos(p.tgt);if(tp){const cur=p.vel.clone().normalize(),des=tp.clone().sub(p.pos).normalize();cur.lerp(des,Math.min(1,p.turn*dt)).normalize();p.vel.copy(cur.multiplyScalar(p.speed))}else if(p.tgt==='player')p.tgt=null;
+  // a seeking drone: climbs first, then looks for a target (again whenever its target is gone)
+  if(p.seek){if(p.climb>0){p.climb-=dt;p.vel.set(0,9,0)}else if(!tgtPos(p.tgt)){p.homing=false;p.retry-=dt;if(p.retry<=0){p.retry=.25;p.tgt=droneTarget(p.from,p.pos);p.homing=!!p.tgt}}}
+  if(p.homing){const tp=tgtPos(p.tgt);if(tp){const cur=p.vel.clone().normalize(),dv=tp.clone().sub(p.pos),dd=dv.length(),des=dv.normalize();cur.lerp(des,Math.min(1,p.turn*(p.seek&&dd<14?4:1)*dt)).normalize();p.vel.copy(cur.multiplyScalar(p.speed))}else if(p.tgt==='player')p.tgt=null;
    if(!p.drone){p.trail-=dt;if(p.trail<=0){p.trail=.035;emit(PM.lsmoke,p.pos,new V3(0,.4,0),1.1,.35,0,.9)}}}
-  if(p.drone){if(!p.homing)p.vel.y+=((G+4-p.pos.y)*1.5-p.vel.y)*Math.min(1,dt*2);p.m.userData.r.forEach((r,i)=>r.rotation.y+=dt*(i%2?40:-40))}
+  if(p.drone){if(!p.homing){p.vel.y+=(((p.seek?G+7:G+4)-p.pos.y)*1.5-p.vel.y)*Math.min(1,dt*2);if(p.seek&&p.climb<=0){const k=1-Math.min(1,dt*2);p.vel.x*=k;p.vel.z*=k}}p.m.userData.r.forEach((r,i)=>r.rotation.y+=dt*(i%2?40:-40))}
   else if(p.geo==='shell'){p.trail-=dt;if(p.trail<=0){p.trail=.03;emit(PM.fire,p.pos,new V3(0,.2,0),.14,.16,0,.5)}}
   else if(p.geo==='rocket'){p.trail-=dt;if(p.trail<=0){p.trail=.04;emit(PM.lsmoke,p.pos,new V3(0,.3,0),.6,.25,0,.8)}}
   if(p.grav)p.vel.y-=p.grav*dt;

@@ -69,7 +69,7 @@ function tutStart(){TUT.on=true;TUT.i=-1;TUT.ev.clear();for(const s of structs)i
  flagHut=huts[0]||null;document.body.classList.add('train');$('tut').style.display='block';tutGo(0)}
 function tutStop(){TUT.on=false;for(const id of['tut','tutArr','tutHand'])$(id).style.display='none';tutMk.visible=false;tutHL(null);document.body.classList.remove('train')}
 function tutGo(i){const prev=STEPS[TUT.i];if(prev&&prev.leave)prev.leave();while(STEPS[i]&&STEPS[i].skip&&STEPS[i].skip())i++;
- TUT.i=i;TUT.t=0;TUT.pt=0;const st=STEPS[i];
+ TUT.i=i;TUT.t=0;TUT.pt=0;const st=STEPS[i];$('tut').classList.remove('min');$('tutMin').textContent='▾';
  if(!st){tutStop();endGame(true,'train');return}if(st.enter)st.enter();
  $('tutN').textContent=TT('שלב {0}/{1}',i+1,STEPS.length);$('tutT').textContent=st.h;$('tutB').textContent=st.b();$('tutX').textContent='';
  const k=$('tutK');k.innerHTML='';if(!isTouch&&st.keys)for(const c of st.keys){const e=document.createElement('kbd');e.textContent=c;k.append(e)}k.style.display=k.childElementCount?'':'none';
@@ -100,3 +100,5 @@ function updateTutorial(dt){if(!TUT.on||!started)return;const st=STEPS[TUT.i];if
 $('tutSkip').textContent=TT('דלג ›');$('tutQuit').textContent=TT('יציאה');
 $('tutSkip').onclick=()=>{if(TUT.on&&started)tutGo(TUT.i+1)};
 $('tutQuit').onclick=()=>{if(started)toMenu()};
+// fold or open the panel (only the title line stays)
+$('tutMin').onclick=e=>{e.stopPropagation();const m=$('tut').classList.toggle('min');$('tutMin').textContent=m?'▸':'▾'};

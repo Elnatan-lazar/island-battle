@@ -20,7 +20,7 @@ function playerFire(){const t=player.type,S=VEH[t],fp=camMode===2;revealT=1.2;pl
   const sd=nearSoldier(16,.12,yaw);if(sd)d.y=(G+.9-o.y)/Math.max(1,Math.hypot(sd.x-o.x,sd.z-o.z));else aimUp(d,o,yaw,24);
   shoot({geo:'tracer',mat:PJM.ptr,pos:o,vel:d.normalize().multiplyScalar(48),life:.45,dmg:t==='apc'?7:5,from:'p'});emit(PM.spark,o,rv(1),.06,.3);sfx.mg()}}
 function heliRockets(){if(!active()||player.type!=='heli'||player.rcool>0||player.rs<.9)return;revealT=1.5;player.rcool=1.5;const h=player.h,f=new V3(Math.sin(h),0,Math.cos(h)),side=new V3(Math.cos(h),0,-Math.sin(h));
- for(const s of[-1,1]){const o=new V3(player.x,player.y+.5,player.z).addScaledVector(side,1.25*s).addScaledVector(f,.6);shoot({geo:'rocket',mat:PJM.rocket,pos:o,vel:f.clone().multiplyScalar(28).add(new V3(0,-1,0)),grav:8,arc:true,life:5,dmg:34,splash:2.4,size:1,from:'p'})}
+ for(const s of[-1,1]){const o=new V3(player.x,player.y+.5,player.z).addScaledVector(side,1.25*s).addScaledVector(f,.6);shoot({geo:'rocket',mat:PJM.rocket,pos:o,vel:f.clone().multiplyScalar(20).add(new V3(0,-5,0)),grav:8,arc:true,life:5,dmg:34,splash:2.4,size:1,from:'p'})}
  sfx.rocket();tutEv('rockets');player.flashT=.06;player.flashK='main'}
 // manual aiming: aim stick (touch), mouse on the ground (desktop), camera (first person) or auto lock (setting)
 const aim={id:null,x:0,y:0,m:0},mouse={x:0,y:0,has:false},aimRay=new THREE.Raycaster(),gPlane=new THREE.Plane(new V3(0,1,0),-G);
@@ -36,9 +36,10 @@ function special(){if(!active()||player.scool>0)return;const t=player.type,S=VEH
  const fx=Math.sin(player.h),fz=Math.cos(player.h);
  if(t==='tank'){for(const a of[-.5,-.17,.17,.5]){const y=player.tYaw+a,sp=4.6+rnd()*.8,d=new V3(Math.sin(y)*sp,6,Math.cos(y)*sp);shoot({geo:'can',mat:PJM.can,kind:'can',pos:new V3(player.x+Math.sin(player.tYaw)*.6,player.y+1.8,player.z+Math.cos(player.tYaw)*.6),vel:d,grav:16,life:9,from:'p'})}
   player.scool=1.5;sfx.pop();tutEv('spec_tank');toast(TT('מסך עשן! האויב לא רואה אותך בתוך העשן'))}
- else if(t==='apc'){const tg=findTarget(50,1.4,player.tYaw),y=player.tYaw,o=new V3(player.x,G+2.4,player.z);
-  shoot({mesh:droneMesh(),pos:o,vel:new V3(Math.sin(y)*(tg?4:14),tg?6:2,Math.cos(y)*(tg?4:14)),life:tg?9:6,dmg:65,splash:1.6,size:1.2,homing:!!tg,tgt:tg,turn:2.4,speed:16,drone:true,from:'p'});
-  player.scool=1.2;sfx.drone();tutEv('spec_apc');toast(tg?TT('רחפן מתאבד ננעל על מטרה'):TT('רחפן מתאבד שוגר קדימה'))}
+ else if(t==='apc'){const o=new V3(player.x,G+2.4,player.z);
+  // the drone climbs straight up first, then picks its own target (droneTarget), whichever way the APC faces
+  shoot({mesh:droneMesh(),pos:o,vel:new V3(0,9,0),life:9,dmg:65,splash:2.4,size:1.2,homing:false,tgt:null,seek:true,climb:.6,retry:0,turn:2.4,speed:16,drone:true,from:'p'});
+  player.scool=1.2;sfx.drone();tutEv('spec_apc');toast(droneTarget('p',o)?TT('רחפן מתאבד ננעל על מטרה'):TT('רחפן מתאבד ממריא ומחפש מטרה'))}
  else if(t==='jeep'){const sp=11+Math.max(0,player.v)*.5;shoot({geo:'gren',mat:PJM.gren,pos:new V3(player.x,G+1.6,player.z),vel:new V3(fx*sp,6.5,fz*sp),grav:16,life:9,dmg:55,splash:3,size:1.2,from:'p'});player.scool=.7;sfx.pop()}
  else{const tg=findTarget(42,.8,player.h);if(!tg){toast(TT('אין מטרה בטווח לטיל המונחה'));return}const o=new V3(player.x,player.y+.3,player.z);
   shoot({geo:'missile',mat:PJM.rocket,pos:o,vel:new V3(fx*12,-2,fz*12),life:5,dmg:170,splash:2.5,size:1.6,homing:true,tgt:tg,turn:4,speed:24,from:'p'});player.scool=1;sfx.launch(0);tutEv('spec_heli');toast(TT('טיל מונחה ננעל על המטרה'))}
@@ -74,4 +75,15 @@ function throwTrack(){player.crip=true;player.rhp=60;const tr=player.P.trk&&play
  toast(TT('הזחל נקרע! הטנק פגוע קשה – חזור לבונקר לתיקון'));sfx.alarm()}
 function killPlayer(){const S=VEH[player.type];player.state='dead';player.deploy=null;ropes.forEach(r=>r.visible=false);player.t=0;fleet[player.type].alive=false;if(player.g)player.g.visible=false;player.shield=0;buildCockpit();
  explode(new V3(player.x,player.y+1,player.z),2.2);if(TUT.on){fleet[player.type].alive=true;toast(S.name+TT(' הושמד! באימון מקבלים אותו בחזרה בבונקר'))}else toast(S.name+TT(' הושמד!')+(player.type==='jeep'?'':TT(' הכלי אבד לתמיד')));carrying=false}
-
+// The APC drone's choice of target: the most dangerous thing in reach (DRONE_R from the drone), nearest first
+// within each class. 1 enemy vehicles and gunboats · 2 gun towers, mortars, practice targets · 3 missile
+// launchers · 4 soldiers · 5 power stations. A drone fired by the online opponent ('r') goes for this player.
+const DRONE_R=45;
+function droneTarget(from,pos){
+ if(from==='r')return active()&&!playerHidden()&&Math.hypot(player.x-pos.x,player.z-pos.z)<DRONE_R?'player':null;
+ let best=null,bc=9,bd=1e9;
+ const take=(t,c)=>{const d=Math.hypot(t.x-pos.x,t.z-pos.z);if(d<=DRONE_R&&(c<bc||(c===bc&&d<bd))){best=t;bc=c;bd=d}};
+ for(const e of evs)if(e.alive)take(e,1);for(const b of boats)if(b.alive)take(b,1);if(NET.on&&NET.tg.alive)take(NET.tg,1);
+ for(const s of structs){if(!s.alive||s.team!=='red')continue;const c=s.type==='tower'||s.type==='mortar'||s.type==='target'?2:s.type==='sam'?3:s.type==='power'?5:0;if(c)take(s,c)}
+ for(const s of soldiers)if(s.alive)take(s,4);
+ return best}

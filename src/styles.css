@@ -87,7 +87,7 @@ details summary{cursor:pointer;font-weight:600;margin-top:10px;min-height:28px}
 .linkb{background:none;color:#3d4a26;text-decoration:underline;padding:8px 0;min-height:36px}
 #garage{position:fixed;inset:var(--st) var(--sr) var(--sb) var(--sl);z-index:4;display:none;pointer-events:none}
 #gTitle{position:absolute;top:14px;left:50%;transform:translateX(-50%);font:clamp(22px,4vw,34px) 'Secular One',Rubik,sans-serif;color:#ecbc62;text-shadow:0 3px 0 #000;white-space:nowrap}
-#gInfo{position:absolute;top:clamp(56px,9vw,70px);left:50%;transform:translateX(-50%);font:600 15px Rubik,sans-serif;background:rgba(20,24,16,.8);padding:8px 16px;border-radius:14px;max-width:92vw;text-align:center}
+#gInfo{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font:600 15px Rubik,sans-serif;background:rgba(20,24,16,.8);padding:8px 16px;border-radius:14px;max-width:92vw;text-align:center}
 .gb{position:absolute;transform:translate(-50%,0);pointer-events:auto;background:rgba(30,38,22,.88);border:2px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 10px;text-align:center;min-width:76px;display:flex;flex-direction:column;align-items:center;gap:1px}
 .gb b{font:18px 'Secular One',Rubik,sans-serif}.gb small{font-size:11px;color:#a8e07a}.gb kbd{font:11px Rubik;opacity:.65}
 .gb.dead{background:rgba(120,30,20,.85)}.gb.rev{background:rgba(150,110,10,.92);border-color:#ffd34a;animation:pulse 1s infinite alternate}@keyframes pulse{to{box-shadow:0 0 14px #ffd34a}}#garage.port #gTitle{top:auto;bottom:16px}#garage.port #gInfo{top:auto;bottom:62px}.gb.dead small{color:#ffb0a0}.gb:hover,.gb.hov{border-color:#ecbc62}
@@ -139,7 +139,10 @@ details summary{cursor:pointer;font-weight:600;margin-top:10px;min-height:28px}
 #tutArr span{display:block;animation:tutArr .8s ease-in-out infinite}@keyframes tutArr{50%{transform:translateX(-10px)}}
 @media(max-width:900px){#tut{left:calc(166px + var(--sl));transform:none;width:calc(100vw - 372px - var(--sl) - var(--sr));min-width:0;font-size:12px;line-height:1.3;padding:5px 9px}#tut .tb button{padding:2px 8px}#tut .th b{font-size:14px}}
 body.train #msg{top:auto;bottom:34%}
-@media(max-aspect-ratio:1/1){#tut{left:calc(8px + var(--sl));right:calc(8px + var(--sr));transform:none;width:auto;min-width:0;top:calc(196px + var(--st));margin-top:0;font-size:13px}}
+@media(max-aspect-ratio:1/1){#tut{left:calc(144px + var(--sl));right:calc(8px + var(--sr));transform:none;width:auto;min-width:0;top:calc(76px + var(--st));margin-top:0;font-size:12.5px;line-height:1.3;padding:5px 9px}#tut .th b{font-size:14px}#tut .tb{flex-wrap:wrap}#tut .tb button{padding:2px 8px}}
+/* the training panel folds to its title line; a new step opens it again */
+#tutMin{margin-inline-start:auto;background:none;border:0;color:#ffe14a;font:700 15px Rubik,sans-serif;padding:0 2px;cursor:pointer;pointer-events:auto}
+#tut.min #tutB,#tut.min #tutK,#tut.min #tutX,#tut.min .tb{display:none}
 #tut.gar #tutB,#tut.gar #tutK{display:none}
 
 /* ===== start menu: mode tiles first, then the options of the chosen mode ===== */
@@ -204,3 +207,6 @@ html[dir=rtl] .back:before{content:'â†’ '}html[dir=ltr] .back:before{content:'â†
  .gobar{bottom:-14px;margin:8px -16px -14px;padding:8px 16px 10px}.go{min-height:44px;font-size:20px;padding:6px}
 }
 body.inmenu .hud,body.inmenu #touch{display:none!important}
+
+/* reload after a language change: a plain cover instead of the poster until the menu is ready */
+.quick #splash .spin,.quick #splash .spbg{display:none}

@@ -190,7 +190,7 @@ const TEXT=[
 [" · חזור לבונקר או אסוף ארגז תחמושת", " · go back to the bunker or pick up an ammo crate", " · вернись в бункер или подбери ящик с боеприпасами"],
 ["מסך עשן! האויב לא רואה אותך בתוך העשן", "Smoke screen! The enemy can't see you inside the smoke", "Дымовая завеса! Враг не видит тебя в дыму"],
 ["רחפן מתאבד ננעל על מטרה", "Kamikaze drone locked on a target", "Дрон-камикадзе навёлся на цель"],
-["רחפן מתאבד שוגר קדימה", "Kamikaze drone launched forward", "Дрон-камикадзе запущен вперёд"],
+["רחפן מתאבד ממריא ומחפש מטרה", "Kamikaze drone climbing to look for a target", "Дрон-камикадзе взлетает и ищет цель"],
 ["אין מטרה בטווח לטיל המונחה", "No target in range for the guided missile", "Нет цели в радиусе для управляемой ракеты"],
 ["טיל מונחה ננעל על המטרה", "Guided missile locked on the target", "Управляемая ракета навелась на цель"],
 ["נשק: מקלע", "Weapon: machine gun", "Оружие: пулемёт"],
@@ -425,10 +425,15 @@ const TEXT=[
 ["חזרה", "Back", "Назад"],
 ["טנק · נגמ\"ש · ג'יפ · מסוק", "Tank · APC · Jeep · Helicopter", "Танк · БТР · Джип · Вертолёт"],
 ["המשחק נסגר כי עבר יותר מדי זמן. פתח משחק חדש.", "The match was closed because too much time passed. Start a new one.", "Матч закрыт: прошло слишком много времени. Начните новый."],
+["הקטן או הגדל את ההסבר", "Fold or open the instructions", "Свернуть или развернуть подсказку"],
 ];
 const TRM=new Map(TEXT.map(([h,e,r])=>[h,LANG==='en'?e:r]));
 function TT(s,...a){const r=LANG==='he'?s:(TRM.get(s)??s);return a.length?r.replace(/\{(\d)\}/g,(_,i)=>a[i]):r}
-function setLang(l){if(!LANGS.includes(l)||l===LANG)return;try{localStorage.setItem('ib-lang',l)}catch(e){}location.reload()}
+// the game's texts are fixed when it loads, so a new language reloads the page; the reload
+// skips the opening poster and comes back to the same menu screen (see ui/menu.js)
+function setLang(l){if(!LANGS.includes(l)||l===LANG)return;try{localStorage.setItem('ib-lang',l)}catch(e){}
+ try{const st=document.getElementById('start');sessionStorage.setItem('ib-quick',JSON.stringify({step:st.dataset.step,mode:GAME.mode}))}catch(e){}
+ location.reload()}
 (function applyLang(){const de=document.documentElement;de.lang=LANG;de.dir=LANG==='he'?'rtl':'ltr';document.title=TT('תפוס את הדגל');
  if(LANG!=='he'){const heb=/[\u0590-\u05FF]/,w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   for(let n;(n=w.nextNode());){if(!heb.test(n.nodeValue)||n.parentElement.closest('[translate="no"]'))continue;const v=n.nodeValue,k=v.replace(/\s+/g,' ').trim(),m=v.match(/^\s*/)[0],e=v.match(/\s*$/)[0];n.nodeValue=m+TT(k)+e}

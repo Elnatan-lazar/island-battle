@@ -91,12 +91,14 @@ function updateForks(dt){if(!GR.fork.length){GR.fork.push(forklift(),forklift())
    f.g.position.y=0;if(f.st==='toShelf'&&d<2)f.h+=clamp(wrap(Math.PI-f.h),-2*dt,2*dt)}
   f.g.position.set(f.x,0,f.z);f.g.rotation.y=f.h}
  for(const t of ORDER){const b=GR.bays[t];if(b&&b.sup>0&&rnd()<dt*.12)b.sup--}}
-function updateGarage(dt){updateCrew(dt);updateForks(dt);const asp=innerWidth/innerHeight,c=GR.cam,tn=Math.tan(THREE.MathUtils.degToRad(c.fov/2));const d=Math.max(15.5/tn,21/(tn*asp));let zoom=0;
+function updateGarage(dt){updateCrew(dt);updateForks(dt);const asp=innerWidth/innerHeight,c=GR.cam,tn=Math.tan(THREE.MathUtils.degToRad(c.fov/2));// room kept free on the left and right for the vehicle labels (their widest one, plus margins)
+ const lw=GR.lw||90,side=Math.min(.6,2*(lw+18)/innerWidth),wk=1/(1-side);
+ const d=Math.max(15.5/tn,21*wk/(tn*asp));let zoom=0;
  if(player.state==='gout'||player.state==='gin'){const a=GR.anim,b=gBay(a.type);a.t+=dt;let s,y;
   if(player.state==='gout'){const k1=ease(clamp(a.t/1.6,0,1)),k2=ease(clamp((a.t-1.6)/1.4,0,1));s=k1;y=k2*LIFTY;zoom=k2;gPose(b,s,y);if(a.t>=3){launchVeh(a.type);return}}
   else{const k1=ease(clamp(a.t/1.2,0,1)),k2=ease(clamp((a.t-1.2)/1.6,0,1));y=(1-k1)*LIFTY;s=1-k2;zoom=1-k1;gPose(b,s,y);if(a.t>=2.8){player.state='garage';$('gLabels').style.display='block';gRefresh()}}}
  const port=asp<.9;GR.east.scale.y=port?.15:1;GR.east.position.y=port?.45:3;$('garage').classList.toggle('port',port);
- if(port){const dp=Math.max(19.5/tn,15/(tn*asp))*.98,dir=new V3(.5,.86,0).normalize().multiplyScalar(dp*(1-zoom*.22));c.position.set(dir.x+1.5,dir.y,Math.sin(time*.15)*1.2);c.aspect=asp;c.lookAt(1.5,zoom*3,0)}
+ if(port){const dp=Math.max(19.5/tn,15*wk/(tn*asp))*.98,dir=new V3(.5,.86,0).normalize().multiplyScalar(dp*(1-zoom*.22));c.position.set(dir.x+1.5,dir.y,Math.sin(time*.15)*1.2);c.aspect=asp;c.lookAt(1.5,zoom*3,0)}
  else{const dir=new V3(0,.84,.54).normalize().multiplyScalar(d*(1-zoom*.22));c.position.set(dir.x+Math.sin(time*.15)*1.5,dir.y,dir.z+1);c.aspect=asp;c.lookAt(0,zoom*3,1)}c.updateProjectionMatrix();
  if(player.state==='garage'){const v=new V3(),sc=(x,z)=>{v.set(x,0,z).project(c);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]};
   gPlaceLabels(sc)}}
@@ -126,24 +128,21 @@ function updateLift(dt){const L=player.lift;player.t+=dt;const S=VEH[player.type
   if(k>=1){L.pad.position.y=G;const wasHurt=player.hp<S.hp;fleet[player.type].note=wasHurt?TT('תוקן וחומש'):TT('חומש');if(wasHurt)toast(S.name+TT(' תוקן'));if(carrying){carrying=false}openGarage(player.type)}}
  else if(player.state==='rising'){const k=Math.min(1,player.t/1.6);L.pad.position.y=G-5+k*5;player.y=L.pad.position.y+off;if(k>=1){L.pad.position.y=G;player.state='active';player.y=G+off}}
  placePlayer(0,dt)}
-// Vehicle labels in the bunker: each goes next to its own pad (above, beside or below it), in the first
-// spot that covers no pad, no other label and no panel on the screen (title, hint, tutorial, map, buttons).
-function gPlaceLabels(sc){const W=innerWidth,H=innerHeight,pads={},obst=[],placed=[];
+// Vehicle labels in the bunker: each in the strip between its pad and the nearer side of the screen (left or
+// right), centred in it, at the pad's height; moved up or down only as far as needed to clear a panel or another label.
+function gPlaceLabels(sc){const W=innerWidth,H=innerHeight,obst=[],placed=[];let lw=0;
  for(const id of['gTitle','gInfo','tut','mini','topbtns','vpanel']){const e=$(id),r=e&&e.getBoundingClientRect();if(r&&r.width&&r.height)obst.push([r.left,r.top,r.right,r.bottom])}
- for(const t of ORDER){const b=GR.bays[t];if(!b)continue;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  for(const[dx,dz]of[[-4,-4],[4,-4],[-4,4],[4,4]]){const[px,py]=sc(b.x+dx,b.z+dz);x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
-  pads[t]=[x0,y0,x1,y1]}
  const over=(a,c)=>Math.max(0,Math.min(a[2],c[2])-Math.max(a[0],c[0]))*Math.max(0,Math.min(a[3],c[3])-Math.max(a[1],c[1]));
- for(const t of ORDER){const b=GR.bays[t];if(!b||!b.el)continue;const el=b.el,w=el.offsetWidth||90,h=el.offsetHeight||50,P=pads[t],g=6;
-  const cx=(P[0]+P[2])/2,cy=(P[1]+P[3])/2,up=cy<H/2,left=cx<W/2;
-  // every label on the outer side of its pad (away from the lift in the middle); above or below only
-  // when there is no room there, and the last choice is kept unless it stops fitting (no jumping)
-  const C={side:left?[P[0]-w-g,cy-h/2]:[P[2]+g,cy-h/2],out:up?[cx-w/2,P[1]-h-g]:[cx-w/2,P[3]+g],in:up?[cx-w/2,P[3]+g]:[cx-w/2,P[1]-h-g],inner:left?[P[2]+g,cy-h/2]:[P[0]-w-g,cy-h/2]};
-  const costOf=([x,y])=>{const r=[x,y,x+w,y+h],out=Math.max(0,-x)+Math.max(0,x+w-W)+Math.max(0,-y)+Math.max(0,y+h-H);
-   let c=out*w*4;for(const k in pads)c+=over(r,pads[k])*(k===t?3:2);for(const o of obst)c+=over(r,o)*2;for(const o of placed)c+=over(r,o)*3;return c};
-  let bk=null,bs=1e18;for(const k of['side','out','in','inner']){const c=costOf(C[k]);if(c<bs-1){bs=c;bk=k}if(c===0)break}
-  if(b.lk&&b.lk!==bk&&costOf(C[b.lk])<=bs+w*h*.15)bk=b.lk;b.lk=bk;
-  const best=[C[bk][0],C[bk][1]];
-  const x=clamp(best[0],4,W-w-4),y=clamp(best[1],4,H-h-4);placed.push([x,y,x+w,y+h]);
+ for(const t of ORDER){const b=GR.bays[t];if(!b||!b.el)continue;const el=b.el,w=el.offsetWidth||90,h=el.offsetHeight||50;lw=Math.max(lw,w);
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const[dx,dz]of[[-4,-4],[4,-4],[-4,4],[4,4]]){const[px,py]=sc(b.x+dx,b.z+dz);x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
+  const left=(x0+x1)/2<W/2,cy=(y0+y1)/2;
+  // the middle of the strip; if the strip is narrower than the label, it keeps to the screen edge
+  let x=left?x0/2-w/2:(x1+W)/2-w/2;x=clamp(x,6,W-w-6);
+  let best=cy-h/2,bc=1e18;
+  for(let k=0;k<=60;k++){const y=cy-h/2+(k%2?1:-1)*Math.ceil(k/2)*6;if(y<4||y+h>H-4)continue;const r=[x,y,x+w,y+h];let c=0;
+   for(const o of obst)c+=over(r,o);for(const o of placed)c+=over(r,o);if(c<bc){bc=c;best=y}if(!c)break}
+  const y=clamp(best,4,H-h-4);placed.push([x,y,x+w,y+h]);
   // .gb is centred on its left value by its own transform
-  el.style.left=(x+w/2)+'px';el.style.top=y+'px'}}
+  el.style.left=(x+w/2)+'px';el.style.top=y+'px'}
+ if(lw)GR.lw=lw}

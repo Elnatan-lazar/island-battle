@@ -23,7 +23,7 @@ $('bNext').onclick=()=>{$('win').style.display='none';selMission=Math.min(selMis
 // after the whole game has loaded; a language reload comes back to the same mode's setup screen
 setTimeout(()=>{setMode(QUICK_MODE||'raid');if(QUICK_MODE)menuStep('setup')});
 $('diff').querySelectorAll('button').forEach(b=>b.onclick=()=>{D=DIFF[+b.dataset.d];$('diff').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
-let SET={music:70,fx:80,q:platform.qualityTier(),qAuto:true,aim:'manual',or:'auto'};try{Object.assign(SET,JSON.parse(localStorage.getItem('ib-settings')||'{}'))}catch(e){}
+let SET={music:70,fx:80,q:platform.qualityTier(),qAuto:true,aim:'manual',or:'auto'};SET=loadSettings(SET);
 const saveSet=()=>{try{localStorage.setItem('ib-settings',JSON.stringify(SET))}catch(e){}};
 function applyQuality(){const q=SET.q;renderer.setPixelRatio(q===0?1:q===1?Math.min(devicePixelRatio,1.25):Math.min(devicePixelRatio,2));sun.castShadow=q>0;const ms=q===2?2048:1024;
  if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
@@ -40,6 +40,10 @@ $('sAim').querySelectorAll('button').forEach(b=>b.onclick=()=>{SET.aim=b.dataset
 function openSettings(){paused=!(NET.on&&started);$('settings').style.display='flex';$('bMenu').style.display=started?'block':'none';$('bResume').textContent=started?TT('המשך לשחק'):TT('סגור');$('bMenu').textContent=NET.on&&started?TT('פרוש מהקרב (הפסד)'):TT('חזרה לתפריט')}
 function closeSettings(){paused=false;$('settings').style.display='none'}
 // app hidden (home button, call, switching apps): pause and silence; Android back: settings / back / leave
+// a new website version: offered here in the menu only, so a match is never cut off. Saved data is kept;
+// the reload comes back to the same menu screen (like a language change).
+{const show=()=>{$('bUpd').style.display=''};if(platform.updateReady)show();platform.on('update',show);
+ $('bUpd').onclick=()=>{if(started)return;try{sessionStorage.setItem('ib-quick',JSON.stringify({step:$('start').dataset.step,mode:GAME.mode}))}catch(e){}platform.applyUpdate()}}
 platform.on('pause',()=>{if(started&&!paused)openSettings();sfx.suspend()});
 platform.on('resume',()=>sfx.resume());
 platform.on('back',()=>{if(paused)closeSettings();else if(started)openSettings();else if($('start').dataset.step==='setup')$('bBack').click();else platform.exitApp()});

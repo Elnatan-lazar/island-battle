@@ -21,7 +21,7 @@ function hitStruct(s,dmg){if(!s.alive||s.hp===Infinity)return;s.hp-=dmg;if(s.hp>
  if(s.team==='blue'){s.rub=rubble(s.x,s.z);explode(new V3(s.x,G+s.h*.4,s.z),2);toast(s.type==='sam'?TT('משגר טילים שלנו הושמד!'):s.type==='mortar'?TT('המרגמה שלנו הושמדה!'):TT('מגדל שמירה שלנו הושמד!'));return}netStruct(s,'sd');
  if(s.type==='tower'||s.type==='sam')kills++;if(s.type==='tower')tKills++;if(s.type==='sam')sKills++;
  s.rub=rubble(s.x,s.z);explode(new V3(s.x,G+s.h*.4,s.z),s.type==='wall'?1.3:s.type==='ruin'?1.6:2);
- if(s.type==='hut'){if(s===flagHut){revealed=true;flagPos={x:s.x,z:s.z};redFlag.visible=true;toast(TT("הדגל נחשף! שלח את הג'יפ לאסוף אותו"));sfx.pick()}else toast(TT('המחסן ריק – הדגל במחסן אחר'))}
+ if(s.type==='hut'){if(s===flagHut){revealed=true;flagPos={x:s.x,z:s.z};redFlag.visible=true;toast(TT("הדגל נחשף! שלח את הג'יפ לאסוף אותו"));sfx.pick();flagFound(s.x,s.z)}else toast(TT('המחסן ריק – הדגל במחסן אחר'))}
  else if(s.type==='tower'||s.type==='sam')toast((s.type==='sam'?TT('משגר טילים הושמד'):TT('מגדל שמירה הושמד')));else if(s.type==='mortar')toast(TT('מרגמה הושמדה'))}
 function projBoom(p){explode(p.pos,p.size||.5);
  if(p.from==='r'){if(!p.splash)return;if(p.hit!=='player'&&active()&&Math.hypot(player.x-p.pos.x,player.z-p.pos.z)<VEH[player.type].r+p.splash&&Math.abs(player.y-p.pos.y)<3)hurt(p.dmg*.5);

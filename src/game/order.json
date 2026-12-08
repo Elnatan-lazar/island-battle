@@ -1,4 +1,5 @@
 [
+ "core/save.js",
  "core/i18n.js",
  "core/utils.js",
  "maps/data.js",
@@ -23,6 +24,7 @@
  "enemies/reinforcements.js",
  "modes/story.js",
  "modes/train.js",
+ "modes/flagops.js",
  "ui/menu.js",
  "audio/audio.js",
  "ui/hud.js",

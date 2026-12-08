@@ -5,14 +5,20 @@ import { Capacitor } from '@capacitor/core';
 export const native = Capacitor.isNativePlatform();
 export const os = Capacitor.getPlatform(); // 'web' | 'android' | 'ios'
 
-// events the game listens to: 'pause' (app hidden / call / home button), 'resume', 'back' (Android back button)
+// events the game listens to: 'pause' (app hidden / call / home button), 'resume', 'back' (Android back button),
+// 'update' (a new website version is ready)
 const handlers = {};
 export const on = (ev, fn) => (handlers[ev] ||= []).push(fn);
 const emit = (ev) => (handlers[ev] || []).forEach((f) => { try { f(); } catch (e) { console.error(e); } });
 
 // saved data: settings and story progress. In the apps it is kept in native storage,
 // which the OS does not wipe the way it may wipe a web view's localStorage.
-const KEYS = ['ib-settings', 'ib-story', 'ib-lang'];
+const KEYS = ['ib-settings', 'ib-story', 'ib-lang', 'ib-save-v'];
+
+// website updates: see init(). updateReady tells a menu that opens later that one is waiting.
+let applyUpdateFn = null;
+export let updateReady = false;
+export function applyUpdate() { if (applyUpdateFn) applyUpdateFn(true); else location.reload(); }
 
 export async function init() {
   document.documentElement.classList.add('plat-' + os);
@@ -35,7 +41,13 @@ export async function init() {
   } else if (import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureContext && window.top === window) {
     // offline play for the website / installed web app. Skipped inside frames such as the
     // claude.ai artifact viewer, which refuses service workers.
-    try { const { registerSW } = await import('virtual:pwa-register'); registerSW({ immediate: true }); } catch { /* online only */ }
+    try {
+      const { registerSW } = await import('virtual:pwa-register');
+      // a new version is downloaded in the background and waits; the game offers it in the menu ('update' event).
+      // If the player never takes it, it starts by itself the next time the game is opened.
+      applyUpdateFn = registerSW({ immediate: true, onNeedRefresh: () => { updateReady = true; emit('update'); } });
+      setInterval(() => { navigator.serviceWorker.getRegistration().then((r) => r && r.update()).catch(() => {}); }, 30 * 60 * 1000);
+    } catch { /* online only */ }
   }
 }
 

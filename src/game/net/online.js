@@ -2,6 +2,9 @@
 // Both players play blue on the same mirrored map: whatever the other side sends is turned half a circle, (x,z) → (-x,-z).
 // Each player's own client decides the damage they take; my shots that reach the opponent's vehicle only explode here.
 /* ================= ONLINE ================= */
+// network protocol version: raise it whenever a message changes in a way an older build would misread.
+// The server matches only players with the same number (see server/src/index.js).
+const NET_PROTO=1;
 const NET={on:false,ws:null,mode:'',code:'',over:false,rx:false,last:0,sendT:0,hidAt:0,rs:null,g:null,gty:'',gst:'',
  gp:new V3(),gh:0,carry:null,sdT:[],shotN:0,shotT:0,dmgN:0,cfgSeen:false,tg:{type:'ghost',x:0,z:0,hd:0,r:1.5,h:2,alive:false,pos:new V3(),life:0}};
 const NET_D={n:TT('אונליין'),dmg:1,rate:1,acc:1,sold:0,ev:[],fl:[]},NET_K=.7;
@@ -32,12 +35,12 @@ function netConnect(mode,code){
  if(!platform.mpUrl){netStatus(TT('שרת המשחק עוד לא הוגדר באתר הזה.'));return}
  if(mode==='join'&&!/^[A-Z0-9]{5}$/.test(code||'')){netStatus(TT('קוד הזמנה הוא 5 תווים, אותיות ומספרים.'));return}
  netClose();NET.mode=mode;NET.code=code||'';let ws;
- try{ws=new WebSocket(platform.mpUrl.replace(/\/$/,'')+'/play?mode='+mode+(code?'&code='+code:''))}catch(e){netStatus(TT('אין חיבור לשרת. נסה שוב.'));return}
+ try{ws=new WebSocket(platform.mpUrl.replace(/\/$/,'')+'/play?mode='+mode+(code?'&code='+code:'')+'&v='+NET_PROTO)}catch(e){netStatus(TT('אין חיבור לשרת. נסה שוב.'));return}
  NET.ws=ws;netStatus(mode==='random'?TT('מתחבר…'):mode==='create'?TT('יוצר משחק…'):TT('מצטרף למשחק ')+code+'…');
  ws.onmessage=e=>{if(NET.ws!==ws)return;let m;try{m=JSON.parse(e.data)}catch(er){return}if(!m||typeof m!=='object'||typeof m.t!=='string')return;try{netMsg(m)}catch(er){console.warn('net message',er)}};
  ws.onclose=()=>{if(NET.ws!==ws)return;NET.ws=null;if(NET.on&&started&&!NET.over){NET.rx=true;endGame(true,'gone');NET.rx=false}else if(!NET.on)netStatus(TT('החיבור לשרת נסגר. נסה שוב.'))};
  ws.onerror=()=>{if(NET.ws===ws&&!NET.on)netStatus(TT('אין חיבור לשרת. בדוק את האינטרנט ונסה שוב.'))}}
-const NET_ERR={nogame:TT('אין משחק פתוח עם הקוד הזה. בקש מהחבר קוד חדש.'),full:TT('המשחק הזה כבר מלא.'),busy:TT('השרת עסוק, נסה שוב.'),timeout:TT('המשחק נסגר כי עבר יותר מדי זמן. פתח משחק חדש.')};
+const NET_ERR={old:TT('הגרסה שלך ישנה מדי למשחק אונליין. עדכן את המשחק ונסה שוב.'),version:TT('לחבר יש גרסה אחרת של המשחק. עדכנו שניכם לגרסה האחרונה ונסו שוב.'),nogame:TT('אין משחק פתוח עם הקוד הזה. בקש מהחבר קוד חדש.'),full:TT('המשחק הזה כבר מלא.'),busy:TT('השרת עסוק, נסה שוב.'),timeout:TT('המשחק נסגר כי עבר יותר מדי זמן. פתח משחק חדש.')};
 function netMsg(m){const t=m.t;
  if(t==='wait'){NET.code=m.code;if(NET.mode==='create')netStatus(TT('שלח לחבר את הקוד או את הקישור. המשחק יתחיל כשיצטרף.'),m.code);else netStatus(TT('מחפש יריב… ממתין לשחקן נוסף'))}
  else if(t==='err'){netClose();netStatus(NET_ERR[m.m]||TT('שגיאה בחיבור'))}

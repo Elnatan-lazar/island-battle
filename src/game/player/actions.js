@@ -74,7 +74,7 @@ function throwTrack(){player.crip=true;player.rhp=60;const tr=player.P.trk&&play
  for(let i=0;i<14;i++)emit(rnd()<.5?PM.spark:PM.debris,new V3(player.x,G+.6,player.z),rv(4).add(new V3(0,4,0)),.8,.22,14);explode(new V3(player.x,G+.8,player.z),1);
  toast(TT('הזחל נקרע! הטנק פגוע קשה – חזור לבונקר לתיקון'));sfx.alarm()}
 function killPlayer(){const S=VEH[player.type];player.state='dead';player.deploy=null;ropes.forEach(r=>r.visible=false);player.t=0;fleet[player.type].alive=false;if(player.g)player.g.visible=false;player.shield=0;buildCockpit();
- explode(new V3(player.x,player.y+1,player.z),2.2);if(TUT.on){fleet[player.type].alive=true;toast(S.name+TT(' הושמד! באימון מקבלים אותו בחזרה בבונקר'))}else toast(S.name+TT(' הושמד!')+(player.type==='jeep'?'':TT(' הכלי אבד לתמיד')));carrying=false}
+ explode(new V3(player.x,player.y+1,player.z),2.2);if(TUT.on){fleet[player.type].alive=true;toast(S.name+TT(' הושמד! באימון מקבלים אותו בחזרה בבונקר'))}else toast(S.name+TT(' הושמד!')+(player.type==='jeep'?'':TT(' הכלי אבד לתמיד')));flagDrop()}
 // The APC drone's choice of target: the most dangerous thing in reach (DRONE_R from the drone), nearest first
 // within each class. 1 enemy vehicles and gunboats · 2 gun towers, mortars, practice targets · 3 missile
 // launchers · 4 soldiers · 5 power stations. A drone fired by the online opponent ('r') goes for this player.

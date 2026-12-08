@@ -37,7 +37,8 @@ export default defineConfig({
     gameParts(),
     // installable web app that also plays offline (registered from src/platform, on the website only)
     VitePWA({
-      registerType: 'autoUpdate',
+      // 'prompt': a new version waits until the player chooses to load it from the menu (never mid-game)
+      registerType: 'prompt',
       injectRegister: false,
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {

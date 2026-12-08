@@ -6,12 +6,15 @@
 //
 // Each match is one Room (a Durable Object named by its code). The Lobby (a single Durable
 // Object) only remembers which random-match room is waiting for a second player.
+//   &v=<n> on any of these: the game's network protocol version (NET_PROTO in src/game/net/online.js).
+//   Players are matched only with the same version; below PROTO_MIN the server asks for an update.
 // Messages the server sends:  {t:'wait', code}  {t:'start', side:'A'|'B', r}  {t:'left'}  {t:'err', m}
 // Everything else a player sends is relayed as-is to the other player.
 import { DurableObject } from 'cloudflare:workers';
 
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I look-alikes
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => ALPHA[b % ALPHA.length]).join('');
+const PROTO_MIN = 0; // oldest protocol still allowed (0 = builds from before versions were sent)
 const WAIT_MS = 120_000; // a random-match room older than this is not offered any more
 // messages players may send each other, how many a second, and who may send them
 // (the game sends its state 15 times a second; see src/game/net/online.js)
@@ -43,58 +46,63 @@ export default {
       if (!success) return new Response('too many connections, try again in a minute', { status: 429 });
     }
     const mode = url.searchParams.get('mode');
+    const v = Math.max(0, Math.min(999, parseInt(url.searchParams.get('v'), 10) || 0));
     let code;
     if (mode === 'random') {
       const lobby = env.LOBBY.get(env.LOBBY.idFromName('main'));
-      ({ code } = await (await lobby.fetch('https://lobby/next')).json());
+      ({ code } = await (await lobby.fetch(`https://lobby/next?v=${v}`)).json());
     } else if (mode === 'create') code = newCode();
     else if (mode === 'join') code = (url.searchParams.get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
     else return new Response('bad mode', { status: 400 });
     if (!code || code.length !== 5) return new Response('bad code', { status: 400 });
     const room = env.ROOM.get(env.ROOM.idFromName(code));
-    return room.fetch(`https://room/ws?mode=${mode}&code=${code}`, { headers: req.headers });
+    return room.fetch(`https://room/ws?mode=${mode}&code=${code}&v=${v}`, { headers: req.headers });
   },
 };
 
 export class Lobby extends DurableObject {
   async fetch(req) {
     const url = new URL(req.url), now = Date.now();
-    let w = (await this.ctx.storage.get('waiting')) || null;
+    const v = parseInt(url.searchParams.get('v'), 10) || 0, key = v ? 'waiting' + v : 'waiting'; // one waiting room per version
+    let w = (await this.ctx.storage.get(key)) || null;
     if (url.pathname === '/next') { // join the waiting room, or open a new one
-      if (w && now - w.t < WAIT_MS) { await this.ctx.storage.delete('waiting'); return Response.json({ code: w.code }); }
-      const code = newCode(); await this.ctx.storage.put('waiting', { code, t: now });
+      if (w && now - w.t < WAIT_MS) { await this.ctx.storage.delete(key); return Response.json({ code: w.code }); }
+      const code = newCode(); await this.ctx.storage.put(key, { code, t: now });
       return Response.json({ code });
     }
     const code = url.searchParams.get('code');
-    if (url.pathname === '/wait') await this.ctx.storage.put('waiting', { code, t: now });
-    if (url.pathname === '/cancel' && w && w.code === code) await this.ctx.storage.delete('waiting');
+    if (url.pathname === '/wait') await this.ctx.storage.put(key, { code, t: now });
+    if (url.pathname === '/cancel' && w && w.code === code) await this.ctx.storage.delete(key);
     return new Response('ok');
   }
 }
 
 export class Room extends DurableObject {
   async fetch(req) {
-    const url = new URL(req.url), mode = url.searchParams.get('mode'), code = url.searchParams.get('code');
+    const url = new URL(req.url), mode = url.searchParams.get('mode'), code = url.searchParams.get('code'), v = parseInt(url.searchParams.get('v'), 10) || 0;
     const socks = this.ctx.getWebSockets().filter((w) => this.ctx.getTags(w)[0] !== 'x'), started = await this.ctx.storage.get('started');
     const pair = new WebSocketPair(), [client, server] = Object.values(pair);
     const fail = (m) => { this.ctx.acceptWebSocket(server, ['x']); server.send(JSON.stringify({ t: 'err', m })); server.close(4000, m); return new Response(null, { status: 101, webSocket: client }); };
+    if (v < PROTO_MIN) return fail('old');
     if (mode === 'join' && socks.length === 0) return fail('nogame');
     if (socks.length >= 2 || started) return fail('full');
     if (mode === 'create' && socks.length) return fail('busy');
     if (socks.length === 0) { // first player waits
-      await this.ctx.storage.put('meta', { mode, code });
+      await this.ctx.storage.put('meta', { mode, code, v });
       this.ctx.acceptWebSocket(server, ['A']);
       server.send(JSON.stringify({ t: 'wait', code }));
       await this.ctx.storage.setAlarm(Date.now() + IDLE_MS);
       // a random room re-offered after its first player left: tell the lobby it is waiting again
-      if (mode === 'random') await this.lobby().fetch(`https://lobby/wait?code=${code}`);
-    } else { // second player: the match starts
+      if (mode === 'random') await this.lobby().fetch(`https://lobby/wait?code=${code}&v=${v}`);
+    } else { // second player: the match starts, if both run the same protocol
+      const meta = (await this.ctx.storage.get('meta')) || {};
+      if ((meta.v || 0) !== v) return fail('version');
       this.ctx.acceptWebSocket(server, ['B']);
       await this.ctx.storage.put('started', true);
       await this.ctx.storage.setAlarm(Date.now() + MATCH_MS);
       // a random room that starts is never offered again (the lobby may still hold its code if
       // this player arrived before the one the lobby first gave it to)
-      if (mode === 'random') await this.lobby().fetch(`https://lobby/cancel?code=${code}`);
+      if (mode === 'random') await this.lobby().fetch(`https://lobby/cancel?code=${code}&v=${v}`);
       const r = crypto.getRandomValues(new Uint32Array(1))[0];
       for (const ws of this.ctx.getWebSockets()) {
         const side = this.ctx.getTags(ws)[0];
@@ -107,7 +115,7 @@ export class Room extends DurableObject {
   async alarm() {
     const meta = await this.ctx.storage.get('meta');
     for (const ws of this.ctx.getWebSockets()) { try { ws.send(JSON.stringify({ t: 'err', m: 'timeout' })); ws.close(4001, 'timeout'); } catch { /* gone */ } }
-    if (meta && meta.mode === 'random' && !(await this.ctx.storage.get('started'))) await this.lobby().fetch(`https://lobby/cancel?code=${meta.code}`);
+    if (meta && meta.mode === 'random' && !(await this.ctx.storage.get('started'))) await this.lobby().fetch(`https://lobby/cancel?code=${meta.code}&v=${meta.v || 0}`);
     await this.ctx.storage.deleteAll();
   }
   lobby() { return this.env.LOBBY.get(this.env.LOBBY.idFromName('main')); }
@@ -149,7 +157,7 @@ export class Room extends DurableObject {
     const rest = this.others(ws);
     for (const o of rest) { try { o.send(JSON.stringify({ t: 'left' })); o.close(1000, 'left'); } catch { /* gone */ } }
     const meta = await this.ctx.storage.get('meta');
-    if (meta && meta.mode === 'random' && !(await this.ctx.storage.get('started'))) await this.lobby().fetch(`https://lobby/cancel?code=${meta.code}`);
+    if (meta && meta.mode === 'random' && !(await this.ctx.storage.get('started'))) await this.lobby().fetch(`https://lobby/cancel?code=${meta.code}&v=${meta.v || 0}`);
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll(); // the room is finished; a new match never reuses it
   }

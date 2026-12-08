@@ -6,7 +6,7 @@ const VIS=()=>(1-.3*NIGHT)*(WX?.75:1);
 // true when a live smoke cloud lies on the line between two points
 function smokeBlocks(ax,az,bx,bz){const dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz||1;for(const c of clouds){if(c.life<=1)continue;const t=clamp(((c.x-ax)*dx+(c.z-az)*dz)/L2,0,1),px=ax+dx*t-c.x,pz=az+dz*t-c.z;if(px*px+pz*pz<c.r*c.r*.85)return true}return false}
 function foeTarget(x,z,range,airOK){let best=null,bd=range;
- const pa=VEH[player.type].air;if(active()&&!playerHidden()&&nightSees(x,z)&&(airOK||!pa)&&(pa||!smokeBlocks(x,z,player.x,player.z))){const d=Math.hypot(player.x-x,player.z-z);if(d<bd){bd=d;best={x:player.x,y:player.y+1,z:player.z,a:null,pl:true}}}
+ const pa=VEH[player.type].air;if(active()&&!playerHidden()&&nightSees(x,z)&&(airOK||!pa)&&(pa||!smokeBlocks(x,z,player.x,player.z))){const d=Math.hypot(player.x-x,player.z-z);if(d<bd){bd=d*(carrying&&!NET.on?FLAGOPS.prio[flagDi()]:1);best={x:player.x,y:player.y+1,z:player.z,a:null,pl:true}}}// the flag carrier comes first
  for(const a of allies){if(!a.alive||a.state!=='ground'||hiddenAt(a.x,a.z))continue;const d=Math.hypot(a.x-x,a.z-z);if(d<bd*.9&&!smokeBlocks(x,z,a.x,a.z)){bd=d;best={x:a.x,y:G+1,z:a.z,a}}}
  for(const s of blueS){if(!s.alive)continue;const d=Math.hypot(s.x-x,s.z-z)-1;if(d<bd*.95){bd=d;best={x:s.x,y:s.type==='tower'?G+4.5:G+1,z:s.z,a:null,st:s}}}return best}
 function spawnAlly(role,x,z,y,state){const{g,L}=trooper('blue',role);g.position.set(x,y,z);world.add(g);const an=rnd()*6.28,r=1.5+rnd()*2.5;

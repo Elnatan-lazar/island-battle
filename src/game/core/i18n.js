@@ -275,7 +275,7 @@ const TEXT=[
 ["בונקר", "Bunker", "Бункер"],
 ["נורים", "Flares", "Ловушки"],
 ["אש", "Fire", "Огонь"],
-["גרסה 0.11 · נגד המחשב או אונליין", "Version 0.11 · vs the computer or online", "Версия 0.11 · против компьютера или онлайн"],
+["גרסה 0.12 · נגד המחשב או אונליין", "Version 0.12 · vs the computer or online", "Версия 0.12 · против компьютера или онлайн"],
 ["הדגל האדום מוחבא באחד המחסנים בבסיס האויב. פוצץ מחסנים עד שתמצא אותו, והבא אותו עם הג'יפ לבונקר הכחול. לכל כלי חיים אחד, ואם הג'יפ מושמד – המשחק נגמר. ארגזים על האי נותנים תיקון, תחמושת או מגן – ויש ארגז זהב אחד שמחזיר לחיים כלי שהושמד.", "The red flag is hidden in one of the depots at the enemy base. Blow up depots until you find it, and bring it to the blue bunker with the jeep. Each vehicle has one life, and if the jeep is destroyed – game over. Crates on the island give repair, ammo or a shield – and there's one gold crate that brings a destroyed vehicle back to life.", "Красный флаг спрятан на одном из складов вражеской базы. Взрывай склады, пока не найдёшь его, и доставь джипом в синий бункер. У каждой машины одна жизнь, и если джип уничтожен – игра окончена. Ящики на острове дают ремонт, боеприпасы или щит – а один золотой ящик возвращает к жизни уничтоженную машину."],
 ["מצב משחק", "Game mode", "Режим игры"],
 ["פשיטה", "Raid", "Рейд"],
@@ -426,6 +426,18 @@ const TEXT=[
 ["טנק · נגמ\"ש · ג'יפ · מסוק", "Tank · APC · Jeep · Helicopter", "Танк · БТР · Джип · Вертолёт"],
 ["המשחק נסגר כי עבר יותר מדי זמן. פתח משחק חדש.", "The match was closed because too much time passed. Start a new one.", "Матч закрыт: прошло слишком много времени. Начните новый."],
 ["הקטן או הגדל את ההסבר", "Fold or open the instructions", "Свернуть или развернуть подсказку"],
+["🔄 גרסה חדשה – עדכן","🔄 New version – update","🔄 Новая версия – обновить"],
+["הגרסה תיטען עכשיו; ההגדרות וההתקדמות נשמרות","The new version loads now; settings and progress are kept","Новая версия загрузится сейчас; настройки и прогресс сохранятся"],
+["הגרסה שלך ישנה מדי למשחק אונליין. עדכן את המשחק ונסה שוב.","Your version is too old for online play. Update the game and try again.","Ваша версия слишком старая для игры онлайн. Обновите игру и попробуйте снова."],
+["לחבר יש גרסה אחרת של המשחק. עדכנו שניכם לגרסה האחרונה ונסו שוב.","Your friend has a different version of the game. Both of you update to the latest version and try again.","У друга другая версия игры. Обновитесь оба до последней версии и попробуйте снова."],
+["האויב יודע שהדגל נחשף – כלי אויב בדרך אליך!","The enemy knows its flag was found – vehicles are coming for you!","Враг знает, что флаг найден – к тебе едет техника!"],
+["האויב רודף אחרי הג'יפ עם הדגל!","The enemy is chasing the jeep with the flag!","Враг преследует джип с флагом!"],
+["הדגל נפל! אסוף אותו עם ג'יפ תוך {0} שניות, לפני שהאויב יחזיר אותו","The flag fell! Pick it up with a jeep within {0} seconds, before the enemy takes it back","Флаг упал! Подбери его джипом за {0} секунд, пока враг его не вернул"],
+["הדגל נפל למים וחזר למחסן של האויב","The flag fell into the water and went back to the enemy's hut","Флаг упал в воду и вернулся на склад врага"],
+["הזמן נגמר – הדגל חזר למחסן של האויב","Time's up – the flag went back to the enemy's hut","Время вышло – флаг вернулся на склад врага"],
+["האויב החזיר את הדגל למחסן","The enemy took the flag back to its hut","Враг вернул флаг на склад"],
+["גנב מתקרב לדגל שלך! עצור אותו","A thief is closing in on your flag! Stop it","Вор приближается к твоему флагу! Останови его"],
+["נפל · {0}","dropped · {0}","упал · {0}"],
 ];
 const TRM=new Map(TEXT.map(([h,e,r])=>[h,LANG==='en'?e:r]));
 function TT(s,...a){const r=LANG==='he'?s:(TRM.get(s)??s);return a.length?r.replace(/\{(\d)\}/g,(_,i)=>a[i]):r}

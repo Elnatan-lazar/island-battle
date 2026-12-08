@@ -32,12 +32,13 @@ function updateEVs(dt){const air=VEH[player.type].air,ctf=isCTF();
  if(ctf){raidT-=dt;if(raidT<=0){raidT=[60,48,36][DIFF.indexOf(D)]||48;const j=efleet.find(f=>f.st==='ready'&&f.type==='jeep');if(blueState==='base'&&j&&!evs.some(e=>e.alive&&e.raid))spawnRaider(j)}}
  for(const e of evs){if(!e.alive)continue;const S=VEH[e.type],dx=player.x-e.x,dz=player.z-e.z,d=Math.hypot(dx,dz);
   const tg=foeTarget(e.x,e.z,EVS[e.type].rng*VIS(),e.type!=='tank'),engage=!!tg;let tx,tz,spd;
-  if(e.raid){const R_=e.raid,w=R_.path[R_.i];tx=w.x;tz=w.z;spd=S.speed*(e.flag?.6:.7);
+  if(e.raid){const R_=e.raid,w=R_.path[R_.i];tx=w.x;tz=w.z;spd=S.speed*(e.flag?[.5,.6,.65][flagDi()]:.7);
    if(Math.hypot(tx-e.x,tz-e.z)<(R_.i===R_.path.length-1&&R_.phase==='in'?2.2:2.8)){R_.i++;
     if(R_.i>=R_.path.length){if(R_.phase==='in'){if(blueState==='base'){blueState='taken';e.flag=true;toast(TT('האויב גנב את הדגל שלך! עצור אותו!'));sfx.alarm()}R_.phase='out';R_.path=R_.out;R_.i=0}
      else{if(e.flag){endGame(false,'flag');return}R_.phase='in';R_.path=raidPaths().inP;R_.i=1}}}}
   else if(engage&&e.air){const a=Math.atan2(e.x-tg.x,e.z-tg.z)+.5;tx=tg.x+Math.sin(a)*12;tz=tg.z+Math.cos(a)*12;spd=S.speed*.5}
   else if(engage){tx=tg.x;tz=tg.z;const td=Math.hypot(tx-e.x,tz-e.z);spd=!tg.pl?S.speed*.75:td>(e.type==='tank'?14:9)?S.speed*.6:0}
+  else if(e.hunt>0&&active()&&!playerHidden()){e.hunt-=dt;tx=player.x;tz=player.z;spd=S.speed*(e.air?.8:.7)}// sent after the player (modes/flagops.js)
   else{e.modeT=(e.modeT??8+rnd()*12)-dt;if(e.modeT<=0){e.roam=!e.roam;e.modeT=e.roam?30+rnd()*30:15+rnd()*20;e.rt=null;if(!e.roam){let bi=0,bd=1e9;ROADW.forEach((w,i)=>{const d=Math.hypot(w.x-e.x,w.z-e.z);if(d<bd&&i>=PSTART){bd=d;bi=i}});e.wi=bi}}
    if(e.roam){e.rtT=(e.rtT||0)-dt;if(!e.rt||e.rtT<=0||Math.hypot(e.rt.x-e.x,e.rt.z-e.z)<3){e.rt=roamPt(e);e.rtT=22}tx=e.rt.x;tz=e.rt.z;spd=S.speed*.5}
    else{const w=ROADW[e.wi];tx=w.x;tz=w.z;spd=S.speed*.6;if(Math.hypot(tx-e.x,tz-e.z)<2.5){e.wi+=e.dir;if(e.wi>=ROADW.length){e.wi=ROADW.length-2;e.dir=-1}if(e.wi<PSTART){e.wi=PSTART+1;e.dir=1}}}}

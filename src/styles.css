@@ -151,6 +151,7 @@ body.train #msg{top:auto;bottom:34%}
 /* ===== start menu: mode tiles first, then the options of the chosen mode ===== */
 #start .menu{position:relative;padding-top:clamp(12px,3vw,20px);background:linear-gradient(180deg,#f2cb78 0,#ecbc62 220px)}
 #start[data-step=home] .mSetup,#start[data-step=setup] .mHome{display:none}
+.upd{margin-inline-start:auto;padding:5px 12px;border-radius:999px;border:0;background:#2f5d1e;color:#ffe14a;font:600 13px Rubik,sans-serif;animation:updP 1.6s ease-in-out infinite}@keyframes updP{50%{box-shadow:0 0 0 5px rgba(47,93,30,.3)}}
 .mtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .seg.mini button{min-height:32px;padding:4px 11px;font-size:13px;box-shadow:0 2px 0 #26301a}.seg.mini button.on{box-shadow:0 2px 0 #8e2119}
 .gear{width:42px;height:42px;border-radius:50%;background:#3d4a26;font-size:20px;box-shadow:0 3px 0 #26301a;display:flex;align-items:center;justify-content:center;padding:0}

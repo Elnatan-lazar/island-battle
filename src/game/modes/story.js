@@ -12,7 +12,7 @@ const MISSIONS=[
  {n:TT('הגנה והתקפה'),map:10,d:1,ctf:true,obj:{t:'flag'},b:TT('מפת ענק. האויב שולח ג׳יפים לגנוב את הדגל שלך. הגן עליו – והבא את הדגל שלהם.')},
  {n:TT('נמל באש'),map:7,d:2,wx:'storm',obj:{t:'flag',time:720},b:TT('גשם זלעפות בנמל ההרוס. 12 דקות להביא את הדגל לפני שהספינות של האויב סוגרות את הגשרים.')},
  {n:TT('צעד קטן לאדם'),map:8,d:2,obj:{t:'flag'},b:TT('הקרב האחרון – על הירח. אין צוללות, אבל הלוויין של האויב מחכה למי שמתרחק מהבסיס.')}];
-let storyDone=0;try{storyDone=+localStorage.getItem('ib-story')||0}catch(e){}
+let storyDone=loadStory(MISSIONS.length);
 let selMission=Math.min(storyDone,MISSIONS.length-1);
 const objFlag=()=>!GAME.mission||GAME.mission.obj.t==='flag';
 const fmtS=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');

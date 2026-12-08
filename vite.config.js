@@ -8,6 +8,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 // The files share one scope, so this plugin joins them, in the order listed in
 // src/game/order.json, into a single module: `virtual:game`. Source maps point back
 // to the original files, so errors show the real file and line.
+const APP_VERSION = JSON.parse(readFileSync(resolve('package.json'), 'utf8')).version;
 const GAME_DIR = resolve('src/game');
 const ID = 'virtual:game', RID = '\0' + ID;
 
@@ -33,8 +34,12 @@ function gameParts() {
 
 export default defineConfig({
   base: './',
+  // the game's version (package.json): sent to the online server, which plays only with the latest one,
+  // and written into index.html so the server's deploy can wait until the website serves it
+  define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
   plugins: [
     gameParts(),
+    { name: 'app-version', transformIndexHtml: (html) => html.replace('</head>', `<meta name="app-version" content="${APP_VERSION}">\n</head>`) },
     // installable web app that also plays offline (registered from src/platform, on the website only)
     VitePWA({
       // 'prompt': a new version waits until the player chooses to load it from the menu (never mid-game)

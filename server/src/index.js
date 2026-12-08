@@ -6,6 +6,7 @@
 //
 // Each match is one Room (a Durable Object named by its code). The Lobby (a single Durable
 // Object) only remembers which random-match room is waiting for a second player.
+//   &app=<x.y.z> the game's version: below MIN_APP the server answers {t:'err', m:'old'} (update needed).
 //   &v=<n> on any of these: the game's network protocol version (NET_PROTO in src/game/net/online.js).
 //   Players are matched only with the same version; below PROTO_MIN the server asks for an update.
 // Messages the server sends:  {t:'wait', code}  {t:'start', side:'A'|'B', r}  {t:'left'}  {t:'err', m}
@@ -15,6 +16,12 @@ import { DurableObject } from 'cloudflare:workers';
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I look-alikes
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => ALPHA[b % ALPHA.length]).join('');
 const PROTO_MIN = 0; // oldest protocol still allowed (0 = builds from before versions were sent)
+// online play needs the latest game: MIN_APP (set to package.json's version when the server is deployed,
+// see .github/workflows/server.yml) is the oldest version allowed. Without it (local wrangler dev) any version plays.
+const verNum = (s) => { const p = String(s || '').split('.'); return [0, 1, 2].reduce((n, i) => n * 1000 + Math.min(999, parseInt(p[i], 10) || 0), 0); };
+// a websocket that only carries the error, then closes (the browser cannot read an HTTP error status)
+const refuse = (m) => { const [client, server] = Object.values(new WebSocketPair()); server.accept(); server.send(JSON.stringify({ t: 'err', m })); server.close(4000, m); return new Response(null, { status: 101, webSocket: client }); };
+const appOk = (app, env) => !env.MIN_APP || verNum(app) >= verNum(env.MIN_APP);
 const WAIT_MS = 120_000; // a random-match room older than this is not offered any more
 // messages players may send each other, how many a second, and who may send them
 // (the game sends its state 15 times a second; see src/game/net/online.js)
@@ -47,6 +54,7 @@ export default {
     }
     const mode = url.searchParams.get('mode');
     const v = Math.max(0, Math.min(999, parseInt(url.searchParams.get('v'), 10) || 0));
+    if (!appOk(url.searchParams.get('app'), env)) return refuse('old'); // before any room or the lobby is touched
     let code;
     if (mode === 'random') {
       const lobby = env.LOBBY.get(env.LOBBY.idFromName('main'));

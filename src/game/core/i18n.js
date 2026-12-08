@@ -428,7 +428,6 @@ const TEXT=[
 ["הקטן או הגדל את ההסבר", "Fold or open the instructions", "Свернуть или развернуть подсказку"],
 ["🔄 גרסה חדשה – עדכן","🔄 New version – update","🔄 Новая версия – обновить"],
 ["הגרסה תיטען עכשיו; ההגדרות וההתקדמות נשמרות","The new version loads now; settings and progress are kept","Новая версия загрузится сейчас; настройки и прогресс сохранятся"],
-["הגרסה שלך ישנה מדי למשחק אונליין. עדכן את המשחק ונסה שוב.","Your version is too old for online play. Update the game and try again.","Ваша версия слишком старая для игры онлайн. Обновите игру и попробуйте снова."],
 ["לחבר יש גרסה אחרת של המשחק. עדכנו שניכם לגרסה האחרונה ונסו שוב.","Your friend has a different version of the game. Both of you update to the latest version and try again.","У друга другая версия игры. Обновитесь оба до последней версии и попробуйте снова."],
 ["האויב יודע שהדגל נחשף – כלי אויב בדרך אליך!","The enemy knows its flag was found – vehicles are coming for you!","Враг знает, что флаг найден – к тебе едет техника!"],
 ["האויב רודף אחרי הג'יפ עם הדגל!","The enemy is chasing the jeep with the flag!","Враг преследует джип с флагом!"],
@@ -438,6 +437,9 @@ const TEXT=[
 ["האויב החזיר את הדגל למחסן","The enemy took the flag back to its hut","Враг вернул флаг на склад"],
 ["גנב מתקרב לדגל שלך! עצור אותו","A thief is closing in on your flag! Stop it","Вор приближается к твоему флагу! Останови его"],
 ["נפל · {0}","dropped · {0}","упал · {0}"],
+["כדי לשחק אונליין צריך את הגרסה האחרונה של המשחק. לחץ \"עדכן עכשיו\", הורד והתקן את הגרסה החדשה – ההתקדמות נשמרת. משחק נגד המחשב פתוח גם בלי עדכון.","Online play needs the latest version of the game. Tap \"Update now\", then download and install the new version – your progress is kept. Games against the computer work without updating.","Для игры онлайн нужна последняя версия игры. Нажмите «Обновить сейчас», скачайте и установите новую версию – прогресс сохранится. Игра против компьютера доступна и без обновления."],
+["כדי לשחק אונליין צריך את הגרסה האחרונה של המשחק. לחץ \"עדכן עכשיו\" – ההגדרות וההתקדמות נשמרות. משחק נגד המחשב פתוח גם בלי עדכון.","Online play needs the latest version of the game. Tap \"Update now\" – settings and progress are kept. Games against the computer work without updating.","Для игры онлайн нужна последняя версия игры. Нажмите «Обновить сейчас» – настройки и прогресс сохранятся. Игра против компьютера доступна и без обновления."],
+["עדכן עכשיו","Update now","Обновить сейчас"],
 ];
 const TRM=new Map(TEXT.map(([h,e,r])=>[h,LANG==='en'?e:r]));
 function TT(s,...a){const r=LANG==='he'?s:(TRM.get(s)??s);return a.length?r.replace(/\{(\d)\}/g,(_,i)=>a[i]):r}

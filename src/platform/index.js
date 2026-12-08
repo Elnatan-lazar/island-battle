@@ -19,6 +19,18 @@ const KEYS = ['ib-settings', 'ib-story', 'ib-lang', 'ib-save-v'];
 let applyUpdateFn = null;
 export let updateReady = false;
 export function applyUpdate() { if (applyUpdateFn) applyUpdateFn(true); else location.reload(); }
+// the online server wants the latest version: get it now. The apps open the download page;
+// the website checks for the new version, then loads it (or just reloads after a few seconds).
+export const appUpdateUrl = 'https://github.com/Elnatan-lazar/island-battle/releases/tag/android-latest';
+export function updateNow() {
+  if (native) { window.open(appUpdateUrl, '_blank'); return; }
+  if (updateReady) { applyUpdate(); return; }
+  const done = () => { clearTimeout(t); applyUpdate(); };
+  const t = setTimeout(() => location.reload(), 8000);
+  on('update', done);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then((r) => (r ? r.update() : location.reload())).catch(() => location.reload());
+  else location.reload();
+}
 
 export async function init() {
   document.documentElement.classList.add('plat-' + os);

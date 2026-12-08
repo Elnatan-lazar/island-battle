@@ -70,7 +70,7 @@ function tankMG(){player.mcool=.1;let y=player.tYaw;const sd=nearSoldier(18,.12,
 const ropes=[0,1].map(()=>{const m=new THREE.Mesh(BG(.06,1,.06),M('#3a3020'));m.visible=false;scene.add(m);return m});
 function dropFlares(){if(player.type!=='heli'||!active()||player.flares<=0||player.fcool>0)return;player.flares--;player.fcool=.8;tutEv('flare');
  for(let i=0;i<3;i++)addFlare(new V3(player.x,player.y+.5,player.z),new V3((rnd()-.5)*8,1+rnd()*2,(rnd()-.5)*8).addScaledVector(new V3(Math.sin(player.h),0,Math.cos(player.h)),-4))
- for(const p of projs)if(p.homing&&p.tgt==='player'&&!p.sub&&rnd()<.8)p.tgt=flares[flares.length-1-((rnd()*3)|0)];sfx.flare()}
+ sfx.flare()}
 let hpFlash=0;
 function hurt(d){if(!active())return;if(player.shield>0&&d<9000)return;hpFlash=.25;if(TUT.on)d=Math.min(d*.5,60);
  if(player.crip){player.rhp-=d*1.6;if(player.rhp<=0||d>=9000)killPlayer();return}

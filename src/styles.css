@@ -218,4 +218,5 @@ body.inmenu .hud,body.inmenu #touch{display:none!important}
 #langFade{position:fixed;inset:0;z-index:60;background:#123a7a;opacity:0;pointer-events:none;transition:opacity .26s ease-in}#langFade.on{opacity:1}
 
 #statsBody{display:grid;gap:4px;font-size:13px}#statsBody .srow{display:flex;gap:8px;justify-content:space-between}#statsBody .srow b{font-weight:600}
-.gb{max-width:130px;width:max-content}.gb small{line-height:1.15}#garage.port .gb{min-width:58px;max-width:92px;padding:3px 6px}#garage.port .gb b{font-size:14px}#garage.port .gb small{font-size:10px}
+/* the labels are painted on the bunker floor; these buttons only cover them on the screen (tutorial highlight, keys) */
+#gLabels .gb{transform:none;background:none;border-color:transparent;pointer-events:none;min-width:0;padding:0;border-radius:14px;animation:none}#gLabels .gb>*{visibility:hidden}

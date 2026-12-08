@@ -9,8 +9,8 @@ const PROJ_KINDS=['shell','gren','can','tracer','rocket','missile'];
 // drone, kind:'can' (smoke canister), mortar/land (a mortar shell and where it will land), sub (the submarine's missile)
 function shoot(o){o.trail=0;projs.push(o);EV.fire('shot',o);return o}
 function clearProjs(){for(const p of projs)EV.fire('projEnd',{p,quiet:true});projs.length=0;for(const f of flares)EV.fire('flareEnd',f);flares.length=0}
-const flares=[];
-function addFlare(pos,v){const f={pos,v,life:2.6};flares.push(f);EV.fire('flare',f);return f}
+const flares=[],FLARE_R=24;
+function addFlare(pos,v){const f={pos,v,life:3.2};flares.push(f);EV.fire('flare',f);return f}
 // mortar: a slow, high shell aimed where the target stood when it was fired (the view marks where it will land)
 function mortarShot(s,tx,tz,from){const o=new V3(s.x,G+1.6,s.z),d=Math.hypot(tx-o.x,tz-o.z),T=1.7+d/20,g=14;
  shoot({geo:'shell',mat:'mortar',pos:o,vel:new V3((tx-o.x)/T,(G-o.y)/T+g*T/2,(tz-o.z)/T),grav:g,life:T+1.5,dmg:(from==='e'?32*D.dmg:40),splash:4.2,size:1.8,mortar:true,land:{x:tx,z:tz},from});
@@ -38,6 +38,10 @@ function updateProjs(dt){
  for(let n=projs.length-1;n>=0;n--){const p=projs[n];p.life-=dt;
   // a seeking drone: climbs first, then looks for a target (again whenever its target is gone)
   if(p.seek){if(p.climb>0){p.climb-=dt;p.vel.set(0,9,0)}else if(!tgtPos(p.tgt)){p.homing=false;p.retry-=dt;if(p.retry<=0){p.retry=.25;p.tgt=droneTarget(p.from,p.pos);p.homing=!!p.tgt}}}
+  // flares: a homing missile chases the nearest live flare within FLARE_R of it, whatever its heading; when that flare burns
+  // out it looks for another one, and otherwise flies straight on. A missile chasing a flare no longer hits the helicopter.
+  if(p.homing&&!p.sub&&(p.from==='e'||p.from==='r')&&(p.tgt==='player'||p.decoy)&&flares.length){let best=null,bd=FLARE_R*FLARE_R;
+   for(const f of flares)if(f.life>0){const d=f.pos.distanceToSquared(p.pos);if(d<bd){bd=d;best=f}}if(best){p.tgt=best;p.decoy=true}}
   if(p.homing){const tp=tgtPos(p.tgt);if(tp){const cur=p.vel.clone().normalize(),dv=tp.clone().sub(p.pos),dd=dv.length(),des=dv.normalize();cur.lerp(des,Math.min(1,p.turn*(p.seek&&dd<14?4:1)*dt)).normalize();p.vel.copy(cur.multiplyScalar(p.speed))}else if(p.tgt==='player')p.tgt=null}
   if(p.drone&&!p.homing){p.vel.y+=(((p.seek?G+7:G+4)-p.pos.y)*1.5-p.vel.y)*Math.min(1,dt*2);if(p.seek&&p.climb<=0){
     // no target yet: the player's drone circles above its APC and keeps looking, for as long as the APC is out
@@ -56,12 +60,12 @@ function updateProjs(dt){
   else if(p.from==='r'){if(!p.grav||p.arc){
    // the opponent's shot: it hurts me and my squads here; structures only stop it (the opponent's own game damages them)
    for(const s of structs)if(s.alive&&(p.pos.x-s.x)**2+(p.pos.z-s.z)**2<(s.r+.25)**2&&p.pos.y<G+s.h){dead=true;break}
-   if(!dead&&active()){const S=VEH[player.type];if(p.pos.distanceTo(new V3(player.x,player.y+1,player.z))<S.r+.5){hurt(p.dmg);dead=true;p.hit='player'}}
+   if(!dead&&active()&&!p.decoy){const S=VEH[player.type];if(p.pos.distanceTo(new V3(player.x,player.y+1,player.z))<S.r+.5){hurt(p.dmg);dead=true;p.hit='player'}}
    if(!dead)for(const a of allies)if(a.alive&&(p.pos.x-a.x)**2+(p.pos.z-a.z)**2<.3&&p.pos.y<a.y+1.9&&p.pos.y>a.y){hurtAlly(a,p.dmg);dead=true;break}}}
   else if(p.from==='e'&&!p.mortar){for(const s of blueS)if(s.alive&&(p.pos.x-s.x)**2+(p.pos.z-s.z)**2<(s.r+.3)**2&&p.pos.y<G+s.h){hitStruct(s,p.dmg);dead=true;break}
-   if(!dead&&active()){const S=VEH[player.type];if(p.pos.distanceTo(new V3(player.x,player.y+1,player.z))<S.r+.5){hurt(p.dmg);dead=true}}
+   if(!dead&&active()&&!p.decoy){const S=VEH[player.type];if(p.pos.distanceTo(new V3(player.x,player.y+1,player.z))<S.r+.5){hurt(p.dmg);dead=true}}
    if(!dead&&!p.homing)for(const a of allies)if(a.alive&&(p.pos.x-a.x)**2+(p.pos.z-a.z)**2<.3&&p.pos.y<a.y+1.9&&p.pos.y>a.y){hurtAlly(a,p.dmg);dead=true;break}}
-  if(p.homing&&(p.from==='e'||p.from==='r'))for(const f of flares)if(f.life>0&&f.pos.distanceTo(p.pos)<1.4){f.life=0;dead=true}
+  if(p.homing&&(p.from==='e'||p.from==='r'))for(const f of flares)if(f.life>0&&f.pos.distanceTo(p.pos)<2.2){f.life=0;dead=true}
   const gy=isLand(p.pos.x,p.pos.z)?G:-.3;if(p.pos.y<gy){p.pos.y=gy;dead=true}
   else if(MD.solid){const i=ti(p.pos.x),j=ti(p.pos.z);if(inG(i,j)&&MD.solid[idx(i,j)]&&p.pos.y<G+MD.solidH[idx(i,j)]&&!p.drone)dead=true}
   if(dead){if(p.kind==='can'){if(gy===G)makeCloud(p.pos.x,p.pos.z)}else if(p.size)projBoom(p);projs.splice(n,1);EV.fire('projEnd',{p,water:gy!==G})}}

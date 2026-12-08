@@ -1,17 +1,17 @@
 // The underground bunker: vehicle bays, rails, lift, crew, forklifts, launch/return
 /* garage / lift flow */
 /* garage: the underground bunker seen from above; each vehicle waits in a corner bay and rides a rail to the central lift */
-const GR={scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(38,1,.1,400),bays:{},anim:null,hov:null,ray:new THREE.Raycaster(),fork:[]};
+const GR={orb:{yaw:0,pitch:0,zoom:1},scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(38,1,.1,400),bays:{},anim:null,hov:null,ray:new THREE.Raycaster(),fork:[]};
 const GPOS={tank:[12.5,-5.5],apc:[-12.5,-5.5],jeep:[-12.5,6],heli:[12.5,6]},LIFTY=9,ease=k=>k*k*(3-2*k);
 {const gs=GR.scene;gs.background=new THREE.Color('#121110');gs.add(new THREE.HemisphereLight('#fff3dc','#3a3328',.75));const dl=new THREE.DirectionalLight('#fff0d0',.5);dl.position.set(8,20,10);gs.add(dl);
  for(const[x,z]of Object.values(GPOS)){const pl=new THREE.PointLight('#ffd890',.5,22);pl.position.set(x*.8,7,z*.8);gs.add(pl)}
  const g=new THREE.Group();gs.add(g);const con='#4f4c46',dk='#34322e',yl='#e8c020';
- bx(g,40,.4,28,'#46433e',0,-.2,0);
+ bx(g,48,.4,28,'#46433e',0,-.2,0);
  for(const[x,z]of Object.values(GPOS)){bx(g,8.4,.02,8.4,'#57524a',x,.01,z);for(const[a,b,w,d]of[[0,4.2,8.4,.16],[0,-4.2,8.4,.16],[4.2,0,.16,8.4],[-4.2,0,.16,8.4]])bx(g,w,.03,d,yl,x+a,.02,z+b)}
- bx(g,40,6,.8,con,0,3,-14);bx(g,.8,6,28,dk,-20,3,0);GR.east=bx(g,.8,6,28,dk,20,3,0);bx(g,40,1.2,.5,dk,0,.6,14);
+ bx(g,48,6,.8,con,0,3,-14);bx(g,.8,6,28,dk,-24,3,0);GR.east=bx(g,.8,6,28,dk,24,3,0);bx(g,48,1.2,.5,dk,0,.6,14);
  for(const x of[-16,-8,0,8,16]){bx(g,.9,6,.9,dk,x,3,-13.4);const l=new THREE.Mesh(BG(2.2,.18,.3),new THREE.MeshBasicMaterial({color:'#ffe9a8'}));l.position.set(x+(x?0:3.2),5.4,-13.5);g.add(l)}
- for(const z of[-8,0,8])for(const x of[-19.4,19.4]){const l=new THREE.Mesh(BG(.3,.18,2.2),new THREE.MeshBasicMaterial({color:'#ffe9a8'}));l.position.set(x,5.2,z);g.add(l)}
- for(let i=-19;i<=19;i+=2)bx(g,1,.6,.05,(i/2)%2?yl:'#222',i,.3,-13.58);
+ for(const z of[-8,0,8])for(const x of[-23.4,23.4]){const l=new THREE.Mesh(BG(.3,.18,2.2),new THREE.MeshBasicMaterial({color:'#ffe9a8'}));l.position.set(x,5.2,z);g.add(l)}
+ for(let i=-23;i<=23;i+=2)bx(g,1,.6,.05,(i/2)%2?yl:'#222',i,.3,-13.58);
  bx(g,10.6,.06,10.6,'#111',0,.01,0);for(let i=-5;i<=5;i++)for(const s of[-1,1]){const c=(i+5)%2?yl:'#1a1a1a';bx(g,.95,.08,.36,c,i*.95,.04,s*5.1);bx(g,.36,.08,.95,c,s*5.1,.04,i*.95)}
  const lift=new THREE.Group();gs.add(lift);bx(lift,9.6,.3,9.6,'#6d6b66',0,.15,0);for(let i=-4;i<=4;i+=1.6)bx(lift,.25,.32,9.2,'#5e5c57',i,.16,0);GR.lift=lift;
  const pis=cy(gs,.6,.6,1,'#8c8a84',0,0,0,12);pis.visible=false;GR.pis=pis;
@@ -29,14 +29,36 @@ function gBay(t){let b=GR.bays[t];if(b)return b;const[x,z]=GPOS[t],ang=Math.atan
  const dolly=new THREE.Group();GR.scene.add(dolly);dolly.position.set(x,0,z);dolly.rotation.y=ang;bx(dolly,3,.25,4.6,'#5e5c57',0,.14,0);for(const s of[-.95,.95])for(const zz of[-1.7,1.7])bx(dolly,.3,.2,.3,'#222',s,.05,zz);
  const m=buildVeh(t,'blue',dolly);m.g.position.y=t==='heli'?1.22:.28;setFold(m.P,1);
  const wreck=new THREE.Group();grp.add(wreck);gCharred(t,wreck);
- grp.traverse(o=>{o.castShadow=false});b={t,grp,dolly,ring,veh:m,wreck,el:null,hook,ch,stack,ang,x,z,sup:3};GR.bays[t]=b;return b}
+ grp.traverse(o=>{o.castShadow=false});b={t,grp,dolly,ring,veh:m,wreck,el:null,hook,ch,stack,ang,x,z,sup:3,lbl:gLabel(t,x,z)};GR.bays[t]=b;return b}
+// a vehicle's label, painted on the floor between its pad and the side wall; it turns with the camera so it always reads upright
+const LBL_W=6,LBL_H=6*300/512;
+function gLabel(t,x,z){const cv=document.createElement('canvas');cv.width=512;cv.height=300;const tex=new THREE.CanvasTexture(cv);tex.anisotropy=4;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(LBL_W,LBL_H),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false}));m.rotation.x=-Math.PI/2;m.renderOrder=3;m.userData.t=t;
+ const g=new THREE.Group();g.position.set(Math.sign(x)*20.4,.07,z);g.add(m);GR.scene.add(g);return{cv,ctx:cv.getContext('2d'),tex,g,m,info:null}}
+function gDrawLbl(b){const L=b.lbl,i=L.info;if(!i)return;const x=L.ctx,W=L.cv.width,H=L.cv.height,hov=GR.hov===b.t;x.clearRect(0,0,W,H);
+ x.beginPath();x.moveTo(44,10);x.arcTo(W-10,10,W-10,H-10,36);x.arcTo(W-10,H-10,10,H-10,36);x.arcTo(10,H-10,10,10,36);x.arcTo(10,10,W-10,10,36);x.closePath();
+ x.fillStyle=i.cls==='rev'?'rgba(150,110,10,.94)':i.cls==='dead'?'rgba(120,30,20,.9)':'rgba(30,38,22,.9)';x.fill();
+ x.lineWidth=hov?16:8;x.strokeStyle=hov||i.cls==='rev'?'#ffd34a':'rgba(255,255,255,.45)';x.stroke();
+ x.direction=document.documentElement.dir==='ltr'?'ltr':'rtl';x.textAlign='center';x.textBaseline='alphabetic';
+ x.fillStyle='#fff';x.font="96px 'Secular One',Rubik,sans-serif";x.fillText(i.name,W/2,110,W-60);
+ // the note, on up to two lines
+ x.font="600 56px Rubik,sans-serif";const words=i.note.split(' '),lines=[''];for(const w of words){const t=lines[lines.length-1]?lines[lines.length-1]+' '+w:w;if(x.measureText(t).width>W-70&&lines[lines.length-1]&&lines.length<2)lines.push(w);else lines[lines.length-1]=t}
+ x.fillStyle=i.cls?'#ffd6c8':'#a8e07a';lines.forEach((l,k)=>x.fillText(l,W/2,(i.key?172:188)+k*58,W-60));
+ if(i.key){x.font='40px Rubik,sans-serif';x.fillStyle='rgba(255,255,255,.7)';x.fillText(i.key,W/2,H-30)}
+ L.tex.needsUpdate=true}
+document.fonts?.ready.then(()=>{for(const t of ORDER)if(GR.bays[t])gDrawLbl(GR.bays[t])});
 function gRefresh(){const out=player.state==='gout'||player.state==='gin'?player.type:null;
  for(const t of ORDER){const b=gBay(t),f=fleet[t];b.veh.g.visible=f.alive;b.dolly.visible=f.alive;b.wreck.visible=!f.alive;if(t!==out)gPose(b,0,0)}
- $('gLabels').innerHTML=ORDER.map((t,n)=>{const f=fleet[t],S=VEH[t];return `<button class="gb${f.alive?'':reviveOK(t)?' dead rev':' dead'}" data-t="${t}" ${f.alive||reviveOK(t)?'':'disabled'}><b>${S.name}</b><small>${f.alive?(f.note||TT('מוכן לקרב')):reviveOK(t)?TT('גע כדי להחיות (ארגז החייאה)'):GAME.regenOn?TT('בתיקון · עוד {0}',mmss(f.rt||RT[t])):revives>0?TT("קודם מחיים את הג'יפ"):crates.some(c=>c.type==='revive')?TT('הושמד – השג ארגז החייאה'):TT('כלי מושבת')}</small><kbd class="only-desk">${TT('מקש {0}',n+1)}</kbd></button>`}).join('');
+ const info=ORDER.map((t,n)=>{const f=fleet[t];return{t,name:VEH[t].name,cls:f.alive?'':reviveOK(t)?'rev':'dead',off:!f.alive&&!reviveOK(t),
+  note:f.alive?(f.note||TT('מוכן לקרב')):reviveOK(t)?TT('גע כדי להחיות (ארגז החייאה)'):GAME.regenOn?TT('בתיקון · עוד {0}',mmss(f.rt||RT[t])):revives>0?TT("קודם מחיים את הג'יפ"):crates.some(c=>c.type==='revive')?TT('הושמד – השג ארגז החייאה'):TT('כלי מושבת'),
+  key:isTouch?'':TT('מקש {0}',n+1)}});
+ for(const i of info){const b=GR.bays[i.t];b.lbl.info=i;gDrawLbl(b)}
+ $('gLabels').innerHTML=info.map(i=>`<button class="gb${i.cls==='rev'?' dead rev':i.cls?' dead':''}" data-t="${i.t}" ${i.off?'disabled':''}><b>${i.name}</b><small>${i.note}</small><kbd class="only-desk">${i.key}</kbd></button>`).join('');
  $('gLabels').querySelectorAll('.gb').forEach(el=>{GR.bays[el.dataset.t].el=el;el.onclick=()=>chooseVeh(el.dataset.t);el.onpointerenter=()=>gHover(el.dataset.t)});gHover(null)}
-function gHover(t){GR.hov=t;for(const k of ORDER){const b=GR.bays[k];if(!b)continue;b.ring.material.opacity=k===t?.5:0;b.el&&b.el.classList.toggle('hov',k===t)}
+function gHover(t){const was=GR.hov;GR.hov=t;for(const k of ORDER){const b=GR.bays[k];if(!b)continue;b.ring.material.opacity=k===t?.5:0;b.el&&b.el.classList.toggle('hov',k===t);if(k===t||k===was)gDrawLbl(b)}
  $('gInfo').textContent=t?VEH[t].name+': '+VEH[t].role:(isTouch?TT('גע בכלי כדי לצאת לקרב'):TT('לחץ על כלי (או מקשים 1-4) כדי לצאת לקרב'))}
 function gPick(e){const r=canvas.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);GR.ray.setFromCamera(v,GR.cam);
+ const hit=GR.ray.intersectObjects(ORDER.map(t=>GR.bays[t]&&GR.bays[t].lbl.m).filter(Boolean));if(hit.length)return hit[0].object.userData.t;
  for(const t of ORDER){const[x,z]=GPOS[t];if(GR.ray.ray.intersectsBox(new THREE.Box3(new V3(x-4.2,0,z-4.2),new V3(x+4.2,4,z+4.2))))return t}return null}
 /* bunker crew: mechanics repair and re-arm; frantic crews around charred wrecks; forklifts haul ammo and parts */
 const GP=[];function initGP(){if(GP.length)return;const gm=new THREE.BoxGeometry(1,1,1);for(let i=0;i<110;i++){const m=new THREE.Mesh(gm,PM.spark);m.visible=false;GR.scene.add(m);GP.push({m,v:new V3(),life:0,max:1,s:1,gr:0,grow:0})}}
@@ -91,17 +113,17 @@ function updateForks(dt){if(!GR.fork.length){GR.fork.push(forklift(),forklift())
    f.g.position.y=0;if(f.st==='toShelf'&&d<2)f.h+=clamp(wrap(Math.PI-f.h),-2*dt,2*dt)}
   f.g.position.set(f.x,0,f.z);f.g.rotation.y=f.h}
  for(const t of ORDER){const b=GR.bays[t];if(b&&b.sup>0&&rnd()<dt*.12)b.sup--}}
-function updateGarage(dt){updateCrew(dt);updateForks(dt);const asp=innerWidth/innerHeight,c=GR.cam,tn=Math.tan(THREE.MathUtils.degToRad(c.fov/2));// room kept free on the left and right for the vehicle labels (their widest one, plus margins)
- const lw=GR.lw||90,side=Math.min(.6,2*(lw+18)/innerWidth),wk=1/(1-side);
- const d=Math.max(15.5/tn,21*wk/(tn*asp));let zoom=0;
+function updateGarage(dt){updateCrew(dt);updateForks(dt);const asp=innerWidth/innerHeight,c=GR.cam,tn=Math.tan(THREE.MathUtils.degToRad(c.fov/2));const d=Math.max(15.5/tn,23/(tn*asp));let zoom=0;
  if(player.state==='gout'||player.state==='gin'){const a=GR.anim,b=gBay(a.type);a.t+=dt;let s,y;
   if(player.state==='gout'){const k1=ease(clamp(a.t/1.6,0,1)),k2=ease(clamp((a.t-1.6)/1.4,0,1));s=k1;y=k2*LIFTY;zoom=k2;gPose(b,s,y);if(a.t>=3){launchVeh(a.type);return}}
   else{const k1=ease(clamp(a.t/1.2,0,1)),k2=ease(clamp((a.t-1.2)/1.6,0,1));y=(1-k1)*LIFTY;s=1-k2;zoom=1-k1;gPose(b,s,y);if(a.t>=2.8){player.state='garage';$('gLabels').style.display='block';gRefresh()}}}
  const port=asp<.9;GR.east.scale.y=port?.15:1;GR.east.position.y=port?.45:3;$('garage').classList.toggle('port',port);
- if(port){const dp=Math.max(19.5/tn,15*wk/(tn*asp))*.98,dir=new V3(.5,.86,0).normalize().multiplyScalar(dp*(1-zoom*.22));c.position.set(dir.x+1.5,dir.y,Math.sin(time*.15)*1.2);c.aspect=asp;c.lookAt(1.5,zoom*3,0)}
- else{const dir=new V3(0,.84,.54).normalize().multiplyScalar(d*(1-zoom*.22));c.position.set(dir.x+Math.sin(time*.15)*1.5,dir.y,dir.z+1);c.aspect=asp;c.lookAt(0,zoom*3,1)}c.updateProjectionMatrix();
- if(player.state==='garage'){const v=new V3(),sc=(x,z)=>{v.set(x,0,z).project(c);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]};
-  gPlaceLabels(sc)}}
+ // the player turns the bunker (GR.orb: drag, wheel, pinch); the base angle is the old fixed view
+ const O=GR.orb,dist=(port?Math.max(19.5/tn,15/(tn*asp))*.98:d)*(1-zoom*.22)*O.zoom,tx=port?1.5:0,tz=port?0:1;
+ const yaw=(port?Math.PI/2:0)+O.yaw+Math.sin(time*.15)*.03,pitch=clamp((port?1.044:.999)+O.pitch,.42,1.5);
+ c.position.set(tx+Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,tz+Math.cos(yaw)*Math.cos(pitch)*dist);c.aspect=asp;c.lookAt(tx,zoom*3,tz);
+ for(const t of ORDER){const b=GR.bays[t];if(!b)continue;b.lbl.g.rotation.y=yaw;b.lbl.g.scale.setScalar(port?1.3:1);b.lbl.g.visible=player.state==='garage'}c.updateProjectionMatrix();
+ if(player.state==='garage')gPlaceLabels(c)}
 function openGarage(back){player.state='garage';if(player.g){world.remove(player.g);player.g=null}player.x=LIFT.x;player.z=LIFT.z;player.y=G;player.shield=0;player.deploy=null;buildCockpit();
  $('garage').style.display='block';$('gLabels').style.display='block';
  if(back&&fleet[back].alive){player.type=back;player.state='gin';GR.anim={type:back,t:0};$('gLabels').style.display='none'}
@@ -128,21 +150,8 @@ function updateLift(dt){const L=player.lift;player.t+=dt;const S=VEH[player.type
   if(k>=1){L.pad.position.y=G;const wasHurt=player.hp<S.hp;fleet[player.type].note=wasHurt?TT('תוקן וחומש'):TT('חומש');if(wasHurt)toast(S.name+TT(' תוקן'));if(carrying){carrying=false}openGarage(player.type)}}
  else if(player.state==='rising'){const k=Math.min(1,player.t/1.6);L.pad.position.y=G-5+k*5;player.y=L.pad.position.y+off;if(k>=1){L.pad.position.y=G;player.state='active';player.y=G+off}}
  placePlayer(0,dt)}
-// Vehicle labels in the bunker: each in the strip between its pad and the nearer side of the screen (left or
-// right), centred in it, at the pad's height; moved up or down only as far as needed to clear a panel or another label.
-function gPlaceLabels(sc){const W=innerWidth,H=innerHeight,obst=[],placed=[];let lw=0;
- for(const id of['gTitle','gInfo','tut','mini','topbtns','vpanel']){const e=$(id),r=e&&e.getBoundingClientRect();if(r&&r.width&&r.height)obst.push([r.left,r.top,r.right,r.bottom])}
- const over=(a,c)=>Math.max(0,Math.min(a[2],c[2])-Math.max(a[0],c[0]))*Math.max(0,Math.min(a[3],c[3])-Math.max(a[1],c[1]));
- for(const t of ORDER){const b=GR.bays[t];if(!b||!b.el)continue;const el=b.el,w=el.offsetWidth||90,h=el.offsetHeight||50;lw=Math.max(lw,w);
-  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  for(const[dx,dz]of[[-4,-4],[4,-4],[-4,4],[4,4]]){const[px,py]=sc(b.x+dx,b.z+dz);x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
-  const left=(x0+x1)/2<W/2,cy=(y0+y1)/2;
-  // the middle of the strip; if the strip is narrower than the label, it keeps to the screen edge
-  let x=left?x0/2-w/2:(x1+W)/2-w/2;x=clamp(x,6,W-w-6);
-  let best=cy-h/2,bc=1e18;
-  for(let k=0;k<=60;k++){const y=cy-h/2+(k%2?1:-1)*Math.ceil(k/2)*6;if(y<4||y+h>H-4)continue;const r=[x,y,x+w,y+h];let c=0;
-   for(const o of obst)c+=over(r,o);for(const o of placed)c+=over(r,o);if(c<bc){bc=c;best=y}if(!c)break}
-  const y=clamp(best,4,H-h-4);placed.push([x,y,x+w,y+h]);
-  // .gb is centred on its left value by its own transform
-  el.style.left=(x+w/2)+'px';el.style.top=y+'px'}
- if(lw)GR.lw=lw}
+// Each vehicle's (invisible) button covers its floor label on the screen
+const _lv=new V3();
+function gPlaceLabels(c){for(const t of ORDER){const b=GR.bays[t];if(!b||!b.el)continue;b.lbl.g.updateMatrixWorld();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const[dx,dy]of[[-1,-1],[1,-1],[-1,1],[1,1]]){_lv.set(dx*LBL_W/2,dy*LBL_H/2,0);b.lbl.m.localToWorld(_lv).project(c);const px=(_lv.x+1)/2*innerWidth,py=(1-_lv.y)/2*innerHeight;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
+ const s=b.el.style;s.left=x0+'px';s.top=y0+'px';s.width=(x1-x0)+'px';s.height=(y1-y0)+'px'}}

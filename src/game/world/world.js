@@ -11,7 +11,14 @@ function conduit(b,s){const dx=s.x-b.x,dz=s.z-b.z,L=Math.hypot(dx,dz);if(L<1)ret
 const isLand=(x,z)=>{const i=ti(x),j=ti(z);return inG(i,j)&&land[idx(i,j)]===1};
 const solidAt=(x,z)=>{if(!MD||!MD.solid)return false;const i=ti(x),j=ti(z);return inG(i,j)&&MD.solid[idx(i,j)]===1};
 const walkable=(x,z)=>isLand(x,z)&&!solidAt(x,z);
-const isSafe=(x,z)=>{const i=ti(x),j=ti(z);return inG(i,j)&&dist[idx(i,j)]<=5};
+// where the submarine leaves you alone: up to SAFE_D tiles out from any shore (the shallow ring is 5), and deep water
+// that is closed in by the island (a lake or channel in the middle). Open sea is the deep water joined to the edge of the map.
+const SAFE_D=9;let _sea=null,_seaMD=null;
+function seaMask(){if(_seaMD===MD)return _sea;_seaMD=MD;const N=W*H,sea=new Uint8Array(N),q=[],deep=k=>!land[k]&&dist[k]>SAFE_D;
+ for(let k=0;k<N;k++){const i=k%W,j=(k/W)|0;if((i===0||j===0||i===W-1||j===H-1)&&deep(k)){sea[k]=1;q.push(k)}}
+ for(let h=0;h<q.length;h++){const k=q[h],i=k%W,j=(k/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const ii=i+a,jj=j+b;if(!inG(ii,jj))continue;const n=idx(ii,jj);if(!sea[n]&&deep(n)){sea[n]=1;q.push(n)}}}
+ return _sea=sea}
+const isSafe=(x,z)=>{const i=ti(x),j=ti(z);return inG(i,j)&&!seaMask()[idx(i,j)]};
 const dum=new THREE.Object3D(),col=new THREE.Color();
 function instAll(list,cast){const by={};for(const p of list)(by[p.k]||(by[p.k]={geo:p.geo,a:[]})).a.push(p);
  for(const k in by){const{geo,a}=by[k],m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:'#fff'}),a.length);a.forEach((p,n)=>{m.setMatrixAt(n,p.m);m.setColorAt(n,col.set(p.c))});m.castShadow=cast;m.receiveShadow=true;world.add(m)}}
